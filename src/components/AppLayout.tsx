@@ -42,6 +42,13 @@ export default function AppLayout() {
     return () => window.removeEventListener('resize', medir)
   }, [activeIndex, tamano])
 
+  // Al cambiar de pestaña (Panorama/Insumos/Recetas/Cotiza/Ajustes) la pantalla siempre debe
+  // empezar arriba — sin esto, si quedaste con scroll hacia abajo en una pestaña, la siguiente
+  // pestaña carga en ese mismo punto en vez de mostrar primero su encabezado.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
+
   function cambiarTamano() {
     siguienteTamano()
     setAvisoTamano(true)
