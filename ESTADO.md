@@ -1,5 +1,14 @@
 # ESTADO — MargenPro
-Última actualización: 2026-11-26 | Sesión actual: 6
+Última actualización: 2026-11-29 | Sesión actual: 7
+
+## Interruptor "Incluir mis costos fijos y variables" vuelve a APAGADO por defecto (2026-11-29)
+Revierte la decisión de 2026-11-21/23 (quedaba encendido por defecto, "lo recomendado"). El
+usuario pidió el cambio directamente, viendo que el precio de una cotización de ejemplo se veía
+"forzado" con los costos fijos ya metidos. Confirmado explícitamente con el usuario antes de
+tocar el código (esto cambia el precio por defecto que ve CUALQUIER cliente al cotizar, no solo
+una pantalla). `src/pages/app/Cotizaciones.tsx`: `useState(false)` en vez de `useState(true)`.
+`tsc`/`build` limpios. ⚠️ Si se vuelve a tocar este interruptor, revisar aquí primero — ya van 3
+decisiones distintas sobre el mismo punto en 8 días.
 
 ## ✅ Integradas las 3 ilustraciones que quedaron pendientes desde el 24-nov (2026-11-26)
 El usuario preguntó dónde habían quedado "las imágenes de la chica en la mesa y el radar" —

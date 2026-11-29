@@ -94,9 +94,10 @@ export default function Cotizaciones() {
 
   const [cliente, setCliente] = useState('')
   const [filas, setFilas] = useState<FilaCotizacion[]>([])
-  // Por defecto SÍ se incluyen los gastos fijos/variables (lo recomendado, para no vender a
-  // pérdida) — el usuario lo puede apagar si quiere comparar o cotizar distinto.
-  const [incluirGastosReales, setIncluirGastosReales] = useState(true)
+  // Por defecto NO se incluyen los gastos fijos/variables (decisión del usuario, 2026-11-29:
+  // revierte la de 2026-11-21/23) — el precio sale limpio con solo insumos y margen, y el dueño
+  // prende el interruptor cuando quiera cotizar con sus costos reales ya incluidos.
+  const [incluirGastosReales, setIncluirGastosReales] = useState(false)
   const [telefono, setTelefono] = useState('')
   const [preview, setPreview] = useState<PreviewCotizacion | null>(null)
   const [confettiIdx, setConfettiIdx] = useState<number | null>(null)
