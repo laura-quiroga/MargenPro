@@ -1,6 +1,16 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-29 | Sesión actual: 7
 
+## Bug real encontrado al revisar el GIF: las pestañas de la app no volvían arriba (2026-11-29)
+El usuario notó, viendo el GIF, que al pasar a "Recetas" primero se veía el final de la pantalla
+y luego el encabezado. Causa raíz real (no de la grabación): `AppLayout.tsx` no reseteaba el
+scroll al cambiar de pestaña (Panorama/Insumos/Recetas/Cotiza/Ajustes) — si quedabas con scroll
+hacia abajo en una pestaña, la siguiente cargaba en ese mismo punto. Afecta a cualquier usuario
+real, no solo a la grabación. Arreglado con `useEffect(() => window.scrollTo(0,0), [location.pathname])`
+en `AppLayout.tsx`. Verificado en vivo en producción (bajar scroll en Insumos → cambiar a Recetas
+→ ya arranca arriba). Se regrabó el GIF de "Míralo en acción" con el arreglo ya aplicado.
+
+## GIF de "Míralo en acción" regrabado con Panorama + Ingredientes, y bug real de datos arreglado
 ## GIF de "Míralo en acción" regrabado con Panorama + Ingredientes, y bug real de datos arreglado
 El usuario pidió que el GIF incluyera también Panorama e Insumos (Ingredientes), y que se viera
 positivo — "es importante". Al armarlo aparecieron 2 problemas reales, no solo de la grabación:
