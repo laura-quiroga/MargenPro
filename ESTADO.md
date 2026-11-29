@@ -1,6 +1,33 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-29 | Sesión actual: 7
 
+## GIF de "Míralo en acción" regrabado con Panorama + Ingredientes, y bug real de datos arreglado
+El usuario pidió que el GIF incluyera también Panorama e Insumos (Ingredientes), y que se viera
+positivo — "es importante". Al armarlo aparecieron 2 problemas reales, no solo de la grabación:
+- **Intento 1** (receta Galletas x500 para superar el gasto del mes): dejó el stock de harina/
+  azúcar/mantequilla en negativo ("Ya se agotaron..."). Se deshizo (se borró la cotización, lo que
+  devuelve el stock) — nunca se infla una cantidad más allá del stock real solo para una demo.
+- **Causa raíz encontrada del "-$100.000" en Panorama**: no era un gasto real de la usuaria. Eran
+  17 filas de `compras_insumo` de esta misma semana (pruebas de construcción de la app, confirmado
+  por fecha) — 10 con `insumo_id` nulo porque el insumo de prueba ya se había borrado después.
+  ⚠️ Esto NO es un bug a corregir: `compras_insumo.insumo_id` tiene `ON DELETE SET NULL` a
+  propósito (el historial de gasto real se conserva aunque el insumo se borre después — si se
+  gastó la plata, debe seguir contando en el mes aunque el insumo ya no exista). El problema era
+  solo que estas 17 filas eran DATOS DE PRUEBA, no negocio real. Confirmado con el usuario, se
+  borraron las 17 filas de noviembre
+  (`delete from compras_insumo where user_id=... and created_at >= '2026-11-01'`) — no afecta el
+  stock actual (`stock_disponible` es una columna propia de `insumos`, no derivada de
+  `compras_insumo`), solo limpia el total mensual de gasto que muestra Panorama.
+- Con eso en $0, una venta normal de 1 tanda de Galletas ($14.800, sin tocar el stock real) ya deja
+  Panorama en positivo de verdad. Grabado el recorrido completo: Panorama (positivo) → Insumos
+  (filtro "Ingredientes") → Recetas → Cotizaciones (vendida). GIF reemplazado en
+  `public/ilustraciones/app-en-accion.gif`. Cuenta limpiada al terminar (cotización de prueba
+  borrada); el único cambio permanente y correcto es que noviembre ya no arrastra gasto de prueba.
+  Verificado en vivo (375px y escritorio).
+⚠️ Si vuelve a aparecer un gasto mensual sospechoso en Panorama: revisar `compras_insumo` por
+fecha/monto antes de asumir que es real — pero `insumo_id` nulo por sí solo NO es un bug.
+
+## Nueva sección "Míralo en acción" con GIF real de la app (2026-11-29)
 ## Nueva sección "Míralo en acción" con GIF real de la app (2026-11-29)
 Se grabó un GIF real de la app (no mockup) usando la cuenta real de la usuaria con datos de
 ejemplo temporales (insumo ya existente, receta "Galletas", una cotización de prueba a nombre de
