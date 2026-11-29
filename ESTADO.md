@@ -1,6 +1,18 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-29 | Sesión actual: 7
 
+## Recorte de copy en la landing: menos texto, mismo golpe de dolor (2026-11-29)
+El usuario seguía sintiendo la página "pesada" de texto. Encontré 2 redundancias reales (no solo
+sensación): el "antes/después" aparecía dos veces (ilustrado en "problema" y repetido en texto en
+"solución"), y "¿Te suena?" + "La cuenta real" sumaban 8 frases de dolor seguidas antes de llegar
+a la solución. Recortado con el OK del usuario:
+- `PREGUNTAS_PROBLEMA`: de 5 a 3 (se quedan las más filosas: ganó/perdió el mes, miedo a subir
+  precio, pedido grande que paraliza).
+- Sección "solución": se quita el bloque de texto "antes/después" repetido (el visual ilustrado
+  de "problema" ya cubre esa idea).
+- `FAQ`: de 6 a 4 (se quitan "¿es seguro pagar?" y "ya probé Excel..." — ya cubiertas indirectamente
+  en otras partes de la página).
+Verificado en vivo, `tsc`/`build` limpios.
 ## GIF de "Míralo en acción" ampliado: Recetas ahora también muestra Subrecetas (2026-11-29)
 El usuario pidió que, dentro de la pantalla de Recetas, el recorrido no se quedara solo en la
 lista de recetas — que bajara y mostrara también "Tus subrecetas & adicionales" (esa tarjeta había

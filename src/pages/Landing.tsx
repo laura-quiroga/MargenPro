@@ -51,9 +51,7 @@ function PrecioHeroeAnimado() {
 const PREGUNTAS_PROBLEMA = [
   { icono: <path d="M12 6v6l4 2M12 3a9 9 0 100 18 9 9 0 000-18z" />, texto: '¿Llegas a fin de mes y no sabes si tu negocio (tortas, comida rápida, catering) ganó o perdió?' },
   { icono: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />, texto: '¿Te da pánico subirle el precio a un producto por miedo a perder al cliente?' },
-  { icono: <path d="M3 3v18h18M7 14l4-4 3 3 5-6" />, texto: '¿Subieron tus insumos y no sabes cómo recalcular tus precios sin volverte loco?' },
   { icono: <><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></>, texto: '¿Un pedido grande o un catering te paraliza porque no sabes cuánto cobrarle?' },
-  { icono: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M8 4v5" /></>, texto: '¿Odias abrir el Excel porque las fórmulas se rompen y terminas frustrado en minutos?' },
 ]
 
 const PASOS_SOLUCION = [
@@ -141,9 +139,7 @@ const CARRUSEL_APP = [
 const FAQ = [
   { q: '¿Necesito saber de tecnología o matemáticas para usar esto?', a: 'No. Escribes el nombre y precio de lo que compras, o le tomas una foto al recibo y la app hace el resto.' },
   { q: '¿Y si pago y no me sirve?', a: 'Tienes 7 días de prueba antes de que te cobremos algo. Y si ya pagaste y aun así no te sirve, tienes 15 días más con la Garantía del Primer Precio Real — te devolvemos todo.' },
-  { q: 'Ya probé Excel y apps de notas y las abandono a los pocos días', a: 'MargenPro está hecha para usarse con una mano mientras trabajas en tu cocina o tu local — sin fórmulas que se rompan.' },
   { q: 'Mis ingredientes cambian de precio cada semana en mi país, ¿se adapta?', a: 'Sí: registras TUS precios reales. Cuando uno sube, actualizas ese insumo y todas tus recetas se recalculan solas.' },
-  { q: '¿Es seguro pagar?', a: 'El pago se procesa por Hotmart, una plataforma reconocida en Latinoamérica. Nunca guardamos tu tarjeta dentro de la app.' },
   { q: 'Vender comida desde casa o un local pequeño no es un negocio serio, es solo algo informal', a: 'Organizas tus números como cualquier negocio real — y hasta mandas cotizaciones profesionales con tu logo, vendas tortas, hamburguesas o catering.' },
 ]
 
@@ -440,10 +436,6 @@ export default function Landing() {
                 <p>{p.texto}</p>
               </div>
             ))}
-          </div>
-          <div className="antes-despues">
-            <div className="caja antes"><div className="label">Antes</div><p>Calculabas a ojo y cruzabas los dedos.</p></div>
-            <div className="caja despues"><div className="label">Después</div><p>Sabes exactamente cuánto cobrar, con la ganancia que tú decidiste.</p></div>
           </div>
         </div>
       </section>
