@@ -460,6 +460,18 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* 5b. MÍRALO EN ACCIÓN */}
+      <section id="miralo-en-accion">
+        <div className="wrap">
+          <div className="kicker">De verdad, no un dibujo</div>
+          <h2>Míralo <span className="acento">en acción</span></h2>
+          <p className="sub">Esta es la app real, grabada tal cual la vas a usar tú.</p>
+          <div className="gif-app-real">
+            <img src="/ilustraciones/app-en-accion.gif" alt="Grabación real de MargenPro: agregar un insumo, ver el precio calculado de una receta y marcar una cotización como vendida" />
+          </div>
+        </div>
+      </section>
+
       {/* 6. OFERTA */}
       <section id="oferta" ref={ofertaRef}>
         <div className="radar-firma" aria-hidden="true"><RadarFirma /></div>

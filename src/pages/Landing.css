@@ -29,6 +29,12 @@
 .landing #hero .blob { top:-140px; right:-100px; width:460px; height:460px; background:radial-gradient(circle, rgb(var(--accent-tint)/.12), transparent 70%); }
 .landing #solucion .blob { bottom:-160px; left:-120px; width:420px; height:420px; background:radial-gradient(circle, rgb(var(--accent-tint)/.08), transparent 70%); }
 .landing #app-por-dentro .blob { top:-100px; left:50%; width:520px; height:360px; transform:translateX(-50%); background:radial-gradient(ellipse, rgb(var(--accent-tint)/.07), transparent 72%); }
+
+/* MÍRALO EN ACCIÓN */
+.landing #miralo-en-accion { text-align:center; }
+.landing #miralo-en-accion .sub { max-width:480px; margin:10px auto 0; }
+.landing .gif-app-real { margin:28px auto 0; max-width:720px; border-radius:var(--radius-card); overflow:hidden; box-shadow:var(--shadow-1); border:1px solid var(--sunken); }
+.landing .gif-app-real img { display:block; width:100%; height:auto; }
 .landing #oferta { background:linear-gradient(180deg, rgb(var(--accent-tint)/.05), transparent 55%); }
 
 /* Dispositivo de firma "Radar de Ganancia" — reemplaza el blob genérico en hero/oferta

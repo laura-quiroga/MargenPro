@@ -1,6 +1,21 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-29 | Sesión actual: 7
 
+## Nueva sección "Míralo en acción" con GIF real de la app (2026-11-29)
+Se grabó un GIF real de la app (no mockup) usando la cuenta real de la usuaria con datos de
+ejemplo temporales (insumo ya existente, receta "Galletas", una cotización de prueba a nombre de
+"Valentina R." marcada vendida — borrada al terminar, la cuenta quedó como estaba). Recorrido:
+Insumos → Recetas (precio calculado) → Cotizaciones (vendida). Grabado con la extensión de Chrome
+(`gif_creator`), exportado sin watermark/indicadores de clic para que se vea como una grabación de
+producto, no de automatización. Guardado en `public/ilustraciones/app-en-accion.gif`, nueva
+sección `#miralo-en-accion` en `src/pages/Landing.tsx` (entre el carrusel "La app por dentro" y la
+Oferta) + CSS en `Landing.css`. Verificado en vivo a 375px y escritorio: se ve limpio, sin desborde.
+⚠️ Nota para la próxima vez que se regrabe: Chrome guarda el 2do archivo exportado con el mismo
+nombre como "... (1).gif" en vez de sobrescribir — confirmar CUÁL archivo de Downloads se copia
+antes de darlo por bueno (esta vez se copió por error el primero, con un precio distinto, y hubo
+que corregirlo).
+
+## Interruptor "Incluir mis costos fijos y variables" vuelve a APAGADO por defecto (2026-11-29)
 ## Interruptor "Incluir mis costos fijos y variables" vuelve a APAGADO por defecto (2026-11-29)
 Revierte la decisión de 2026-11-21/23 (quedaba encendido por defecto, "lo recomendado"). El
 usuario pidió el cambio directamente, viendo que el precio de una cotización de ejemplo se veía
