@@ -1,6 +1,13 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-29 | Sesión actual: 7
 
+## GIF de "Míralo en acción" ampliado: Recetas ahora también muestra Subrecetas (2026-11-29)
+El usuario pidió que, dentro de la pantalla de Recetas, el recorrido no se quedara solo en la
+lista de recetas — que bajara y mostrara también "Tus subrecetas & adicionales" (esa tarjeta había
+desaparecido del GIF al arreglar el bug de scroll, porque ahora Recetas arranca arriba y antes se
+cortaba ahí). Regrabado: Panorama → Insumos (Ingredientes) → Recetas (arriba, lista) → Recetas
+(abajo, subrecetas) → Cotizaciones (vendida). GIF reemplazado en `public/ilustraciones/app-en-accion.gif`.
+Cuenta limpiada al terminar. Verificado en vivo.
 ## Bug real encontrado al revisar el GIF: las pestañas de la app no volvían arriba (2026-11-29)
 El usuario notó, viendo el GIF, que al pasar a "Recetas" primero se veía el final de la pantalla
 y luego el encabezado. Causa raíz real (no de la grabación): `AppLayout.tsx` no reseteaba el
