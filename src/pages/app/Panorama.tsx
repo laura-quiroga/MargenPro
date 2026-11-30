@@ -36,6 +36,23 @@ export default function Panorama() {
     .filter((c) => c.estado === 'vendida' && c.vendidaEn && new Date(c.vendidaEn) >= inicioDeAnio())
     .reduce((s, c) => s + c.monto, 0)
 
+  // Cuántas cotizaciones se hicieron este año y en qué quedaron — y qué producto fue el que
+  // más y menos se vendió (sumando las unidades de cada ítem vendido, no solo contando cotizaciones).
+  const cotizacionesDelAnio = cotizaciones.filter((c) => new Date(c.createdAt) >= inicioDeAnio())
+  const totalCotizacionesAnio = cotizacionesDelAnio.length
+  const vendidasAnio = cotizacionesDelAnio.filter((c) => c.estado === 'vendida').length
+  const pendientesAnio = cotizacionesDelAnio.filter((c) => c.estado === 'pendiente').length
+  const rechazadasAnio = cotizacionesDelAnio.filter((c) => c.estado === 'rechazada').length
+  const unidadesPorProducto = new Map<string, number>()
+  cotizacionesDelAnio.filter((c) => c.estado === 'vendida').forEach((c) => {
+    c.items.forEach((it) => {
+      unidadesPorProducto.set(it.producto, (unidadesPorProducto.get(it.producto) ?? 0) + it.cantidad)
+    })
+  })
+  const productosOrdenados = [...unidadesPorProducto.entries()].sort((a, b) => b[1] - a[1])
+  const productoMasVendido = productosOrdenados[0] ?? null
+  const productoMenosVendido = productosOrdenados.length > 1 ? productosOrdenados[productosOrdenados.length - 1] : null
+
   // Aviso de cotizaciones pendientes al iniciar el mes — solo dentro de la app (todavía no hay
   // correo transaccional conectado); se muestra una vez por mes, en los primeros días.
   const [avisoVisible, setAvisoVisible] = useState(false)
@@ -164,6 +181,34 @@ export default function Panorama() {
               <p style={{ fontWeight: 800, fontSize: 18 }}>{gastoAnual === null ? 'Calculando…' : money(gastoAnual)}</p>
             </div>
           </div>
+        )}
+        {mostrarResumenAnual && totalCotizacionesAnio > 0 && (
+          <>
+            <div className="campo-2" style={{ marginTop: 14 }}>
+              <div>
+                <p style={{ fontSize: 12, color: 'var(--text-2)' }}>Cotizaciones hechas este año</p>
+                <p style={{ fontWeight: 800, fontSize: 18 }}>{totalCotizacionesAnio}</p>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <p style={{ fontSize: 12, color: 'var(--text-2)' }}>Vendidas · Pendientes · Rechazadas</p>
+                <p style={{ fontWeight: 800, fontSize: 15 }}>{vendidasAnio} · {pendientesAnio} · {rechazadasAnio}</p>
+              </div>
+            </div>
+            {productoMasVendido && (
+              <div className="campo-2" style={{ marginTop: 14 }}>
+                <div>
+                  <p style={{ fontSize: 12, color: 'var(--text-2)' }}>Tu producto más vendido</p>
+                  <p style={{ fontWeight: 800, fontSize: 15 }}>{productoMasVendido[0]} <span style={{ fontWeight: 600, color: 'var(--text-2)' }}>({productoMasVendido[1]})</span></p>
+                </div>
+                {productoMenosVendido && (
+                  <div style={{ textAlign: 'right' }}>
+                    <p style={{ fontSize: 12, color: 'var(--text-2)' }}>El que menos se vendió</p>
+                    <p style={{ fontWeight: 800, fontSize: 15 }}>{productoMenosVendido[0]} <span style={{ fontWeight: 600, color: 'var(--text-2)' }}>({productoMenosVendido[1]})</span></p>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
         )}
       </button>
 

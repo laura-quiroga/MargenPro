@@ -36,6 +36,9 @@ const IconoRechazada = () => (
 const IconoWhatsapp = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width="16" height="16"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" /></svg>
 )
+const IconoDescargar = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width="16" height="16"><path d="M12 3v12m0 0l-4-4m4 4l4-4" strokeLinecap="round" strokeLinejoin="round" /><path d="M5 19h14" strokeLinecap="round" /></svg>
+)
 const IconoOk = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 6L9 17l-5-5" /></svg>
 )
@@ -163,16 +166,58 @@ export default function Cotizaciones() {
 
   function irARevisar() {
     if (!cliente.trim()) { mostrarToast(<IconoAviso />, 'Escribe el nombre del cliente.'); return }
-    const soloDigitos = telefono.replace(/\D/g, '')
-    if (soloDigitos.length < 7) { mostrarToast(<IconoAviso />, 'Escribe el número de WhatsApp del cliente.'); return }
+    // El teléfono ya NO es obligatorio aquí — hay quienes prefieren guardar la cotización como
+    // imagen y mandarla por otro medio (correo, otra app de mensajería, en persona).
     const items = calcularItems()
     if (!items) { mostrarToast(<IconoAviso />, 'Escribe cuántas unidades quiere el cliente de cada producto.'); return }
     setPreview({ items, total: items.reduce((acc, it) => acc + it.monto, 0) })
     setVista('revisar')
   }
 
+  /** Guarda la cotización como imagen para quien prefiera mandarla por otro medio (correo, otra
+   * app de mensajería, en persona) — no abre WhatsApp y no exige número de teléfono. */
+  async function guardarComoImagen() {
+    if (!preview || enviando) return
+    setEnviando(true)
+    const clienteFinal = cliente.trim() || 'Tu cliente'
+    const negocioFinal = nombreNegocio.trim() || 'MargenPro'
+
+    const blob = await generarImagenCotizacion({
+      logo: plan === 'pro' ? logoNegocio : null,
+      nombreNegocio: negocioFinal,
+      cliente: clienteFinal,
+      items: preview.items.map((it) => ({ etiqueta: it.cantidad > 1 ? `${it.producto} x${it.cantidad}` : it.producto, montoTexto: money(it.monto) })),
+      totalTexto: money(preview.total),
+      mensajeVenta: MENSAJE_VENTA,
+      fechaTexto: fechaCotizacionTexto(),
+    })
+
+    const soloDigitos = telefono.replace(/\D/g, '')
+    const itemsParaGuardar: ItemCotizacion[] = preview.items.map((it) => ({ recetaId: it.recetaId, producto: it.producto, cantidad: it.cantidad, monto: it.monto }))
+    await crearCotizacion({ cliente: clienteFinal, telefono: soloDigitos || undefined, items: itemsParaGuardar })
+    void logEvent('cotizacion_creada')
+
+    if (blob) {
+      const url = URL.createObjectURL(blob)
+      const enlace = document.createElement('a')
+      enlace.href = url
+      enlace.download = 'cotizacion.png'
+      document.body.appendChild(enlace)
+      enlace.click()
+      enlace.remove()
+      URL.revokeObjectURL(url)
+      mostrarToast(<IconoOk />, 'Guardamos tu cotización como imagen — ya la puedes enviar por donde prefieras.')
+    } else {
+      mostrarToast(<IconoOk />, 'Anotado. No pudimos generar la imagen, pero la cotización ya quedó guardada.')
+    }
+    setVista('lista')
+    setEnviando(false)
+  }
+
   async function enviarPorWhatsapp() {
     if (!preview || enviando) return
+    const soloDigitosValidar = telefono.replace(/\D/g, '')
+    if (soloDigitosValidar.length < 7) { mostrarToast(<IconoAviso />, 'Escribe el número de WhatsApp del cliente para enviarla por ahí — o usa "Guardar" si prefieres mandarla por otro medio.'); return }
     setEnviando(true)
     const clienteFinal = cliente.trim() || 'Tu cliente'
     const soloDigitos = telefono.replace(/\D/g, '')
@@ -344,8 +389,8 @@ export default function Cotizaciones() {
               </div>
             )}
             <div className="campo">
-              <label>Número de WhatsApp del cliente</label>
-              <p className="ayuda-campo">Con el indicativo del país, solo números. Ej: 573001234567</p>
+              <label>Número de WhatsApp del cliente (opcional)</label>
+              <p className="ayuda-campo">Solo si la vas a enviar por WhatsApp — con el indicativo del país, solo números. Ej: 573001234567. Si prefieres mandarla por otro medio, déjalo vacío y usa "Guardar".</p>
               <input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="Ej: 573001234567" />
             </div>
             <button className="btn-cta" onClick={irARevisar}>Revisar cotización →</button>
@@ -373,6 +418,7 @@ export default function Cotizaciones() {
           <p className="fecha-cot">{fechaCotizacionTexto()}</p>
         </div>
         <button className="btn-cta" onClick={enviarPorWhatsapp} disabled={enviando}><IconoWhatsapp />{enviando ? 'Preparando…' : 'Enviar por WhatsApp'}</button>
+        <button className="btn-secundario" onClick={guardarComoImagen} disabled={enviando}><IconoDescargar />{enviando ? 'Preparando…' : 'Guardar como imagen'}</button>
         <Toast toast={toast} />
       </>
     )

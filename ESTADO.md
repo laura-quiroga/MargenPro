@@ -1,6 +1,18 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-30 | Sesión actual: 7
 
+## Dos mejoras pedidas por la usuaria durante la auditoría (2026-11-30)
+1. **Resumen del año (Panorama) ahora también muestra**: cuántas cotizaciones se hicieron en el
+   año, cuántas quedaron vendidas/pendientes/rechazadas, y el producto más y menos vendido (por
+   unidades, solo entre las vendidas). Se suma dentro de la misma tarjeta expandible "Resumen de
+   {año}" que ya existía — nada nuevo que aprender, solo más datos ahí mismo.
+2. **Cotizaciones ya no exige WhatsApp para guardarse**: en la pantalla "Así la va a ver tu
+   cliente" ahora hay DOS botones — "Enviar por WhatsApp" (igual que antes, pide el teléfono) y
+   "Guardar como imagen" (nuevo: descarga el PNG de la cotización sin necesitar teléfono, para
+   quien prefiera mandarla por correo, otra app o en persona). El campo de teléfono en el
+   formulario pasó a decir "(opcional)".
+
+tsc + build limpios.
 ## 🔒 Auditoría profunda de seguridad y errores (2026-11-30) — antes de comprar el dominio
 A pedido explícito de la usuaria ("revisión profunda, busca errores o vulnerabilidades y corrige").
 Se auditaron las 6 dimensiones del sistema (producto/UX, diseño, backend/datos, auth/ciberseguridad,
