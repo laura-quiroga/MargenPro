@@ -459,6 +459,7 @@ export default function Landing() {
           <h2>Míralo <span className="acento">en acción</span></h2>
           <p className="sub">Esta es la app real, grabada tal cual la vas a usar tú.</p>
           <div className="gif-app-real">
+            <div className="status"><span>9:41</span><span>●●●●</span></div>
             <img src="/ilustraciones/app-en-accion.gif" alt="Grabación real de MargenPro: agregar un insumo, ver el precio calculado de una receta y marcar una cotización como vendida" />
           </div>
         </div>

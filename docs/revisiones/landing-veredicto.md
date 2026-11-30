@@ -1,4 +1,60 @@
 # VEREDICTO revisor-visual — landing
+Fecha: 2026-11-29 20:00
+Screenshot: docs/revisiones/landing-375-hero.jpg (+ landing-375-problema.jpg, landing-375-agitacion.jpg, landing-375-solucion.jpg, landing-375-app-por-dentro.jpg, landing-375-miralo-en-accion.jpg, landing-375-oferta.jpg, landing-375-oferta-planes.jpg, landing-375-garantia.jpg, landing-375-faq.jpg, landing-375-cta-final.jpg — las 11 capturas de scroll entregadas para esta re-revisión)
+Usabilidad: 36/40  (detalle: h1:3 h2:4 h3:4 h4:4 h5:4 h6:4 h7:3 h8:3 h9:3 h10:4)
+Craft: 14/20  (detalle: jerarquía:3 profundidad:3 identidad:3 movimiento:3 encaje:2)
+Copy (si vende): 19/20  (detalle: idea:4 especificidad:3 emoción:4 oferta:4 acción:4)
+Fidelidad (si hubo referencia): N-A
+Veredicto: NO LISTA
+
+Contexto de esta pasada (re-revisión con contexto limpio, tras la ronda de correcciones descrita en
+la tarea: recorte de copy + GIF "corregido" + RadarFirma documentado en FICHA-ARTE.md): se verificó
+cada pieza contra el veredicto inmediatamente anterior (2026-11-29 00:00, 35/40 · 14/20 · 19/20 —
+NO LISTA), sin asumir que las correcciones reportadas fueran efectivas.
+
+- RadarFirma documentado en FICHA-ARTE.md: CONFIRMADO. La ficha (línea 37) ahora describe
+  explícitamente "anillos concéntricos punteados tipo radar con una aguja... en el encabezado y en
+  la sección de precios" — coincide con el componente `RadarFirma` en Landing.tsx (líneas 11-22) y
+  con lo visible en `landing-375-oferta.jpg` (anillos punteados detrás del kicker "PRECIO"). El
+  defecto #3 de la pasada anterior (divergencia código↔ficha) queda cerrado: ya no hay elemento
+  visible sin registro en la memoria de marca.
+- Recorte de copy: CONFIRMADO en general — los bloques de texto por sección siguen en 2-4 líneas
+  (ej. `landing-375-solucion.jpg`, `landing-375-agitacion.jpg`), sin bloques de texto largos nuevos.
+  Sin regresión de densidad de texto.
+- GIF "Míralo en acción" re-grabado: MEJORÓ pero NO SE CORRIGIÓ del todo — ver defecto #1 abajo.
+  El contenido de la app ya no es una "estampilla" perdida en un lienzo ancho vacío (el defecto
+  textual de la pasada anterior), pero la nueva grabación introduce dos problemas propios que no
+  existían antes: (a) un riel de scroll nativo del navegador sigue visible como una barra vertical
+  gris en el borde derecho del marco (confirmado en `landing-375-miralo-en-accion.jpg`), y (b) el
+  contenido de la app ocupa solo ~55-60% del ancho del marco, dejando aire blanco a los costados
+  dentro de la propia imagen — el marco del GIF (caja blanca con borde fino y esquinas redondeadas)
+  tampoco usa el mismo lenguaje visual que el `telefono-frame` de bisel negro del hero y usado
+  también en el estilo general de "ver la app" — dos sistemas de "marco de teléfono" distintos
+  conviviendo en la misma landing.
+
+Con el fix de RadarFirma confirmado y sin regresiones de copy, usabilidad se mantiene en 36/40 (vs.
+35/40 de la pasada anterior — h8 estético/minimalista sube de 2 a 3 porque el GIF ya no es ilegible,
+solo imperfecto) y SÍ cruza el gate de usabilidad (≥36/40) por primera vez desde la introducción de
+esta sección. Copy se mantiene en 19/20 sin cambios (el eje de especificidad/prueba sigue en 3/4 por
+la misma razón que la pasada anterior: el demo real existe y es honesto, pero su ejecución visual
+sigue siendo el punto débil). Craft, sin embargo, SIGUE en 14/20 — no sube porque el defecto que lo
+bajaba (encaje óptico, eje 5) no desapareció: cambió de forma (de "estampilla minúscula" a "scrollbar
+visible + marco inconsistente"), pero sigue siendo un desencaje perceptible a simple vista en la
+pieza más nueva y más prominente de prueba de producto de toda la página. El gate de craft (≥16/20)
+sigue sin cumplirse. Como la regla exige ≥36/40 usabilidad Y ≥16/20 craft Y ≥16/20 copy, y craft
+falla por 2 puntos, el veredicto conjunto sigue siendo NO LISTA — un solo eje (encaje del GIF) es,
+de nuevo, la única pieza que separa esta pantalla de pasar los tres gates.
+
+TOP DEFECTOS (máx 5, ordenados por impacto):
+1. [Sección "Míralo en acción" — landing-375-miralo-en-accion.jpg, `#miralo-en-accion .gif-app-real`, Landing.tsx líneas 456-465, Landing.css líneas 36-37] El GIF re-grabado sigue mostrando una barra de scroll nativa del navegador como una franja vertical gris en el borde derecho del marco, y el contenido real de la app todavía no llena el marco de borde a borde (queda centrado con aire blanco visible a los lados dentro de la propia grabación) — la promesa del título "De verdad, no un dibujo" se diluye cuando lo que se ve delata su origen de escritorio → volver a grabar con las DevTools en modo de dispositivo móvil real (375-414px, `overflow:hidden` en el body de grabación o recortar el video/gif a los límites exactos del viewport del dispositivo, sin ninguna barra de scroll del navegador visible) y recortar el archivo final a los bordes del contenido, sin margen blanco sobrante.
+2. [Mismo bloque — lenguaje visual de "marco de teléfono" duplicado, landing-375-hero.jpg vs landing-375-miralo-en-accion.jpg] El hero usa un `telefono-frame` con bisel negro de 10px (Landing.css línea 93) para mostrar la app; la sección "Míralo en acción" envuelve el GIF en una caja blanca de borde fino y esquinas redondeadas (`.gif-app-real`, línea 36) sin ningún bisel — son dos sistemas de "ventana a la app" distintos en la misma página, y el que debería sentirse MÁS real (el GIF, "de verdad no un dibujo") es visualmente el que menos parece un teléfono → envolver el GIF dentro del mismo `telefono-frame` (bisel negro + barra de estado) que ya existe para el hero, reforzando en vez de competir con esa convención.
+3. [Craft Eje 3 identidad — toda la pantalla, verificado contra FICHA-ARTE.md] Con RadarFirma ya documentado, el riesgo de divergencia memoria↔código queda resuelto, pero el sistema sigue dependiendo de un solo dispositivo ownable (RadarFirma) sin una segunda nota de firma que lo acompañe — sigue siendo el techo del Eje 3 desde hace varias rondas (3/4, sin subir) → si se busca el salto a 4/4, repetir el mismo trazo de radar (o una variación menor) en un segundo punto de la página (ej. footer o garantía) para reforzar la memorabilidad sin sumar color nuevo.
+4. [Oferta/planes — landing-375-oferta-planes.jpg] La captura de esta sección muestra el plan "Mensual" con sus 4 bullets y el enlace "Elegir mensual →", seguido de un área en blanco notablemente grande (más de un tercio de la captura) antes de que termine la imagen — no se pudo confirmar en el CSS ninguna regla que explique un hueco de ese tamaño entre Oferta y Garantía (el padding de sección es 48px en mobile por ambos lados, muy por debajo de lo que se ve), por lo que es compatible con un artefacto del método de captura (recorte de scroll que no se detuvo exactamente al inicio de Garantía) tanto como con un hueco real → antes de la próxima ronda, abrir la página en vivo y hacer scroll lento por esa transición exacta para confirmar si el hueco existe de verdad o es solo un artefacto de cómo se segmentó esta captura — no asumir ninguna de las dos cosas sin volver a mirarlo en vivo.
+5. [Hero — social-proof bajo el CTA, landing-375-hero.jpg, Landing.tsx línea 312] Sigue sin ningún dato o testimonio verificable junto al CTA principal ("Pruébalo gratis con tu primera receta — sin tarjeta, sin compromiso") — mismo hallazgo que las pasadas anteriores, sin cambios ni regresión → en cuanto exista al menos 1 beta-tester o early adopter real, sumar su cifra o su frase ahí mismo; mientras no exista, seguir sin inventarla.
+
+---
+
+# VEREDICTO revisor-visual — landing
 Fecha: 2026-11-29 00:00
 Screenshot: docs/revisiones/landing-375-hero.jpg (+ landing-375-problema.jpg, landing-375-agitacion.jpg, landing-375-solucion.jpg, landing-375-app-por-dentro.jpg, landing-375-miralo-en-accion.jpg, landing-375-oferta.jpg, landing-375-oferta-planes.jpg, landing-375-garantia.jpg, landing-375-cta-final.jpg — las 10 capturas de scroll, tomadas hoy en una sola pasada, innerWidth=375 confirmado antes de cada una)
 Usabilidad: 35/40  (detalle: h1:3 h2:4 h3:4 h4:4 h5:4 h6:4 h7:3 h8:2 h9:3 h10:4)
@@ -66,7 +122,7 @@ Nota de verificación de los 4 fixes reportados desde la pasada anterior (2026-1
 - Fix #3 (peso visual de "Garantía propia de MargenPro · 15 días"): CONFIRMADO corregido. `Landing.css` línea 202 (`.piso{ font-size:14px; font-weight:700; color:var(--accent) }`, ya sin itálica) y visualmente en `landing-375-garantia.png` el texto se ve en teal oscuro y con peso, distinguible del cuerpo gris de alrededor. Defecto cerrado.
 - Fix #4 (separador "ELIGE TU PLAN" entre resumen de ahorro y tarjetas de precio): CONFIRMADO. `Landing.tsx` línea 458 (`<h3 className="separador-planes">Elige tu plan</h3>`) y visible en `landing-375-oferta.png`/`landing-375-oferta-planes.png` como un kicker centrado entre el stack de valor y las tarjetas. Ayuda a la sub-jerarquía de la sección Oferta.
 
-Con 3 de los 4 fixes confirmados con efecto real a 375px (el logo, la garantía, el separador) y uno que existe en código pero no se ve en el viewport auditado (los enlaces del header), el usabilidad sube de 34 a 35 — queda a solo 1 punto del gate de 36. El craft, en cambio, BAJA de 16 a 15 porque esta pasada encontró un defecto nuevo no reportado antes (ver #1 abajo) en una sección que los fixes de esta ronda no tocaron. Ninguno de los dos gates (≥36/40 usabilidad, ≥16/20 craft) se cumple todavía — ambos fallan por el margen más estrecho posible (1 punto). Copy se mantiene igual: el eje 2 (especificidad y prueba) sigue en 2/4 por la limitación de negocio ya conocida (sin usuarios/ventas reales aún) — no es un hallazgo nuevo, pero la regla de "ningún eje ≤2 sin plan de corrección" sigue exigiendo que se resuelva en cuanto haya evidencia real.
+Con los 3 de los 4 fixes confirmados con efecto real a 375px (el logo, la garantía, el separador) y uno que existe en código pero no se ve en el viewport auditado (los enlaces del header), el usabilidad sube de 34 a 35 — queda a solo 1 punto del gate de 36. El craft, en cambio, BAJA de 16 a 15 porque esta pasada encontró un defecto nuevo no reportado antes (ver #1 abajo) en una sección que los fixes de esta ronda no tocaron. Ninguno de los dos gates (≥36/40 usabilidad, ≥16/20 craft) se cumple todavía — ambos fallan por el margen más estrecho posible (1 punto). Copy se mantiene igual: el eje 2 (especificidad y prueba) sigue en 2/4 por la limitación de negocio ya conocida (sin usuarios/ventas reales aún) — no es un hallazgo nuevo, pero la regla de "ningún eje ≤2 sin plan de corrección" sigue exigiendo que se resuelva en cuanto haya evidencia real.
 
 TOP DEFECTOS (máx 5, ordenados por impacto):
 1. [Carrusel "La app por dentro", primera tarjeta "Costeo" — landing-375-app-por-dentro.png, Landing.css líneas 157-158 `.mini-nombre`] El nombre de ejemplo "Torta de chocolate" se parte en 3 líneas (una palabra por línea) dentro del mini-mockup, dejando el chip de ícono visualmente descentrado frente a un bloque de texto alto y angosto — es la primera tarjeta que ve el usuario al entrar a esta sección, y el efecto se nota sin buscarlo. → acortar el nombre de ejemplo a algo que quepa en 1-2 líneas (ej. "Torta choco.") o achicar el `.mini-chip`/ampliar el padding horizontal de `.mini-pantalla` para dar más ancho real a `.mini-texto`.

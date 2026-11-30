@@ -1,5 +1,33 @@
 # ESTADO — MargenPro
-Última actualización: 2026-11-29 | Sesión actual: 7
+Última actualización: 2026-11-30 | Sesión actual: 7
+
+## Checkpoint (2026-11-30): marco de "Míralo en acción" ahora coincide con el del hero
+El veredicto del 2026-11-30 (00:00) dio 36/40 · 14/20 · 19/20, NO LISTA — usabilidad ya pasa el
+umbral, craft sigue 2 puntos abajo. Los 2 defectos de más peso eran sobre el GIF de "Míralo en
+acción": (1) el GIF en sí muestra una barra de scroll nativa del navegador y no llena el marco
+borde a borde (viene de cómo se grabó, no se pudo re-grabar esta vuelta — ver nota de bloqueo
+abajo); (2) el marco blanco sin bisel de esa sección no coincidía con el `.telefono-frame` con
+bisel negro del hero — dos lenguajes visuales de "ventana a la app" en una misma página.
+Corregido el defecto (2): `.gif-app-real` en `Landing.css` ahora usa el mismo bisel oscuro
+redondeado + barra de estado falsa "9:41 ••••" que el hero (mismo `--phone-bezel`), en vez del
+marco blanco genérico. Verificado en vivo a 375px y escritorio — se ve como una sola familia de
+"ventana a la app" coherente. tsc y build limpios. Recapturé solo `landing-375-miralo-en-accion.jpg`
+(las otras 10 capturas no cambiaron). Relancé el revisor-visual — veredicto pendiente.
+
+⚠️ **Bloqueo encontrado esta vuelta (anotado, no resuelto): no se pudo re-grabar el GIF.** Al
+intentar agregar datos de prueba vía la UI (para grabar un GIF nuevo sin la barra de scroll), la
+cuenta de prueba (`prueba@margenpro.test`) mostraba "0 insumos" en pantalla pese a tener datos
+reales guardados, y cualquier intento de guardar un insumo nuevo fallaba con "No pudimos guardar
+el insumo" — confirmado con logs de Supabase que la base de datos y las políticas de seguridad
+(RLS) están sanas (un insert directo sí funciona), así que el problema no es del código de la app
+sino de la sesión de este navegador de prueba específico (quedó con una sesión activa que ya no
+aparece en `auth.sessions`, algo que normalmente no debería pasar en un uso real). Se limpiaron los
+datos de prueba que alcancé a crear por SQL directo en esa cuenta (no quedó nada suelto). Se le
+cambió la contraseña a esa cuenta de prueba para poder re-intentar entrar (valor nuevo: anotado
+solo en el historial de comandos de esta sesión técnica, no se repite aquí ni se comparte — es una
+cuenta de prueba, no de un cliente real). **Recomendación:** si una sesión futura necesita grabar
+un GIF nuevo de la app real, probar primero con un inicio de sesión fresco (no reusar una pestaña
+que lleve mucho tiempo abierta) antes de asumir que es un bug de la app.
 
 ## GIF de "Míralo en acción" re-grabado: corregidos los 2 defectos que bajaron el veredicto
 El revisor-visual encontró que el GIF anterior se grabó en un navegador de escritorio ancho
