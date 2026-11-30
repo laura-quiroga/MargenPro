@@ -64,8 +64,12 @@ directo lo reemplaza — probado en vivo: ya no se mezclan los números.
 inventario (que baja cuando una venta consume stock) en vez de lo gastado comprando insumos este
 mes — ahora usa `gastoMesActual` (el mismo dato que ya usa Panorama), que no se mueve al vender.
 
-**Pendiente (no es código, vive en el dashboard de Supabase):** activar "Leaked Password Protection"
-en Authentication → Policies (protección gratis contra contraseñas filtradas, 2 minutos).
+**Intentado y descartado por ahora:** "Leaked Password Protection" en Supabase (Authentication →
+Attack Protection → Prevent use of leaked passwords) — la usuaria lo intentó activar el
+2026-11-30 y Supabase rechazó el cambio: **esa protección específica requiere un plan Pro de
+Supabase**, no está disponible en el plan gratis actual. No es código, no bloquea nada — se
+retoma si algún día sube de plan (ver nota previa de 2026-11-21 más abajo en este archivo, ya
+había quedado despriorizada por la misma razón).
 **Pendiente (a propósito, no se tocó):** CORS `*` en las Edge Functions — se deja así hasta que el
 dominio final esté comprado, para no tener que cambiarlo dos veces.
 
