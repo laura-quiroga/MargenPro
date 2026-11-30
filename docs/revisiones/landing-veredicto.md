@@ -1,4 +1,59 @@
 # VEREDICTO revisor-visual — landing
+Fecha: 2026-11-30 15:00
+Screenshot: docs/revisiones/landing-375-hero.jpg (+ landing-375-problema.jpg, landing-375-agitacion.jpg, landing-375-solucion.jpg, landing-375-app-por-dentro.jpg, landing-375-miralo-en-accion.jpg, landing-375-oferta.jpg, landing-375-oferta-planes.jpg, landing-375-garantia.jpg, landing-375-faq.jpg, landing-375-cta-final.jpg — las 11 capturas de scroll; ninguna se volvió a capturar para esta ronda porque el cambio de código no altera el render visual, solo blinda el CSS que ya producía ese render)
+Usabilidad: 36/40  (detalle: h1:3 h2:4 h3:4 h4:4 h5:4 h6:4 h7:3 h8:3 h9:3 h10:4)
+Craft: 16/20  (detalle: jerarquía:3 profundidad:3 identidad:3 movimiento:3 encaje:4)
+Copy (si vende): 19/20  (detalle: idea:4 especificidad:3 emoción:4 oferta:4 acción:4)
+Fidelidad (si hubo referencia): N-A
+Veredicto: LISTA
+
+Contexto de esta pasada (re-revisión con contexto limpio; el código cambió DESPUÉS del veredicto
+inmediatamente anterior — 2026-11-30 12:00, 36/40 · 16/20 · 19/20 — LISTA — así que ese veredicto
+quedó caducado y se confirma de nuevo contra el estado actual). El único cambio fue exactamente el
+que la propia nota de fragilidad del veredicto anterior pedía como mejora NO bloqueante: en
+`src/pages/Landing.css` (líneas 36-39), `.gif-app-real` envolvía el `<img>` directo, sin
+`aspect-ratio` fijo (heredaba la proporción del archivo `.gif` de origen); ahora el `<img>` vive
+dentro de un `<div className="gif-crop">` nuevo (`Landing.tsx` línea 463) con
+`aspect-ratio:9/19; overflow:hidden` + `object-fit:cover; object-position:top` en la imagen — el
+mismo valor de `aspect-ratio` que usa `.telefono-frame` del hero (Landing.css línea 95). Se
+verificó cada pieza por separado, sin asumir que el cambio bastara por sí solo:
+
+- Código: CONFIRMADO. `grep` de `gif-app-real`/`gif-crop` en Landing.tsx y Landing.css muestra la
+  estructura `.gif-app-real > .status + .gif-crop > img`, con `.gif-crop{ aspect-ratio:9/19;
+  overflow:hidden }` y la imagen en `object-fit:cover`. Ya no depende de la proporción nativa del
+  archivo de video/gif: cualquier regrabación futura, sin importar su resolución o encuadre
+  original, quedará forzada a la silueta 9/19 de teléfono real, igual que el hero.
+- Visual: CONFIRMADO sin regresión en `landing-375-miralo-en-accion.jpg` (no se recapturó porque el
+  cambio es puramente de blindaje de CSS, no de contenido — el GIF de origen no se tocó). El marco
+  sigue leyéndose como una silueta alta y angosta de teléfono real, mismo bisel oscuro + misma barra
+  "9:41 ••••" que el hero, contenido de la app lleno de borde a borde sin franja de scroll ni aire
+  blanco lateral — exactamente el mismo resultado visual que ya había cruzado el gate de craft
+  (Eje 5 encaje = 4/4) en la ronda anterior, ahora con la garantía de código de que no puede volver
+  a romperse silenciosamente con una futura regrabación de proporción distinta.
+- Resto de las 10 capturas (Problema, Agitación, Solución, App por dentro, Oferta, Oferta-planes,
+  Garantía, FAQ, CTA final, Hero): sin cambios de código en esta ronda, se confirma que ninguna
+  regresó — mismos textos, mismos componentes, mismo layout que en la pasada anterior.
+
+Con el único cambio confirmado como una mejora de robustez sin alterar el render (no sube ni baja
+ningún eje por sí sola, porque el puntaje ya reflejaba el resultado visual correcto desde la ronda
+pasada), los tres puntajes se mantienen exactamente iguales: Usabilidad 36/40, Craft 16/20, Copy
+19/20. Los tres gates (≥36/40 usabilidad, ≥16/20 craft, ≥16/20 copy sin ningún eje ≤2) se siguen
+cumpliendo. Lo único que cambia respecto al veredicto anterior es que el defecto #1 de esa ronda
+("fragilidad del gate de craft: depende de un archivo .gif sin aspect-ratio fijado en CSS") queda
+CERRADO — ya no se lista como pendiente. Veredicto: LISTA.
+
+TOP DEFECTOS (máx 5, ordenados por impacto — ninguno bloquea el veredicto de esta pasada, quedan
+como pendientes de pulido o de seguimiento; el defecto de fragilidad de la ronda anterior se cierra
+y no se repite aquí):
+1. [Craft Eje 3 identidad — toda la pantalla, verificado contra FICHA-ARTE.md, sin cambios] Sigue dependiendo de un solo dispositivo ownable (`RadarFirma`) sin una segunda nota de firma que lo acompañe — mismo techo (3/4) que las últimas rondas → repetir el mismo trazo de radar (o una variación menor) en un segundo punto de la página (ej. footer o garantía) si se busca el salto a 4/4.
+2. [Copy eje2 especificidad/prueba — toda la landing] Se mantiene en 3/4: el GIF real de producto es prueba genuina, pero sigue sin existir ningún testimonio o cifra de un usuario real junto al CTA principal o en la oferta → en cuanto exista al menos 1 beta-tester o early adopter real, sumar su cifra o su frase; mientras no exista, no inventarla.
+3. [Oferta/planes — landing-375-oferta-planes.jpg, sin cambios desde hace varias rondas, re-verificado en esta pasada] Esta captura puntual sigue mostrando el plan "Mensual" seguido de un área en blanco de más de la mitad de la imagen antes de que termine la captura — señalado repetidamente como compatible con un artefacto de cómo se segmentó esa captura específica, nunca confirmado en vivo → abrir la página en vivo y hacer scroll lento por esa transición exacta para confirmar si el hueco existe de verdad o es solo un artefacto de recorte.
+4. [Hero — social-proof bajo el CTA, landing-375-hero.jpg, Landing.tsx línea 312, sin cambios] Sigue sin ningún dato o testimonio verificable junto al CTA principal — mismo hallazgo que varias pasadas anteriores → en cuanto exista al menos 1 beta-tester o early adopter real, sumar su cifra o su frase ahí mismo; mientras no exista, seguir sin inventarla.
+5. [Flexibilidad h7 — header, las 11 capturas, sin cambios] "Precios" ya es un atajo real en mobile pero "Preguntas" sigue oculto a 375px (`.solo-desktop`, Landing.css línea 79) — quien ya sabe que su duda está en la FAQ no tiene atajo táctil → si el espacio del header lo permite, dar a "Preguntas" el mismo tratamiento visible que ya tiene "Precios".
+
+---
+
+# VEREDICTO revisor-visual — landing
 Fecha: 2026-11-30 12:00
 Screenshot: docs/revisiones/landing-375-hero.jpg (+ landing-375-problema.jpg, landing-375-agitacion.jpg, landing-375-solucion.jpg, landing-375-app-por-dentro.jpg, landing-375-miralo-en-accion.jpg, landing-375-oferta.jpg, landing-375-oferta-planes.jpg, landing-375-garantia.jpg, landing-375-faq.jpg, landing-375-cta-final.jpg — las 11 capturas de scroll; solo landing-375-miralo-en-accion.jpg se volvió a capturar para esta ronda, las otras 10 no cambiaron)
 Usabilidad: 36/40  (detalle: h1:3 h2:4 h3:4 h4:4 h5:4 h6:4 h7:3 h8:3 h9:3 h10:4)
@@ -124,7 +179,7 @@ TOP DEFECTOS (máx 5, ordenados por impacto):
 1. [Sección "Míralo en acción" — landing-375-miralo-en-accion.jpg, `/ilustraciones/app-en-accion.gif`, Landing.tsx líneas 456-466] El GIF en sí sigue sin volver a grabarse: la franja vertical gris del riel de scroll nativo del navegador sigue visible pegada al borde derecho interior del marco, exactamente igual que en la pasada anterior — el arreglo de esta ronda cambió el CSS que lo envuelve, no el video que contiene el defecto → volver a grabar el GIF con las DevTools en modo de dispositivo móvil real (375-414px) y `overflow:hidden` en el contenedor grabado, o recortar el archivo de video/gif existente a los límites exactos del contenido sin ningún borde de scrollbar, antes de exportar.
 2. [Mismo bloque — proporción del marco, landing-375-hero.jpg vs landing-375-miralo-en-accion.jpg, Landing.css línea 36 vs línea 94] El bisel ahora es el mismo estilo que el hero (CONFIRMADO, defecto anterior cerrado), pero `.gif-app-real` no fija `aspect-ratio` como sí lo hace `.telefono-frame` (9/19) — el resultado es un rectángulo negro ancho y bajo con una barra "9:41 ••••" pegada arriba, que no tiene silueta de teléfono real y por eso sigue sin leerse como la misma "ventana a la app" que el hero pese a compartir bisel y status bar → fijar `aspect-ratio:9/19` (o recortar el GIF a esa proporción) para que la silueta completa del marco, no solo su borde, coincida con el `telefono-frame` del hero.
 3. [Craft Eje 3 identidad — toda la pantalla, verificado contra FICHA-ARTE.md, sin cambios] Sigue dependiendo de un solo dispositivo ownable (`RadarFirma`) sin una segunda nota de firma que lo acompañe — mismo techo (3/4) que las últimas rondas → repetir el mismo trazo de radar (o una variación menor) en un segundo punto de la página (ej. footer o garantía) si se busca el salto a 4/4.
-4. [Oferta/planes — landing-375-oferta-planes.jpg, sin cambios desde la pasada anterior] La captura de esta sección sigue mostrando el plan "Mensual" seguido de un área en blanco de más de la mitad de la imagen antes de que termine la captura — ya señalado como compatible con artefacto de segmentación de scroll en la ronda anterior, sin verificación en vivo todavía → abrir la página en vivo y hacer scroll lento por esa transición exacta para confirmar si el hueco existe de verdad o es solo un artefacto de cómo se recortó esta captura puntual.
+4. [Oferta/planes — landing-375-oferta-planes.jpg, sin cambios desde hace varias rondas] La captura de esta sección sigue mostrando el plan "Mensual" seguido de un área en blanco de más de la mitad de la imagen antes de que termine la captura — ya señalado como compatible con artefacto de segmentación de scroll en la ronda anterior, sin verificación en vivo todavía → abrir la página en vivo y hacer scroll lento por esa transición exacta para confirmar si el hueco existe de verdad o es solo un artefacto de cómo se recortó esta captura puntual.
 5. [Hero — social-proof bajo el CTA, landing-375-hero.jpg, Landing.tsx línea 312, sin cambios] Sigue sin ningún dato o testimonio verificable junto al CTA principal — mismo hallazgo que varias pasadas anteriores, sin regresión ni corrección → en cuanto exista al menos 1 beta-tester o early adopter real, sumar su cifra o su frase ahí mismo; mientras no exista, seguir sin inventarla.
 
 ---

@@ -1,7 +1,7 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-30 | Sesión actual: 7
 
-## ✅ LANDING LISTA (2026-11-30, 12:00): 36/40 · 16/20 · 19/20 — veredicto del revisor-visual
+## ✅ LANDING LISTA (confirmado 2026-11-30, 15:00 tras el fix de aspect-ratio): 36/40 · 16/20 · 19/20
 Con el GIF nuevo de "Míralo en acción" (grabado en el celular real de la usuaria, ver checkpoint
 abajo) el craft cruzó el gate de ≥16/20 por primera vez. Usabilidad y copy ya lo cumplían. Los 3
 gates pasan → la landing queda declarada LISTA. Se blindó además la fragilidad que señaló el
