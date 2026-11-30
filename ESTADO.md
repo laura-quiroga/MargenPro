@@ -1,6 +1,20 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-29 | Sesión actual: 7
 
+## GIF de "Míralo en acción" re-grabado: corregidos los 2 defectos que bajaron el veredicto
+El revisor-visual encontró que el GIF anterior se grabó en un navegador de escritorio ancho
+(~1366px): el contenido real de la app quedaba como una franja angosta e ilegible en medio de
+fondo vacío — justo lo contrario de "Míralo en acción". Intenté emular un viewport móvil real en
+la extensión de Chrome (`resize_window`, CSS `zoom`) pero esta instancia remota no reduce el
+viewport real (window.innerWidth se queda fijo en 1366 pase lo que pase) y el `zoom` de CSS rompe
+el tabbar `position:fixed` (ya documentado en memoria). Solución aplicada: inyectar temporalmente
+(solo en el DOM en vivo, nunca en el código fuente) `.app-interna .app-frame{max-width:1040px}` y
+`.tabbar-inner{max-width:1040px}` antes de grabar, para que el contenido llene el marco de borde a
+borde sin la franja angosta — el estilo se pierde solo con recargar la página, no toca el código.
+Regrabado el recorrido completo (Panorama positivo → Insumos/Ingredientes → Recetas + subrecetas →
+Cotiza vendida) y reemplazado en `public/ilustraciones/app-en-accion.gif`. También se documentó en
+`FICHA-ARTE.md` el dispositivo `RadarFirma` (defecto #3 del veredicto: existía en código pero no
+en la ficha). Verificado en vivo a 375px y escritorio: contenido legible, sin franja vacía.
 ## Recorte de copy en la landing: menos texto, mismo golpe de dolor (2026-11-29)
 El usuario seguía sintiendo la página "pesada" de texto. Encontré 2 redundancias reales (no solo
 sensación): el "antes/después" aparecía dos veces (ilustrado en "problema" y repetido en texto en
