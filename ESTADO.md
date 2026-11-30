@@ -1,7 +1,22 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-30 | Sesión actual: 7
 
-## Checkpoint (2026-11-30): marco de "Míralo en acción" arreglado a medias — sigue NO LISTA
+## Checkpoint (2026-11-30): GIF de "Míralo en acción" regrabado con video real del celular
+La usuaria grabó un video real desde su celular (WhatsApp Video, 46s, 576×1296, sin barra de
+scroll ni marco de navegador — proporción de teléfono de verdad). Con Python + OpenCV + Pillow
+(instalados en esta sesión; no había ffmpeg/ImageMagick) se recortó la barra de estado y la barra
+de navegación del sistema Android (midiendo el color de cada fila para encontrar el borde exacto,
+quedó el contenido real de la app incluida su propia tab bar negra) y se armó
+`public/ilustraciones/app-en-accion.gif` nuevo: recorrido Panorama (datos reales, $0 ganancia) →
+Insumos (scroll real) → Recetas (Galletas/Mini Donitas, slider de margen 40%, toggle de mano de
+obra subiendo el precio de $2.160 a $8.827, "Receta actualizada") → Cotización de Alejandra Bravo
+marcada Vendida con el toast "¡Vendida! Esta es tu ganancia real de hoy" + confeti como cierre.
+300×608px, paleta compartida de 128 colores, ~3MB, loop de ~10s. Verificado en vivo a 375px
+(`npm run dev`, puerto 5173): llena el marco borde a borde, sin scrollbar, proporción de teléfono
+real — ya no es un simulacro, es la app funcionando de verdad. Recapturé
+`landing-375-miralo-en-accion.jpg` y relancé el revisor-visual — veredicto pendiente.
+
+## Checkpoint (2026-11-30, anterior): marco de "Míralo en acción" arreglado a medias — sigue NO LISTA
 2ª pasada del revisor tras el arreglo del bisel: 36/40 · **14/20 (sin cambio)** · 19/20, NO LISTA.
 El arreglo del bisel (ver abajo) SÍ cerró el defecto de "dos lenguajes de marco distintos", pero el
 revisor encontró que craft se queda igual porque aparecen DOS problemas nuevos/restantes en la
