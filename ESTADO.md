@@ -1,18 +1,27 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-30 | Sesión actual: 7
 
-## Checkpoint (2026-11-30): marco de "Míralo en acción" ahora coincide con el del hero
-El veredicto del 2026-11-30 (00:00) dio 36/40 · 14/20 · 19/20, NO LISTA — usabilidad ya pasa el
-umbral, craft sigue 2 puntos abajo. Los 2 defectos de más peso eran sobre el GIF de "Míralo en
-acción": (1) el GIF en sí muestra una barra de scroll nativa del navegador y no llena el marco
-borde a borde (viene de cómo se grabó, no se pudo re-grabar esta vuelta — ver nota de bloqueo
-abajo); (2) el marco blanco sin bisel de esa sección no coincidía con el `.telefono-frame` con
-bisel negro del hero — dos lenguajes visuales de "ventana a la app" en una misma página.
-Corregido el defecto (2): `.gif-app-real` en `Landing.css` ahora usa el mismo bisel oscuro
-redondeado + barra de estado falsa "9:41 ••••" que el hero (mismo `--phone-bezel`), en vez del
-marco blanco genérico. Verificado en vivo a 375px y escritorio — se ve como una sola familia de
-"ventana a la app" coherente. tsc y build limpios. Recapturé solo `landing-375-miralo-en-accion.jpg`
-(las otras 10 capturas no cambiaron). Relancé el revisor-visual — veredicto pendiente.
+## Checkpoint (2026-11-30): marco de "Míralo en acción" arreglado a medias — sigue NO LISTA
+2ª pasada del revisor tras el arreglo del bisel: 36/40 · **14/20 (sin cambio)** · 19/20, NO LISTA.
+El arreglo del bisel (ver abajo) SÍ cerró el defecto de "dos lenguajes de marco distintos", pero el
+revisor encontró que craft se queda igual porque aparecen DOS problemas nuevos/restantes en la
+misma pieza, ambos del GIF en sí (no del marco):
+1. El archivo `.gif` sigue mostrando la barra de scroll nativa del navegador (no se pudo re-grabar
+   esta vuelta — ver bloqueo abajo).
+2. El marco nuevo no tiene el `aspect-ratio:9/19` del `.telefono-frame` del hero — y agregárselo
+   NO es un ajuste de CSS simple: el GIF es una grabación en horizontal (1366×543), forzarlo a un
+   marco vertical de teléfono significaría recortar/hacer zoom al contenido (no hay ffmpeg ni
+   ImageMagick ni Python ni `sharp` instalados en este entorno para recortar el archivo con
+   criterio) — el recorte a ciegas arriesga cortar la interfaz real y dejarla ilegible, peor que
+   el problema actual. Se decidió NO forzarlo sin poder ver el resultado del recorte.
+**Conclusión: el techo real de esta pieza es volver a grabar el GIF de cero, en vertical real,
+sin la barra de scroll — eso resuelve los dos puntos de una vez.** Repetir el ciclo "ajustar CSS
+sin re-grabar" no sube el puntaje más.
+
+Arreglo YA aplicado y verificado (no se deshace): `.gif-app-real` en `Landing.css` ahora usa el
+mismo bisel oscuro redondeado + barra de estado falsa "9:41 ••••" que el `.telefono-frame` del
+hero (mismo `--phone-bezel`), en vez del marco blanco genérico de antes — confirmado en código y
+en captura por el propio revisor. tsc y build limpios. Commit `e627b87`.
 
 ⚠️ **Bloqueo encontrado esta vuelta (anotado, no resuelto): no se pudo re-grabar el GIF.** Al
 intentar agregar datos de prueba vía la UI (para grabar un GIF nuevo sin la barra de scroll), la
@@ -1681,7 +1690,7 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   "listo" según la Regla 7.
 
 ## Problemas conocidos ⚠️
-- [veredicto:landing] Estado real a 2026-11-16, código React (`src/pages/Landing.tsx`), NO el prototipo HTML viejo (ese ya quedó obsoleto, ver nota abajo): 3 pasadas del revisor-visual. 1ª: 30/40·13/20·17/20. 2ª (tras recolorear a #185062/#59A6C0 y 4 fixes): 31/40·16/20·18/20. 3ª (tras quitar la frase "la app está en construcción", poner datos reales en los mockups del carrusel, bajar "Elegir mensual" a enlace de texto): **34/40 · 17/20 (craft YA PASA el umbral ≥16) · 18/20 — sigue NO LISTA solo por usabilidad (34 < 36)**. Único defecto real que falta: no existe un elemento visual de FIRMA propio ligado al "Radar de Ganancia" (hoy son blobs de gradiente genéricos) — es una tarea de diseño nueva, no una corrección de código, se deja para una sesión aparte. Veredicto completo con las 3 pasadas en `docs/revisiones/landing-veredicto.md`.
+- [veredicto:landing] Estado real a 2026-11-30 (código React, `src/pages/Landing.tsx` — ver Checkpoint arriba para el detalle completo). Última pasada del revisor-visual: **36/40 · 14/20 · 19/20 — sigue NO LISTA solo por craft (14 < 16)**. El único defecto que falta es la pieza "Míralo en acción": el GIF grabado muestra la barra de scroll nativa del navegador y su proporción no coincide con el `.telefono-frame` del hero (el marco/bisel ya SÍ coincide, eso quedó resuelto). Resolverlo de verdad exige volver a grabar el GIF desde cero en un navegador con emulación móvil real en vertical, sin barra de scroll — no es un ajuste de CSS (forzar el aspect-ratio recortaría el video a ciegas sin herramientas de edición disponibles en este entorno: no hay ffmpeg/ImageMagick/Python/sharp instalados). Se deja para una sesión que pueda grabar en un navegador real (no este entorno en la nube) o reciba la captura del usuario. Veredicto completo e historial en `docs/revisiones/landing-veredicto.md`.
 - [veredicto:paywall] Estado real a 2026-11-16 (`src/pages/Paywall.tsx`), primera vez que se revisa. 1ª pasada: 31/40·13/20·10/20 NO LISTA (plan mensual no se podía elegir, sin garantía visible, sin nombrar el Radar de Ganancia, sin checkmarks, sin animación). 2ª pasada (tras corregir esos 5): 34/40·15/20·15/20. 3ª pasada (tras agregar la escena de dolor exacta de FICHA-AVATAR.md — "10pm, mesa con harina, pareja preguntando cuánto dejó el pedido" — y subir el peso visual de la nota del plan elegido): 33/40·15/20·15/20 — **sigue NO LISTA**. El defecto que más pesa (prueba social cerca de la oferta) **NO se puede corregir con código**: la app todavía no tiene usuarios reales, y el sistema prohíbe inventar una cifra — se resuelve solo cuando haya el primer dato real de uso/venta. El otro defecto que queda (un detalle visual de firma propia) es la MISMA tarea de diseño pendiente que en la landing — se resuelven juntas en la misma sesión futura. Veredicto completo con las 3 pasadas en `docs/revisiones/paywall-veredicto.md`.
 - Decisión tomada tras 3 rondas completas en cada pantalla (landing y paywall), con mejoras reales y verificadas en cada una (no solo reintentos ciegos): dejar de insistir con más pasadas del revisor por ahora. Lo que falta en ambas no son bugs de código sino (a) una tarea de diseño de una firma visual propia — su propio proyecto, no un ajuste rápido — y (b) en el paywall, un dato real de prueba social que solo existe después de vender. Retomar esto cuando: el usuario tenga ganas de invertir en la pieza de diseño propia, y/o cuando haya el primer cliente real para citar como prueba social.
 - [veredicto:onboarding] Nunca se le ha pasado el revisor-visual a la pantalla de Onboarding en código React (`src/pages/Onboarding.tsx`) — la línea del checkpoint de la Sesión 6 que la menciona como "construida/verificada" se refiere solo a que el flujo funciona de punta a punta (probado en navegador por el usuario), no a una puntuación formal de diseño. Queda en la misma bolsa que landing y paywall: se retoma junto con esas dos cuando el usuario quiera invertir en la pieza de diseño propia.

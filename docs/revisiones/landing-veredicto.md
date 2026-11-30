@@ -1,4 +1,69 @@
 # VEREDICTO revisor-visual — landing
+Fecha: 2026-11-30 00:00
+Screenshot: docs/revisiones/landing-375-hero.jpg (+ landing-375-problema.jpg, landing-375-agitacion.jpg, landing-375-solucion.jpg, landing-375-app-por-dentro.jpg, landing-375-miralo-en-accion.jpg, landing-375-oferta.jpg, landing-375-oferta-planes.jpg, landing-375-garantia.jpg, landing-375-faq.jpg, landing-375-cta-final.jpg — las 11 capturas de scroll entregadas para esta re-revisión)
+Usabilidad: 36/40  (detalle: h1:3 h2:4 h3:4 h4:4 h5:4 h6:4 h7:3 h8:3 h9:3 h10:4)
+Craft: 14/20  (detalle: jerarquía:3 profundidad:3 identidad:3 movimiento:3 encaje:2)
+Copy (si vende): 19/20  (detalle: idea:4 especificidad:3 emoción:4 oferta:4 acción:4)
+Fidelidad (si hubo referencia): N-A
+Veredicto: NO LISTA
+
+Contexto de esta pasada (re-revisión con contexto limpio, un solo cambio desde el veredicto
+inmediatamente anterior de 2026-11-29 20:00 — 36/40 · 14/20 · 19/20 — NO LISTA): el GIF de
+"Míralo en acción" ahora se envuelve en `.gif-app-real` con el MISMO lenguaje de bisel que el
+`telefono-frame` del hero (borde oscuro de 10px + barra de estado falsa "9:41 ••••", Landing.css
+líneas 36-38). El archivo `.gif` en sí NO se volvió a grabar. Se verificó cada pieza del defecto
+anterior por separado contra `landing-375-miralo-en-accion.jpg`, sin asumir que el cambio de CSS
+resolviera todo:
+
+- Defecto #2 anterior ("dos sistemas de marco de teléfono distintos" — caja blanca sin bisel vs.
+  `telefono-frame` de bisel negro del hero): CONFIRMADO CERRADO. La sección ahora usa el mismo
+  bisel oscuro + la misma barra de estado "9:41 ••••" que el hero (comparar `landing-375-hero.jpg`
+  con `landing-375-miralo-en-accion.jpg`: mismo `var(--phone-bezel)`, mismo tratamiento de status
+  bar). Ya no conviven dos lenguajes visuales de "ventana a la app" — hay uno solo.
+- Parte (b) del defecto #1 anterior (el contenido de la app ocupaba solo ~55-60% del ancho del
+  marco, con aire blanco a los costados dentro de la propia grabación): CONFIRMADO MEJORADO — en
+  la captura actual el contenido de la app llena el ancho del marco de borde a borde, sin margen
+  blanco lateral visible. Esta parte del defecto queda resuelta.
+- Parte (a) del defecto #1 anterior (riel de scroll nativo del navegador visible como franja
+  vertical gris en el borde derecho): CONFIRMADO SIN RESOLVER. En `landing-375-miralo-en-accion.jpg`
+  se ve con claridad una barra vertical gris corriendo desde el borde superior del contenido hasta
+  cerca del tabbar, pegada al borde derecho interior del marco — es exactamente el mismo artefacto
+  de "esto se grabó en un navegador de escritorio" que ya se había señalado, sin cambios, porque el
+  archivo de origen (`/ilustraciones/app-en-accion.gif`) no se tocó. Es precisamente la sección
+  cuyo propósito es demostrar "de verdad, no un dibujo" — un visitante que llega a evaluar esa
+  promesa concreta mira esta pieza con más atención que al resto de la página, no menos; un detalle
+  que delata origen de escritorio en la pieza de PRUEBA no es un hallazgo de "solo ojo entrenado".
+- Hallazgo NUEVO de esta pasada (efecto colateral del propio arreglo, no reportado antes): el
+  `telefono-frame` del hero usa `aspect-ratio:9/19` (silueta alta y angosta, de teléfono real); el
+  nuevo `.gif-app-real` no fija ningún aspect-ratio — hereda el del archivo .gif original (ancho y
+  bajo, grabado en una ventana de escritorio). El resultado visible en la captura es un rectángulo
+  negro ancho y chato con una barra de estado de teléfono pegada arriba — el "disfraz" de teléfono
+  (bisel + "9:41 ••••") ahora es coherente en ESTILO con el hero, pero diverge en PROPORCIÓN: no
+  tiene la silueta de un teléfono real, sino la de una ventana de navegador con una ceja de teléfono
+  postiza encima. Es un desencaje distinto al de la ronda anterior, pero del mismo eje (Craft Eje 5).
+
+Con un defecto parcialmente cerrado (dualidad de marcos, ya no existe) y otro sin resolver
+(scrollbar nativo) más uno nuevo de la misma familia (proporción no-teléfono), el Eje 5 de craft
+(encaje óptico) se mantiene en 2/4: el "ganador neto" de visibilidad para un usuario que mira esta
+pieza de cerca sigue siendo igual de perceptible que antes, solo que cambió de forma. Craft total
+se mantiene en 14/20 — sigue sin cruzar su gate (≥16/20). Usabilidad se mantiene en 36/40 (h8 sigue
+en 3: la sección es legible y ya no es ilegible ni contradictoria en estilo con el resto, pero el
+detalle del scrollbar sigue siendo el tipo de "elemento que delata" que un ojo no entrenado nota al
+mirar justo esa pieza) y Copy se mantiene en 19/20 (sin cambios de copy en esta ronda). Como la
+regla exige ≥36/40 usabilidad Y ≥16/20 craft Y ≥16/20 copy, y craft sigue fallando por 2 puntos, el
+veredicto conjunto sigue siendo NO LISTA — la misma sección, con el mismo eje de craft, sigue
+siendo la única pieza que separa esta pantalla de pasar los tres gates.
+
+TOP DEFECTOS (máx 5, ordenados por impacto):
+1. [Sección "Míralo en acción" — landing-375-miralo-en-accion.jpg, `/ilustraciones/app-en-accion.gif`, Landing.tsx líneas 456-466] El GIF en sí sigue sin volver a grabarse: la franja vertical gris del riel de scroll nativo del navegador sigue visible pegada al borde derecho interior del marco, exactamente igual que en la pasada anterior — el arreglo de esta ronda cambió el CSS que lo envuelve, no el video que contiene el defecto → volver a grabar el GIF con las DevTools en modo de dispositivo móvil real (375-414px) y `overflow:hidden` en el contenedor grabado, o recortar el archivo de video/gif existente a los límites exactos del contenido sin ningún borde de scrollbar, antes de exportar.
+2. [Mismo bloque — proporción del marco, landing-375-hero.jpg vs landing-375-miralo-en-accion.jpg, Landing.css línea 36 vs línea 94] El bisel ahora es el mismo estilo que el hero (CONFIRMADO, defecto anterior cerrado), pero `.gif-app-real` no fija `aspect-ratio` como sí lo hace `.telefono-frame` (9/19) — el resultado es un rectángulo negro ancho y bajo con una barra "9:41 ••••" pegada arriba, que no tiene silueta de teléfono real y por eso sigue sin leerse como la misma "ventana a la app" que el hero pese a compartir bisel y status bar → fijar `aspect-ratio:9/19` (o recortar el GIF a esa proporción) para que la silueta completa del marco, no solo su borde, coincida con el `telefono-frame` del hero.
+3. [Craft Eje 3 identidad — toda la pantalla, verificado contra FICHA-ARTE.md, sin cambios] Sigue dependiendo de un solo dispositivo ownable (`RadarFirma`) sin una segunda nota de firma que lo acompañe — mismo techo (3/4) que las últimas rondas → repetir el mismo trazo de radar (o una variación menor) en un segundo punto de la página (ej. footer o garantía) si se busca el salto a 4/4.
+4. [Oferta/planes — landing-375-oferta-planes.jpg, sin cambios desde la pasada anterior] La captura de esta sección sigue mostrando el plan "Mensual" seguido de un área en blanco de más de la mitad de la imagen antes de que termine la captura — ya señalado como compatible con artefacto de segmentación de scroll en la ronda anterior, sin verificación en vivo todavía → abrir la página en vivo y hacer scroll lento por esa transición exacta para confirmar si el hueco existe de verdad o es solo un artefacto de cómo se recortó esta captura puntual.
+5. [Hero — social-proof bajo el CTA, landing-375-hero.jpg, Landing.tsx línea 312, sin cambios] Sigue sin ningún dato o testimonio verificable junto al CTA principal — mismo hallazgo que varias pasadas anteriores, sin regresión ni corrección → en cuanto exista al menos 1 beta-tester o early adopter real, sumar su cifra o su frase ahí mismo; mientras no exista, seguir sin inventarla.
+
+---
+
+# VEREDICTO revisor-visual — landing
 Fecha: 2026-11-29 20:00
 Screenshot: docs/revisiones/landing-375-hero.jpg (+ landing-375-problema.jpg, landing-375-agitacion.jpg, landing-375-solucion.jpg, landing-375-app-por-dentro.jpg, landing-375-miralo-en-accion.jpg, landing-375-oferta.jpg, landing-375-oferta-planes.jpg, landing-375-garantia.jpg, landing-375-faq.jpg, landing-375-cta-final.jpg — las 11 capturas de scroll entregadas para esta re-revisión)
 Usabilidad: 36/40  (detalle: h1:3 h2:4 h3:4 h4:4 h5:4 h6:4 h7:3 h8:3 h9:3 h10:4)
@@ -50,7 +115,7 @@ TOP DEFECTOS (máx 5, ordenados por impacto):
 2. [Mismo bloque — lenguaje visual de "marco de teléfono" duplicado, landing-375-hero.jpg vs landing-375-miralo-en-accion.jpg] El hero usa un `telefono-frame` con bisel negro de 10px (Landing.css línea 93) para mostrar la app; la sección "Míralo en acción" envuelve el GIF en una caja blanca de borde fino y esquinas redondeadas (`.gif-app-real`, línea 36) sin ningún bisel — son dos sistemas de "ventana a la app" distintos en la misma página, y el que debería sentirse MÁS real (el GIF, "de verdad no un dibujo") es visualmente el que menos parece un teléfono → envolver el GIF dentro del mismo `telefono-frame` (bisel negro + barra de estado) que ya existe para el hero, reforzando en vez de competir con esa convención.
 3. [Craft Eje 3 identidad — toda la pantalla, verificado contra FICHA-ARTE.md] Con RadarFirma ya documentado, el riesgo de divergencia memoria↔código queda resuelto, pero el sistema sigue dependiendo de un solo dispositivo ownable (RadarFirma) sin una segunda nota de firma que lo acompañe — sigue siendo el techo del Eje 3 desde hace varias rondas (3/4, sin subir) → si se busca el salto a 4/4, repetir el mismo trazo de radar (o una variación menor) en un segundo punto de la página (ej. footer o garantía) para reforzar la memorabilidad sin sumar color nuevo.
 4. [Oferta/planes — landing-375-oferta-planes.jpg] La captura de esta sección muestra el plan "Mensual" con sus 4 bullets y el enlace "Elegir mensual →", seguido de un área en blanco notablemente grande (más de un tercio de la captura) antes de que termine la imagen — no se pudo confirmar en el CSS ninguna regla que explique un hueco de ese tamaño entre Oferta y Garantía (el padding de sección es 48px en mobile por ambos lados, muy por debajo de lo que se ve), por lo que es compatible con un artefacto del método de captura (recorte de scroll que no se detuvo exactamente al inicio de Garantía) tanto como con un hueco real → antes de la próxima ronda, abrir la página en vivo y hacer scroll lento por esa transición exacta para confirmar si el hueco existe de verdad o es solo un artefacto de cómo se segmentó esta captura — no asumir ninguna de las dos cosas sin volver a mirarlo en vivo.
-5. [Hero — social-proof bajo el CTA, landing-375-hero.jpg, Landing.tsx línea 312] Sigue sin ningún dato o testimonio verificable junto al CTA principal ("Pruébalo gratis con tu primera receta — sin tarjeta, sin compromiso") — mismo hallazgo que las pasadas anteriores, sin cambios ni regresión → en cuanto exista al menos 1 beta-tester o early adopter real, sumar su cifra o su frase ahí mismo; mientras no exista, seguir sin inventarla.
+5. [Hero — social-proof bajo el CTA, landing-375-hero.jpg, Landing.tsx línea 312] Sigue sin ningún dato o testimonio verificable junto al CTA principal ("Pruébalo gratis con tu primera receta — sin tarjeta, sin compromiso") — mismo hallazgo que las pasadas anteriores, sin cambios ni regresión → en cuanto exista al menos 1 beta-tester o early adopter real, sumar su cifra o su frase ahí mismo; mientras no exista, no inventarla.
 
 ---
 
@@ -173,6 +238,7 @@ Nota de verificación de los 3 fixes reportados desde la pasada anterior (34/40 
 - Dispositivo ownable "RadarFirma" ligado al mecanismo: CONFIRMADO presente en código (Landing.tsx líneas 11-22, componente `RadarFirma`) y visible en pantalla (landing-375-hero.png: círculos concéntricos punteados + línea diagonal con 2 puntos detrás del titular; también en landing-375-oferta.png). Ya no es un blob de gradiente genérico. Sube el Eje 3 de craft respecto a la pasada anterior, aunque sigue siendo un elemento discreto y algo ambiguo visualmente (ver defecto nuevo abajo).
 - Carrusel "La app por dentro" con mini-pantallas reales: CONFIRMADO. Landing.tsx líneas 81-139 (`CARRUSEL_APP`) construye cada tarjeta con el mismo vocabulario de la app real (chip con ícono + nombre/meta + cifra grande + badge de estado), visible en landing-375-app-por-dentro.png ("Torta de chocolate · costo real $48.000 · $84.000 · 43% ganancia"). Ya no son íconos abstractos con una palabra suelta. Defecto corregido.
 - Aclaración de que ambos planes tienen prueba gratis: CONFIRMADO. Landing.tsx línea 443 / landing-375-oferta.png: "Los dos planes empiezan con 7 días de prueba gratis — no pagas nada hoy, elijas el que elijas." Resuelve la ambigüedad anterior sobre el plan mensual. PERO este fix introdujo (o dejó sin resolver) un problema nuevo de plazos — ver defecto #1 abajo.
+- Defecto #5 (chip-icono de "Agitación" en 36px/radio10 distinto a "Problema" en 44px/radio12): NO se tocó en esta ronda. Sin cambios.
 
 Con los 3 puntos anteriores verificados y resueltos, esta pasada encontró hallazgos NUEVOS que mantienen la pantalla fuera de los dos gates (usabilidad ≥36/40 y craft ≥16/20, además del eje 4 de copy ≤2 que exige corrección obligatoria).
 
