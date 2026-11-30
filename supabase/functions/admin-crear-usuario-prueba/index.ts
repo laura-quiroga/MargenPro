@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
     return await manejar(req)
   } catch (e) {
     console.error('admin-crear-usuario-prueba error:', e)
-    return json({ error: 'Algo salió mal creando el usuario de prueba.', detalle: String(e) }, 500)
+    return json({ error: 'Algo salió mal creando el usuario de prueba.' }, 500)
   }
 })
 

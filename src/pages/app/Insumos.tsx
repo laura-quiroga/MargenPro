@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { convertirMedidaCompra, encontrarInsumoPorNombreExacto, etiquetaUnidad, formatearStock, medidasDeCompraPara, mismaFamiliaMedida, nombreCantidadUnidad, normalizarParaBuscar, precioPorUnidadDesdeCompra, stockAgotado, stockBaseDesdeCantidad, stockEsBajo, useAppStore, valorInventario, valorStockInsumo } from '../../lib/appStore'
+import { convertirMedidaCompra, encontrarInsumoPorNombreExacto, etiquetaUnidad, formatearStock, medidasDeCompraPara, mismaFamiliaMedida, nombreCantidadUnidad, normalizarParaBuscar, precioPorUnidadDesdeCompra, stockAgotado, stockBaseDesdeCantidad, stockEsBajo, useAppStore, valorStockInsumo } from '../../lib/appStore'
 import type { Insumo, Moneda } from '../../lib/types'
 import { Toast, useToast } from '../../components/Toast'
 import type { CategoriaInsumo, UnidadInsumo } from '../../lib/types'
@@ -52,7 +52,7 @@ function textoUltimaCompra(i: Insumo, money: (n: number) => string, moneda: Mone
 }
 
 export default function Insumos() {
-  const { insumos, cargandoInsumos, agregarInsumo, registrarCompraInsumo, actualizarNombreInsumo, eliminarInsumo, recetas, money, moneda, plan } = useAppStore()
+  const { insumos, cargandoInsumos, agregarInsumo, registrarCompraInsumo, actualizarNombreInsumo, eliminarInsumo, recetas, money, moneda, plan, gastoMesActual } = useAppStore()
   const navigate = useNavigate()
   const { toast, mostrarToast } = useToast()
   const [vista, setVista] = useState<'lista' | 'nuevo' | 'detalle' | 'factura'>('lista')
@@ -415,8 +415,8 @@ export default function Insumos() {
       )}
       {!cargandoInsumos && insumos.length > 0 && (
         <div className="tarjeta" style={{ marginBottom: 14, padding: '12px 16px' }}>
-          <p style={{ fontSize: 12, color: 'var(--text-2)' }}>Tienes invertido ahora</p>
-          <p style={{ fontWeight: 800, fontSize: 20 }}>{money(valorInventario(insumos))} en insumos</p>
+          <p style={{ fontSize: 12, color: 'var(--text-2)' }}>Llevas gastado este mes</p>
+          <p style={{ fontWeight: 800, fontSize: 20 }}>{money(gastoMesActual)} en insumos</p>
         </div>
       )}
       <button className="btn-cta" style={{ marginBottom: 10 }} onClick={abrirNuevo}>+ Agregar insumo</button>

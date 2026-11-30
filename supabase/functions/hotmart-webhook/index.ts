@@ -36,6 +36,20 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
+// Compara dos strings byte a byte sin salir antes ante la primera diferencia — una comparación
+// normal (!==/===) de JS corta en cuanto encuentra un byte distinto, y ese tiempo de respuesta
+// ligeramente menor es, en teoría, una pista que un atacante podría medir para adivinar el
+// secreto carácter por carácter. Siempre recorre el largo completo del secreto guardado.
+function compararEnTiempoConstante(recibido: string, esperado: string): boolean {
+  const a = new TextEncoder().encode(recibido)
+  const b = new TextEncoder().encode(esperado)
+  let diferencia = a.length ^ b.length
+  for (let i = 0; i < b.length; i++) {
+    diferencia |= (a[i] ?? 0) ^ b[i]
+  }
+  return diferencia === 0
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método no permitido' }, 405)
   try {
@@ -55,7 +69,7 @@ async function manejar(req: Request): Promise<Response> {
   // Hotmart manda el hottok en la cabecera x-hotmart-hottok (confirmado con una prueba real de
   // Hotmart) — se compara contra el secreto guardado en este servidor antes de leer nada más.
   const hottokRecibido = req.headers.get('x-hotmart-hottok')
-  if (!hottokRecibido || hottokRecibido !== HOTTOK_SECRETO) {
+  if (!hottokRecibido || !compararEnTiempoConstante(hottokRecibido, HOTTOK_SECRETO)) {
     console.error('hotmart-webhook: hottok inválido — aviso rechazado, no viene de Hotmart.')
     return json({ ok: false, error: 'hottok inválido' }, 401)
   }

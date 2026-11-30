@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     return await manejar(req)
   } catch (e) {
     console.error('eliminar-mi-cuenta error:', e)
-    return json({ error: 'Algo salió mal eliminando tu cuenta. Intenta de nuevo o escríbenos a margenpro.soporte@gmail.com.', detalle: String(e) }, 500)
+    return json({ error: 'Algo salió mal eliminando tu cuenta. Intenta de nuevo o escríbenos a margenpro.soporte@gmail.com.' }, 500)
   }
 })
 

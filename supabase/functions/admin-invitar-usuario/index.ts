@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
     return await manejar(req)
   } catch (e) {
     console.error('admin-invitar-usuario error:', e)
-    return json({ error: 'Algo salió mal invitando al usuario.', detalle: String(e) }, 500)
+    return json({ error: 'Algo salió mal invitando al usuario.' }, 500)
   }
 })
 

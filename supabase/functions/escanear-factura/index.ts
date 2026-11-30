@@ -19,9 +19,9 @@ const TOPE_MENSUAL = 30
 const ItemSchema = z.object({
   texto_original: z.string().min(1),
   producto: z.string().min(1),
-  cantidad: z.number().positive(),
+  cantidad: z.number().positive().max(100_000),
   medida: z.enum(['kg', 'g', 'L', 'ml', 'libra', 'unidad', 'docena', 'paquete']),
-  precio: z.number().nonnegative(),
+  precio: z.number().nonnegative().max(1_000_000_000),
   confianza: z.number().min(0).max(1),
 })
 const FacturaSchema = z.object({ items: z.array(ItemSchema) })
@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
     return await manejar(req)
   } catch (e) {
     console.error('escanear-factura error:', e)
-    return json({ error: 'Algo salió mal procesando la factura.', detalle: String(e) }, 500)
+    return json({ error: 'Algo salió mal procesando la factura.' }, 500)
   }
 })
 
@@ -109,19 +109,6 @@ async function manejar(req: Request): Promise<Response> {
   if (facturaError || !factura) return json({ error: 'No encontramos esa factura.' }, 404)
   if (!factura.imagen_path) return json({ error: 'Esta factura no tiene una imagen asociada.' }, 400)
 
-  // Tope mensual (30 escaneos/mes) — el circuit-breaker de costo del plan aprobado.
-  const inicioMes = new Date()
-  inicioMes.setUTCDate(1)
-  inicioMes.setUTCHours(0, 0, 0, 0)
-  const { count } = await supabase
-    .from('ai_calls').select('id', { count: 'exact', head: true })
-    .eq('tipo', 'escaneo_factura').gte('created_at', inicioMes.toISOString())
-  if ((count ?? 0) >= TOPE_MENSUAL) {
-    const mensaje = 'Ya usaste tus 30 escaneos de este mes — vuelven a abrirse el próximo mes. Mientras tanto puedes cargar este insumo a mano.'
-    await supabase.from('facturas_escaneadas').update({ estado: 'descartada', error: mensaje }).eq('id', facturaId)
-    return json({ error: mensaje }, 429)
-  }
-
   const { data: imagenBlob, error: imagenError } = await supabase.storage
     .from('facturas-temporales').download(factura.imagen_path)
   if (imagenError || !imagenBlob) {
@@ -129,9 +116,32 @@ async function manejar(req: Request): Promise<Response> {
     await supabase.from('facturas_escaneadas').update({ estado: 'descartada', error: mensaje }).eq('id', facturaId)
     return json({ error: mensaje }, 400)
   }
+  // El tipo real de la imagen lo guardó Storage al subirla (Content-Type verdadero, no una
+  // adivinanza por el nombre del archivo) — Claude solo acepta jpeg/png/webp/gif; HEIC (el
+  // formato por defecto de las fotos de iPhone) no es uno de ellos.
+  const TIPOS_SOPORTADOS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] as const
+  const tipoReal = imagenBlob.type
+  if (!TIPOS_SOPORTADOS.includes(tipoReal as (typeof TIPOS_SOPORTADOS)[number])) {
+    const mensaje = 'Esa foto viene en un formato que no podemos leer (ej. HEIC de iPhone). Tómala de nuevo o conviértela a JPG/PNG antes de subirla.'
+    await supabase.from('facturas_escaneadas').update({ estado: 'descartada', error: mensaje }).eq('id', facturaId)
+    return json({ error: mensaje }, 400)
+  }
+  const mediaType = tipoReal as (typeof TIPOS_SOPORTADOS)[number]
   const bytes = new Uint8Array(await imagenBlob.arrayBuffer())
   const base64 = encodeBase64(bytes)
-  const mediaType = /\.png$/i.test(factura.imagen_path) ? 'image/png' : 'image/jpeg'
+
+  // Tope mensual (30 escaneos/mes) — reserva atómica justo antes de gastar dinero real en la
+  // llamada a Claude (cuenta + inserta en una sola transacción con lock, para que dos escaneos
+  // casi simultáneos del mismo usuario no puedan colarse ambos antes de que el primero cuente).
+  const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+  const { data: idReserva, error: errorReserva } = await supabaseAdmin.rpc('reservar_escaneo_factura', {
+    p_user_id: user.id, p_factura_id: facturaId, p_tope: TOPE_MENSUAL,
+  })
+  if (errorReserva || !idReserva) {
+    const mensaje = 'Ya usaste tus 30 escaneos de este mes — vuelven a abrirse el próximo mes. Mientras tanto puedes cargar este insumo a mano.'
+    await supabase.from('facturas_escaneadas').update({ estado: 'descartada', error: mensaje }).eq('id', facturaId)
+    return json({ error: mensaje }, 429)
+  }
 
   const anthropic = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') })
   const messages: Anthropic.MessageParam[] = [{
@@ -169,10 +179,9 @@ async function manejar(req: Request): Promise<Response> {
   // Precios aproximados de Haiku (ver docs/sistema/30-INTEGRACION-IA.md) — verificar vigentes.
   const costoUsd = (tokensIn / 1_000_000) * 1 + (tokensOut / 1_000_000) * 5
 
-  const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
-  await supabaseAdmin.from('ai_calls').insert({
-    user_id: user.id, tipo: 'escaneo_factura', tokens_in: tokensIn, tokens_out: tokensOut, costo_usd: costoUsd, factura_id: facturaId,
-  })
+  await supabaseAdmin.from('ai_calls').update({
+    tokens_in: tokensIn, tokens_out: tokensOut, costo_usd: costoUsd,
+  }).eq('id', idReserva)
 
   if (!items) {
     const mensaje = 'No pudimos leer esta factura con claridad. Intenta con una foto más nítida, con buena luz y sin sombras, o carga el insumo a mano.'

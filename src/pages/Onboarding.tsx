@@ -107,6 +107,15 @@ function iconoCheck() {
   return <svg viewBox="0 0 24 24" fill="none" strokeWidth="3"><path d="M20 6L9 17l-5-5" /></svg>
 }
 
+/** Estos campos arrancan con un valor de EJEMPLO ya escrito (no un placeholder gris) para que
+ * la persona vea un número real al tocar la pantalla — pero eso significa que si empieza a
+ * escribir sin borrar primero, su número se mezcla con el de ejemplo (ej. escribir "25000"
+ * sobre un "18000" ya puesto da "1800025000"). Seleccionar todo el texto al enfocar el campo
+ * hace que escribir directamente lo reemplace, como espera cualquiera. */
+function seleccionarTodoAlEnfocar(e: React.FocusEvent<HTMLInputElement>) {
+  e.target.select()
+}
+
 export default function Onboarding() {
   const navigate = useNavigate()
   const [paso, setPaso] = useState(1)
@@ -393,7 +402,7 @@ export default function Onboarding() {
               <p className="sub" style={{ fontSize: 14, marginBottom: 18, textAlign: 'center', marginLeft: 'auto', marginRight: 'auto' }}>¿Cuánto usas de cada insumo, y qué margen de ganancia quieres?</p>
               <div className="campo">
                 <label htmlFor="recetaNombre">Nombre del producto</label>
-                <input id="recetaNombre" value={recetaNombre} placeholder="Ej: Torta de chocolate x 12 porciones" onChange={(e) => setRecetaNombre(e.target.value)} />
+                <input id="recetaNombre" value={recetaNombre} placeholder="Ej: Torta de chocolate x 12 porciones" onChange={(e) => setRecetaNombre(e.target.value)} onFocus={seleccionarTodoAlEnfocar} />
               </div>
               {insumos.map((ins, idx) => (
                 <div className="campo" key={idx}>
@@ -402,13 +411,13 @@ export default function Onboarding() {
                     const raw = e.target.value
                     const v = raw === '' ? 0 : parseFloat(raw) || 0
                     setUsoInsumos((prev) => { const copia = [...prev]; copia[idx] = v; return copia })
-                  }} />
+                  }} onFocus={seleccionarTodoAlEnfocar} />
                 </div>
               ))}
               <div className="campo campo-prefijo">
                 <label htmlFor="precioActual">¿Cuánto cobras HOY por esto?</label>
                 <span>{simbolo}</span>
-                <input id="precioActual" type="number" placeholder="18000" value={precioActual || ''} onChange={(e) => setPrecioActual(parseFloat(e.target.value) || 0)} />
+                <input id="precioActual" type="number" placeholder="18000" value={precioActual || ''} onChange={(e) => setPrecioActual(parseFloat(e.target.value) || 0)} onFocus={seleccionarTodoAlEnfocar} />
               </div>
               <div className="slider-wrap">
                 <div className="paso-indicador" style={{ marginBottom: 4 }}>Margen de ganancia que quieres</div>

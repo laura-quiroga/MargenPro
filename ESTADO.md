@@ -1,6 +1,65 @@
 # ESTADO — MargenPro
 Última actualización: 2026-11-30 | Sesión actual: 7
 
+## 🔒 Auditoría profunda de seguridad y errores (2026-11-30) — antes de comprar el dominio
+A pedido explícito de la usuaria ("revisión profunda, busca errores o vulnerabilidades y corrige").
+Se auditaron las 6 dimensiones del sistema (producto/UX, diseño, backend/datos, auth/ciberseguridad,
+IA, y se recorrió la app renderizada). Hallazgos corregidos:
+
+**Seguridad (Crítico/Importante):**
+- `hotmart_actualizar_plan` (activa el plan pagado desde el webhook) dependía SOLO de un REVOKE
+  externo para no ser llamable por cualquier usuario — igual que `admin_actualizar_usuario`, cuyo
+  REVOKE "se soltó solo" en una sesión anterior. Se agregó un chequeo interno
+  (`auth.role() <> 'service_role' → excepción`) como defensa real, más allá del grant.
+- Al revisar esto se encontró que una migración intermedia había revocado por error `authenticated`
+  de `admin_actualizar_usuario`/`admin_resumen_usuarios` — **eso rompía el panel de administración
+  real** (`src/pages/admin/Usuarios.tsx` las llama directo desde el navegador de la admin). Se
+  revirtió de inmediato y se verificó el grant correcto (`authenticated` + `service_role`).
+- El webhook de Hotmart comparaba el `hottok` con `!==` (no es tiempo constante) — ahora usa una
+  comparación byte a byte que siempre recorre el largo completo (`supabase/functions/hotmart-webhook`).
+- Las 4 Edge Functions de usuario devolvían `detalle: String(e)` al cliente en sus errores 500
+  (fuga de mensajes internos de Postgres/Deno) — ahora solo se loguea server-side con `console.error`.
+- `escanear-factura` adivinaba el tipo de imagen por el nombre del archivo (todo lo que no fuera
+  `.png` se mandaba a Claude como si fuera JPEG) — ahora usa el Content-Type real que guardó
+  Storage, y si es HEIC (fotos de iPhone) avisa con un mensaje claro en vez de fallar en silencio.
+- Zod del escaneo de factura sin cota superior de sanidad — se agregó `.max()` a cantidad/precio.
+
+**Carreras de datos (backend) — todas corregidas con RPCs atómicos en el servidor:**
+- El tope de 30 escaneos/mes se validaba "contar → decidir en la función → insertar al final":
+  dos escaneos casi simultáneos podían pasar ambos antes de que el primero contara. Ahora
+  `reservar_escaneo_factura()` reserva el cupo con un advisory lock + insert en la misma transacción,
+  ANTES de gastar dinero real en Claude.
+- `registrarCompraInsumo` sumaba el stock sobre un valor leído antes en React (lost update si dos
+  compras casi simultáneas) — ahora `registrar_compra_insumo_atomica()` suma el delta directo en
+  la base (`stock = stock + delta`), atómico por diseño.
+- `deshacerFactura` revertía cada insumo uno por uno sin transacción (un fallo a mitad dejaba un
+  deshacer parcial) — ahora `deshacer_factura_atomica()` hace todo en una sola transacción.
+- `crearCotizacion` insertaba la cabecera y los ítems en dos pasos separados (podía quedar una
+  cotización fantasma sin ítems si el segundo insert fallaba) — ahora `crear_cotizacion_atomica()`
+  inserta los dos en una sola transacción.
+- 7 FKs sin índice de cobertura (`ai_calls.factura_id`, `compras_insumo.factura_id/insumo_id`,
+  `cotizacion_items.receta_id`, `cotizaciones.receta_id`, `error_log.user_id`,
+  `receta_insumos.subreceta_id`) — agregados, confirmado con `get_advisors` que el aviso desapareció.
+
+**Bug de producto (encontrado explorando la app a 375px):** en el Paso 5 del onboarding ("Ahora
+arma tu producto"), los campos de nombre/cantidad/precio arrancan con un valor de EJEMPLO ya
+escrito (no un placeholder gris) — si la persona escribía sin borrar primero, su número se
+mezclaba con el de ejemplo (ej. "25000" sobre "18000" ya puesto daba "$1.800.025.000" y rompía
+el cálculo). Corregido con `onFocus` que selecciona todo el texto al entrar al campo, así escribir
+directo lo reemplaza — probado en vivo: ya no se mezclan los números.
+
+**Bug reportado por la usuaria:** en Insumos, "Tienes invertido ahora" usaba el valor ACTUAL del
+inventario (que baja cuando una venta consume stock) en vez de lo gastado comprando insumos este
+mes — ahora usa `gastoMesActual` (el mismo dato que ya usa Panorama), que no se mueve al vender.
+
+**Pendiente (no es código, vive en el dashboard de Supabase):** activar "Leaked Password Protection"
+en Authentication → Policies (protección gratis contra contraseñas filtradas, 2 minutos).
+**Pendiente (a propósito, no se tocó):** CORS `*` en las Edge Functions — se deja así hasta que el
+dominio final esté comprado, para no tener que cambiarlo dos veces.
+
+tsc + build limpios en cada capa. Verificado en vivo a 375px: onboarding paso 5 (fix de los
+campos), Insumos (fix del gasto del mes). Commits de esta ronda a continuación en el historial de git.
+
 ## ✅ LANDING LISTA (confirmado 2026-11-30, 15:00 tras el fix de aspect-ratio): 36/40 · 16/20 · 19/20
 Con el GIF nuevo de "Míralo en acción" (grabado en el celular real de la usuaria, ver checkpoint
 abajo) el craft cruzó el gate de ≥16/20 por primera vez. Usabilidad y copy ya lo cumplían. Los 3

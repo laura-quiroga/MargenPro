@@ -471,17 +471,16 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function registrarCompraInsumo(id: string, stockSumado: number, precioNuevo?: number, ultimaCompra?: UltimaCompra, origen: 'manual' | 'factura' = 'manual', facturaId?: string): Promise<boolean> {
-    const actual = insumos.find((i) => i.id === id)
-    if (!actual) return false
-    const nuevoStock = (typeof actual.stockDisponible === 'number' ? actual.stockDisponible : 0) + stockSumado
-    const payload: Record<string, unknown> = { stock_disponible: nuevoStock }
-    if (precioNuevo && precioNuevo > 0) payload.precio = precioNuevo
-    if (ultimaCompra) {
-      payload.ultima_compra_cantidad = ultimaCompra.cantidad
-      payload.ultima_compra_total = ultimaCompra.total
-      payload.ultima_compra_medida = ultimaCompra.medida
-    }
-    const { data, error } = await supabase.from('insumos').update(payload).eq('id', id).select().single()
+    // Suma el delta DIRECTO en la base de datos (nunca sobre un stock leído antes en el cliente)
+    // — así dos compras casi simultáneas del mismo insumo no pueden pisarse entre sí.
+    const { data, error } = await supabase.rpc('registrar_compra_insumo_atomica', {
+      p_id: id,
+      p_delta_stock: stockSumado,
+      p_precio_nuevo: precioNuevo && precioNuevo > 0 ? precioNuevo : null,
+      p_ultima_compra_cantidad: ultimaCompra?.cantidad ?? null,
+      p_ultima_compra_total: ultimaCompra?.total ?? null,
+      p_ultima_compra_medida: ultimaCompra?.medida ?? null,
+    })
     if (error || !data) return false
     setInsumos((prev) => prev.map((i) => (i.id === id ? filaAInsumo(data) : i)))
     if (ultimaCompra) await registrarCompraEnLog(id, ultimaCompra.cantidad, ultimaCompra.total, origen, facturaId)
@@ -579,31 +578,17 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
    * (si nadie lo usó todavía en una receta — si ya lo usaron, se deja pero sin el gasto). Nunca
    * toca cotizaciones, ni siquiera al deshacer. */
   async function deshacerFactura(facturaId: string): Promise<boolean> {
-    const { data: historial, error } = await supabase
-      .from('insumo_precio_historial').select('*').eq('factura_id', facturaId)
-    if (error || !historial) return false
-    for (const fila of historial) {
-      if (fila.insumo_creado) {
-        // Nació de este escaneo — se borra entero. Si ya está en uso en una receta, el borrado
-        // falla por su propia restricción y se deja el insumo tal cual (mejor eso que romper
-        // una receta existente).
-        await supabase.from('insumos').delete().eq('id', fila.insumo_id)
-        continue
-      }
-      const { data: actual } = await supabase.from('insumos').select('stock_disponible').eq('id', fila.insumo_id).maybeSingle()
-      const stockActual = typeof actual?.stock_disponible === 'number' ? actual.stock_disponible : 0
-      const stockRevertido = stockActual - (Number(fila.stock_sumado) || 0)
-      await supabase.from('insumos').update({ precio: fila.precio_anterior, stock_disponible: stockRevertido }).eq('id', fila.insumo_id)
-    }
-    // El gasto que esta factura había sumado a "este mes" (Panorama) también se revierte.
-    await supabase.from('compras_insumo').delete().eq('factura_id', facturaId)
+    // Todo el deshacer (revertir precio/stock de cada insumo, borrar los nacidos de esta
+    // factura, borrar el gasto del mes) corre en una sola transacción del servidor — o se
+    // deshace completo, o no se deshace nada; nunca queda a medias.
+    const { error } = await supabase.rpc('deshacer_factura_atomica', { p_factura_id: facturaId })
+    if (error) return false
     const hoy = new Date()
     const desde = new Date(hoy.getFullYear(), hoy.getMonth() - 5, 1)
     const { data: comprasFrescas } = await supabase.from('compras_insumo').select('total, created_at').gte('created_at', desde.toISOString())
     if (comprasFrescas) setComprasTodas(comprasFrescas.map((c) => ({ total: Number(c.total), createdAt: c.created_at as string })))
     const { data: insumosFrescos } = await supabase.from('insumos').select('*')
     if (insumosFrescos) setInsumos(insumosFrescos.map(filaAInsumo))
-    await supabase.from('facturas_escaneadas').update({ deshecho_en: new Date().toISOString() }).eq('id', facturaId)
     return true
   }
 
@@ -669,22 +654,22 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     const montoTotal = datos.items.reduce((acc, it) => acc + it.monto, 0)
     const productoResumen = datos.items.map((it) => it.producto).join(', ')
     const unItem = datos.items.length === 1 ? datos.items[0] : null
-    const { data, error } = await supabase.from('cotizaciones').insert({
-      user_id: usuario.id,
-      receta_id: unItem?.recetaId ?? null,
-      cliente: datos.cliente,
-      producto: productoResumen,
-      telefono: datos.telefono ?? null,
-      monto: montoTotal,
-      estado: 'pendiente',
-      unidades_cotizadas: unItem?.cantidad ?? null,
-    }).select().single()
+    // La cabecera y los ítems se insertan juntos en una sola transacción del servidor — nunca
+    // puede quedar una cotización sin sus ítems (o se crea completa, o no se crea nada).
+    const { data, error } = await supabase.rpc('crear_cotizacion_atomica', {
+      p_user_id: usuario.id,
+      p_receta_id: unItem?.recetaId ?? null,
+      p_cliente: datos.cliente,
+      p_producto: productoResumen,
+      p_telefono: datos.telefono ?? null,
+      p_monto: montoTotal,
+      p_unidades_cotizadas: unItem?.cantidad ?? null,
+      p_items: datos.items.map((it) => ({ recetaId: it.recetaId ?? null, producto: it.producto, cantidad: it.cantidad, monto: it.monto })),
+    })
     if (error || !data) return false
     const filasItems = datos.items.map((it) => ({
       user_id: usuario.id, cotizacion_id: data.id, receta_id: it.recetaId ?? null, producto: it.producto, cantidad: it.cantidad, monto: it.monto,
     }))
-    const { error: errorItems } = await supabase.from('cotizacion_items').insert(filasItems)
-    if (errorItems) return false
     setCotizaciones((prev) => [filaACotizacion(data, filasItems), ...prev])
     return true
   }
