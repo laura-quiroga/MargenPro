@@ -174,6 +174,26 @@ export default function Cotizaciones() {
     setVista('revisar')
   }
 
+  /** Guarda la cotización de una vez, sin pasar por la vista previa — para quien solo quiere
+   * dejarla anotada (para su propio seguimiento/historial) sin generar una imagen ni mandarla
+   * a ningún lado todavía. No exige teléfono. */
+  async function guardarDirecto() {
+    if (enviando) return
+    if (!cliente.trim()) { mostrarToast(<IconoAviso />, 'Escribe el nombre del cliente.'); return }
+    const items = calcularItems()
+    if (!items) { mostrarToast(<IconoAviso />, 'Escribe cuántas unidades quiere el cliente de cada producto.'); return }
+    setEnviando(true)
+    const clienteFinal = cliente.trim() || 'Tu cliente'
+    const soloDigitos = telefono.replace(/\D/g, '')
+    const itemsParaGuardar: ItemCotizacion[] = items.map((it) => ({ recetaId: it.recetaId, producto: it.producto, cantidad: it.cantidad, monto: it.monto }))
+    const ok = await crearCotizacion({ cliente: clienteFinal, telefono: soloDigitos || undefined, items: itemsParaGuardar })
+    if (!ok) { mostrarToast(<IconoAviso />, 'No pudimos guardar la cotización. Intenta de nuevo.'); setEnviando(false); return }
+    void logEvent('cotizacion_creada')
+    mostrarToast(<IconoOk />, 'Cotización guardada.')
+    setVista('lista')
+    setEnviando(false)
+  }
+
   /** Guarda la cotización como imagen para quien prefiera mandarla por otro medio (correo, otra
    * app de mensajería, en persona) — no abre WhatsApp y no exige número de teléfono. */
   async function guardarComoImagen() {
@@ -394,6 +414,7 @@ export default function Cotizaciones() {
               <input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} placeholder="Ej: 573001234567" />
             </div>
             <button className="btn-cta" onClick={irARevisar}>Revisar cotización →</button>
+            <button className="btn-secundario" onClick={guardarDirecto} disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar'}</button>
           </>
         )}
         <Toast toast={toast} />
