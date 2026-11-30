@@ -1,4 +1,70 @@
 # VEREDICTO revisor-visual — landing
+Fecha: 2026-11-30 12:00
+Screenshot: docs/revisiones/landing-375-hero.jpg (+ landing-375-problema.jpg, landing-375-agitacion.jpg, landing-375-solucion.jpg, landing-375-app-por-dentro.jpg, landing-375-miralo-en-accion.jpg, landing-375-oferta.jpg, landing-375-oferta-planes.jpg, landing-375-garantia.jpg, landing-375-faq.jpg, landing-375-cta-final.jpg — las 11 capturas de scroll; solo landing-375-miralo-en-accion.jpg se volvió a capturar para esta ronda, las otras 10 no cambiaron)
+Usabilidad: 36/40  (detalle: h1:3 h2:4 h3:4 h4:4 h5:4 h6:4 h7:3 h8:3 h9:3 h10:4)
+Craft: 16/20  (detalle: jerarquía:3 profundidad:3 identidad:3 movimiento:3 encaje:4)
+Copy (si vende): 19/20  (detalle: idea:4 especificidad:3 emoción:4 oferta:4 acción:4)
+Fidelidad (si hubo referencia): N-A
+Veredicto: LISTA
+
+Contexto de esta pasada (re-revisión con contexto limpio, un único cambio desde el veredicto
+inmediatamente anterior de 2026-11-30 00:00 — 36/40 · 14/20 · 19/20 — NO LISTA): la usuaria grabó
+un video NUEVO directamente desde un celular real (no navegador emulado) recorriendo Panorama →
+Insumos → Recetas (margen + mano de obra) → Cotización "Vendida", recortó la barra de estado y la
+barra de navegación del sistema operativo del celular, y regeneró `public/ilustraciones/app-en-accion.gif`
+con ese material. El marco/bisel (`.gif-app-real` en Landing.css, líneas 36-38) no cambió. Se
+verificó cada una de las 3 piezas del defecto arrastrado desde hace 3 rondas, contra
+`landing-375-miralo-en-accion.jpg`, sin asumir que "viene de un celular real" bastara por sí solo:
+
+- Riel de scroll nativo del navegador (defecto arrastrado desde 2026-11-29 00:00, confirmado sin
+  resolver en las 2 rondas siguientes): CONFIRMADO CERRADO. En la captura actual no hay ninguna
+  franja gris vertical en el borde derecho del marco — el contenido (tarjeta de consejo, slider de
+  margen "40%", input de horas, toggle, botón "Calcular precio →", precio grande "$8.827") llena el
+  ancho del marco de borde a borde, con el mismo padding visual que usa la app real en cualquier
+  otra captura de este set. No hay cursor, ni chrome de ventana, ni ningún otro rastro de "esto se
+  grabó en un escritorio".
+- Proporción de teléfono (hallazgo nuevo de la pasada de 2026-11-30 00:00: el marco se veía ancho y
+  chato, con una ceja de teléfono postiza sobre una silueta de ventana de navegador): CONFIRMADO
+  CERRADO. La nueva grabación, al venir de un celular real en vertical con su propia barra de
+  pestañas incluida, produce una silueta alta y angosta — coherente con "ventana a un teléfono" y
+  ya no con "ventana de escritorio con una tira arriba". No es un calco geométrico exacto del
+  `aspect-ratio:9/19` fijo del `.telefono-frame` del hero (el `.gif-app-real` sigue sin fijar
+  `aspect-ratio`, hereda el del archivo), pero la silueta que se ve en pantalla ya lee sin
+  ambigüedad como un teléfono real, no como un recorte de navegador.
+- Dualidad de sistemas de marco (hero vs. esta sección): sigue cerrado desde la ronda del
+  2026-11-30 00:00 — mismo bisel oscuro + misma barra "9:41 ••••" que el hero, un solo lenguaje de
+  "ventana a la app" en toda la landing.
+
+Con las 3 piezas del defecto que venía arrastrándose confirmadas cerradas (y ninguna regresión
+nueva encontrada: el resto de las 10 capturas no cambió y se revisó cada una igual que en la
+pasada anterior sin hallazgos nuevos), el Eje 5 de craft (encaje óptico) vuelve al nivel que tenía
+esta misma landing ANTES de que existiera la sección "Míralo en acción" (rondas del 2026-11-25,
+también en 4/4): sube de 2/4 a 4/4. Craft total sube de 14/20 a 16/20 — cruza su gate (≥16/20) por
+primera vez desde que se agregó esta sección. Usabilidad se mantiene en 36/40 (h8 se mantiene en 3:
+la sección ya no tiene ningún elemento que "delate" o contradiga su propia promesa de ser real,
+pero el resto de la pantalla sigue con los mismos pendientes menores de siempre — RadarFirma único,
+sin prueba social — que ya la mantenían en 3, no en 4). Copy se mantiene en 19/20 sin cambios (no
+hubo cambios de copy en esta ronda). Con los tres gates cumplidos (≥36/40 usabilidad, ≥16/20 craft,
+≥16/20 copy con ningún eje ≤2), el veredicto conjunto pasa a LISTA.
+
+⚠️ Nota de fragilidad (aplicable de inmediato, no un defecto bloqueante): el gate de craft se
+cumple EXACTO en el borde (16/20, sin margen) y depende por completo de un archivo .gif sin
+`aspect-ratio` fijado en CSS — si el archivo se vuelve a regrabar con otra proporción o resolución,
+la silueta de teléfono puede romperse de nuevo sin que ningún cambio de código lo refleje. Tratar
+esta sección como "frágil-lista": cualquier futura regrabación del GIF debe recapturarse y
+repuntuarse antes de asumir que el gate sigue en pie.
+
+TOP DEFECTOS (máx 5, ordenados por impacto — ninguno bloquea el veredicto de esta pasada, quedan
+como pendientes de pulido o de seguimiento):
+1. [Craft, fragilidad del gate — `.landing .gif-app-real` en Landing.css línea 36, sin `aspect-ratio`] El cierre del defecto depende de que el archivo de origen siga teniendo una proporción alta/angosta; no hay ninguna regla de CSS que la fuerce, a diferencia del `.telefono-frame` del hero que sí fija `aspect-ratio:9/19` → fijar un `aspect-ratio` explícito en `.gif-app-real` (idealmente el mismo 9/19 del hero, recortando el video si hace falta) para que una futura regrabación no pueda volver a romper la silueta de teléfono sin que nadie lo note hasta la próxima revisión.
+2. [Craft Eje 3 identidad — toda la pantalla, verificado contra FICHA-ARTE.md, sin cambios] Sigue dependiendo de un solo dispositivo ownable (`RadarFirma`) sin una segunda nota de firma que lo acompañe — mismo techo (3/4) que las últimas rondas → repetir el mismo trazo de radar (o una variación menor) en un segundo punto de la página (ej. footer o garantía) si se busca el salto a 4/4.
+3. [Copy eje2 especificidad/prueba — toda la landing] Se mantiene en 3/4: el GIF real de producto es prueba genuina, pero sigue sin existir ningún testimonio o cifra de un usuario real junto al CTA principal o en la oferta → en cuanto exista al menos 1 beta-tester o early adopter real, sumar su cifra o su frase; mientras no exista, no inventarla.
+4. [Oferta/planes — landing-375-oferta-planes.jpg, sin cambios desde hace varias rondas] Esta captura puntual (no recapturada en esta ronda) sigue mostrando el plan "Mensual" seguido de un área en blanco de más de la mitad de la imagen antes de que termine la captura — señalado repetidamente como compatible con un artefacto de cómo se segmentó esa captura específica, nunca confirmado en vivo → abrir la página en vivo y hacer scroll lento por esa transición exacta para confirmar si el hueco existe de verdad o es solo un artefacto de recorte.
+5. [Hero — social-proof bajo el CTA, landing-375-hero.jpg, Landing.tsx línea 312, sin cambios] Sigue sin ningún dato o testimonio verificable junto al CTA principal — mismo hallazgo que varias pasadas anteriores → en cuanto exista al menos 1 beta-tester o early adopter real, sumar su cifra o su frase ahí mismo; mientras no exista, seguir sin inventarla.
+
+---
+
+# VEREDICTO revisor-visual — landing
 Fecha: 2026-11-30 00:00
 Screenshot: docs/revisiones/landing-375-hero.jpg (+ landing-375-problema.jpg, landing-375-agitacion.jpg, landing-375-solucion.jpg, landing-375-app-por-dentro.jpg, landing-375-miralo-en-accion.jpg, landing-375-oferta.jpg, landing-375-oferta-planes.jpg, landing-375-garantia.jpg, landing-375-faq.jpg, landing-375-cta-final.jpg — las 11 capturas de scroll entregadas para esta re-revisión)
 Usabilidad: 36/40  (detalle: h1:3 h2:4 h3:4 h4:4 h5:4 h6:4 h7:3 h8:3 h9:3 h10:4)
@@ -128,7 +194,11 @@ Copy (si vende): 19/20  (detalle: idea:4 especificidad:3 emoción:4 oferta:4 acc
 Fidelidad (si hubo referencia): N-A
 Veredicto: NO LISTA
 
-Contexto de esta pasada: desde el último veredicto (2026-11-25 20:00, 36/40 · 16/20 · 18/20 — LISTA), la pantalla recibió 3 ilustraciones nuevas (medidor en el encabezado solo en escritorio ancho, escenas antes/después en "Lo que te quita el sueño"), una sección nueva "Míralo en acción" con un GIF real de la app, y un arreglo de un bug de scroll-reveal. Se verificó cada pieza por separado, sin asumir nada:
+Contexto de esta pasada: desde el último veredicto (2026-11-25 20:00, 36/40 · 16/20 · 18/20 — LISTA),
+la pantalla recibió 3 ilustraciones nuevas (medidor en el encabezado solo en escritorio ancho,
+escenas antes/después en "Lo que te quita el sueño"), una sección nueva "Míralo en acción" con un
+GIF real de la app, y un arreglo de un bug de scroll-reveal. Se verificó cada pieza por separado,
+sin asumir nada:
 - Escenas antes/después (`/ilustraciones/escena-antes.webp` / `escena-despues.webp`, sección Problema): CONFIRMADAS en `landing-375-problema.jpg` — ilustración cálida y propia (mujer en su cocina, de noche vs. tranquila), coherente con el arquetipo "cuidadora-organizadora" de FICHA-ARTE.md y con la escena exacta de FICHA-AVATAR.md ("10:00 PM, limpiando la mesa... sacando una libreta manchada de aceite"). Suma identidad propia real, no genérica. Sin defectos.
 - Medidor de ganancia en el header (`/ilustraciones/medidor-ganancia.webp`, `.radar-firma` en `#hero`): CONFIRMADO oculto a 375px por `@media (max-width:860px){ display:none }` (Landing.css línea 45) — correcto, no aparece en `landing-375-hero.jpg` y la tarea lo describe como "solo en escritorio ancho". Sin defectos en este viewport.
 - Fix de scroll-reveal (`useAparecerAlScroll`, callback ref en vez de `useRef+useEffect`): CONFIRMADO funcionando — las 10 capturas muestran contenido visible y con stagger aplicado en Problema/Agitación/Solución/Oferta/Garantía/FAQ, ninguna sección quedó en `opacity:0` permanente. Defecto cerrado.
@@ -187,7 +257,7 @@ Nota de verificación de los 4 fixes reportados desde la pasada anterior (2026-1
 - Fix #3 (peso visual de "Garantía propia de MargenPro · 15 días"): CONFIRMADO corregido. `Landing.css` línea 202 (`.piso{ font-size:14px; font-weight:700; color:var(--accent) }`, ya sin itálica) y visualmente en `landing-375-garantia.png` el texto se ve en teal oscuro y con peso, distinguible del cuerpo gris de alrededor. Defecto cerrado.
 - Fix #4 (separador "ELIGE TU PLAN" entre resumen de ahorro y tarjetas de precio): CONFIRMADO. `Landing.tsx` línea 458 (`<h3 className="separador-planes">Elige tu plan</h3>`) y visible en `landing-375-oferta.png`/`landing-375-oferta-planes.png` como un kicker centrado entre el stack de valor y las tarjetas. Ayuda a la sub-jerarquía de la sección Oferta.
 
-Con los 3 de los 4 fixes confirmados con efecto real a 375px (el logo, la garantía, el separador) y uno que existe en código pero no se ve en el viewport auditado (los enlaces del header), el usabilidad sube de 34 a 35 — queda a solo 1 punto del gate de 36. El craft, en cambio, BAJA de 16 a 15 porque esta pasada encontró un defecto nuevo no reportado antes (ver #1 abajo) en una sección que los fixes de esta ronda no tocaron. Ninguno de los dos gates (≥36/40 usabilidad, ≥16/20 craft) se cumple todavía — ambos fallan por el margen más estrecho posible (1 punto). Copy se mantiene igual: el eje 2 (especificidad y prueba) sigue en 2/4 por la limitación de negocio ya conocida (sin usuarios/ventas reales aún) — no es un hallazgo nuevo, pero la regla de "ningún eje ≤2 sin plan de corrección" sigue exigiendo que se resuelva en cuanto haya evidencia real.
+Con los 3 de los 4 fixes confirmados con efecto real a 375px (el logo, la garantía, el separador) y uno que existe en código pero no se ve en el viewport auditado (los enlaces del header), el usabilidad sube de 34 a 35 — queda a solo 1 punto del gate de 36. El craft, en cambio, BAJA de 16 a 15 porque esta pasada encontró un defecto nuevo no reportado antes (ver #1 abajo) en una sección que los fixes de esta ronda no tocaron. Ninguno de los dos gates (≥36/40 usabilidad, ≥16/20 craft) se cumple todavía — ambos fallan por el margen más estrecho posible (1 punto). Copy se mantiene igual: el eje 2 (especificidad y prueba) sigue en 2/4 por la misma limitación de negocio ya conocida (sin usuarios/ventas reales aún) — no es un hallazgo nuevo, pero la regla de "ningún eje ≤2 sin plan de corrección" sigue exigiendo que se resuelva en cuanto haya evidencia real.
 
 TOP DEFECTOS (máx 5, ordenados por impacto):
 1. [Carrusel "La app por dentro", primera tarjeta "Costeo" — landing-375-app-por-dentro.png, Landing.css líneas 157-158 `.mini-nombre`] El nombre de ejemplo "Torta de chocolate" se parte en 3 líneas (una palabra por línea) dentro del mini-mockup, dejando el chip de ícono visualmente descentrado frente a un bloque de texto alto y angosto — es la primera tarjeta que ve el usuario al entrar a esta sección, y el efecto se nota sin buscarlo. → acortar el nombre de ejemplo a algo que quepa en 1-2 líneas (ej. "Torta choco.") o achicar el `.mini-chip`/ampliar el padding horizontal de `.mini-pantalla` para dar más ancho real a `.mini-texto`.
