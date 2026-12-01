@@ -1803,16 +1803,24 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
 - [pendiente-viejo-obsoleto] Las menciones a `dev/*.html` (landing/onboarding-paywall-login/app-interna) y al "scaffold en curso" en notas más arriba de este archivo son de sesiones anteriores al port completo a React — ya NO aplican, todo vive en `src/` como código real desde hace varias sesiones. Se dejan sin borrar por ahora para no perder el historial, pero no son accionables.
 
 ## Pendientes del usuario (acciones que el usuario debe hacer)
-- ⚠️ **MUY IMPORTANTE — comprar el dominio (`margenpro.app` o el que decida) en cuanto tenga el
-  presupuesto (ella dijo que podría ser a partir del día 30).** De este dominio dependen, en
-  cadena: (1) verificar el dominio en Resend para que el enlace de inicio de sesión le llegue a
-  CUALQUIER cliente, no solo a ella (hoy está bloqueado — ver nota de Resend más abajo); (2) tener
-  un correo de soporte de marca (`soporte@margenpro.app`) en vez del `margenpro.soporte@gmail.com`
-  temporal; (3) un enlace real y presentable para poner en Hotmart, redes y publicidad, en vez del
-  gratuito de Vercel; (4) agregar el dominio nuevo en "Orígenes autorizados de JavaScript" del
-  cliente OAuth de Google (console.cloud.google.com, proyecto MargenPro) — si no, el botón
-  "Continuar con Google" dejaría de funcionar desde ese dominio. Recordárselo en cada sesión hasta
-  que esté comprado.
+- ✅ **Dominio COMPRADO (2026-12-01): `margenpro.club`** (no `margenpro.app` — se descartó `.app`
+  por precio/disponibilidad; también se descartaron `margenpro.it.com` por no ser un dominio
+  propio real, y `.live`/`.vip` por preferencia). Agregado al proyecto de Vercel (`margenpro.club`
+  + `www.margenpro.club` con redirect 308 al apex) — ambos ya figuran `verified: true` en Vercel,
+  pero el DNS real del dominio TODAVÍA apunta al parking del registrador (`misconfigured: true`
+  en `get_domain_config`). Se le dieron los 2 registros DNS exactos para agregar en su registrador
+  (nameservers `dns1/dns2.registrar-servers.com`, patrón típico de Namecheap):
+  - A · host `@` · valor `76.76.21.21`
+  - CNAME · host `www` · valor `cname.vercel-dns.com.`
+  Está esperando que ella los agregue y avise — ahí sigue la cadena completa: (1) actualizar
+  TODAS las referencias a `margenpro.app`/`soporte@margenpro.app` en el código a `margenpro.club`
+  (grep "margenpro.app" en el proyecto — hay varias en páginas legales/copy), (2) verificar el
+  dominio en Resend, (3) agregar el dominio en "Orígenes autorizados de JavaScript" del cliente
+  OAuth de Google (console.cloud.google.com, proyecto MargenPro), (4) Supabase Auth → Site URL y
+  Redirect URLs con la URL final, (5) actualizar CORS `*` de las Edge Functions al dominio real
+  (hasta ahora dejado en `*` a propósito, documentado en la auditoría del 2026-11-30), (6) probar
+  login/registro/reset desde el dominio final antes de darlo por cerrado (checklist P6 de
+  `docs/sistema/62-PUBLICACION-SEGURA-Y-CONTINUA.md`).
 - **Nuevo, para cerrar el panel de administración**: iniciar sesión en `/login` con su correo admin
   (`94marshapril@gmail.com`, ya promovido a `role='admin'`) y avisar cuando esté adentro de `/admin`
   — así se completa el screenshot + veredicto del revisor-visual que falta para declararlo "listo".
