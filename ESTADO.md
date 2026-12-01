@@ -1809,6 +1809,14 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
 - [pendiente-viejo-obsoleto] Las menciones a `dev/*.html` (landing/onboarding-paywall-login/app-interna) y al "scaffold en curso" en notas más arriba de este archivo son de sesiones anteriores al port completo a React — ya NO aplican, todo vive en `src/` como código real desde hace varias sesiones. Se dejan sin borrar por ahora para no perder el historial, pero no son accionables.
 
 ## Pendientes del usuario (acciones que el usuario debe hacer)
+- ✅ **Página "Cómo instalar MargenPro en tu celular" creada (2026-12-01)**: `src/pages/ComoInstalar.tsx`,
+  ruta `/como-instalar`, pasos separados para iPhone (Safari) y Android (Chrome), enlazada desde
+  Ajustes junto a las demás páginas de ayuda y agregada a la navegación cruzada de `PaginaLegal`.
+- ✅ **Mensaje de bienvenida de Hotmart actualizado y PUBLICADO (2026-12-01)**: el módulo
+  "Bienvenida(o) a MargenPro" (Hotmart → MargenPro → Área de Miembros → ⋮ → Contenido) ya no tiene
+  el texto temporal — tiene el mensaje real con el enlace a `margenpro.club`, el enlace a
+  `/como-instalar`, y el video real de la app grabado por la usuaria (el mismo que se usó para el
+  GIF de la landing). Estado "Publicado" confirmado por la usuaria con captura.
 - ✅✅ **DOMINIO `margenpro.club` CONECTADO DE PUNTA A PUNTA (2026-12-01).** Comprado en Namecheap
   (se descartó `margenpro.app` por precio/disponibilidad, `margenpro.it.com` por no ser un dominio
   propio real, y `.live`/`.vip` por preferencia). Toda la cadena P6 de
