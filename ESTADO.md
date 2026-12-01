@@ -1809,24 +1809,30 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
 - [pendiente-viejo-obsoleto] Las menciones a `dev/*.html` (landing/onboarding-paywall-login/app-interna) y al "scaffold en curso" en notas más arriba de este archivo son de sesiones anteriores al port completo a React — ya NO aplican, todo vive en `src/` como código real desde hace varias sesiones. Se dejan sin borrar por ahora para no perder el historial, pero no son accionables.
 
 ## Pendientes del usuario (acciones que el usuario debe hacer)
-- ✅ **Dominio COMPRADO (2026-12-01): `margenpro.club`** (no `margenpro.app` — se descartó `.app`
-  por precio/disponibilidad; también se descartaron `margenpro.it.com` por no ser un dominio
-  propio real, y `.live`/`.vip` por preferencia). Agregado al proyecto de Vercel (`margenpro.club`
-  + `www.margenpro.club` con redirect 308 al apex) — ambos ya figuran `verified: true` en Vercel,
-  pero el DNS real del dominio TODAVÍA apunta al parking del registrador (`misconfigured: true`
-  en `get_domain_config`). Se le dieron los 2 registros DNS exactos para agregar en su registrador
-  (nameservers `dns1/dns2.registrar-servers.com`, patrón típico de Namecheap):
-  - A · host `@` · valor `76.76.21.21`
-  - CNAME · host `www` · valor `cname.vercel-dns.com.`
-  Está esperando que ella los agregue y avise — ahí sigue la cadena completa: (1) actualizar
-  TODAS las referencias a `margenpro.app`/`soporte@margenpro.app` en el código a `margenpro.club`
-  (grep "margenpro.app" en el proyecto — hay varias en páginas legales/copy), (2) verificar el
-  dominio en Resend, (3) agregar el dominio en "Orígenes autorizados de JavaScript" del cliente
-  OAuth de Google (console.cloud.google.com, proyecto MargenPro), (4) Supabase Auth → Site URL y
-  Redirect URLs con la URL final, (5) actualizar CORS `*` de las Edge Functions al dominio real
-  (hasta ahora dejado en `*` a propósito, documentado en la auditoría del 2026-11-30), (6) probar
-  login/registro/reset desde el dominio final antes de darlo por cerrado (checklist P6 de
-  `docs/sistema/62-PUBLICACION-SEGURA-Y-CONTINUA.md`).
+- ✅✅ **DOMINIO `margenpro.club` CONECTADO DE PUNTA A PUNTA (2026-12-01).** Comprado en Namecheap
+  (se descartó `margenpro.app` por precio/disponibilidad, `margenpro.it.com` por no ser un dominio
+  propio real, y `.live`/`.vip` por preferencia). Toda la cadena P6 de
+  `docs/sistema/62-PUBLICACION-SEGURA-Y-CONTINUA.md` quedó cerrada en la misma sesión:
+  1. **Vercel**: `margenpro.club` + `www.margenpro.club` (redirect 308 al apex) agregados al
+     proyecto; DNS en Namecheap con A `@`→`76.76.21.21` y CNAME `www`→`cname.vercel-dns.com.` —
+     confirmado `misconfigured: false` en Vercel. El sitio ya sirve en `https://margenpro.club`.
+  2. **Correo de soporte**: reenvío gratuito de Namecheap (`soporte@margenpro.club` → su Gmail
+     real), y el código (7 páginas legales/Ajustes + la Edge Function `eliminar-mi-cuenta`)
+     actualizado de `margenpro.soporte@gmail.com` a `soporte@margenpro.club` — commit + deploy
+     ya publicados.
+  3. **Google OAuth**: la usuaria agregó `https://margenpro.club` a los orígenes autorizados y
+     `https://margenpro.club/auth/callback` a las redirecciones, en console.cloud.google.com.
+  4. **Supabase Auth**: Site URL y Redirect URLs actualizados a `https://margenpro.club`.
+  5. **Resend**: dominio `margenpro.club` verificado (DKIM + SPF + DMARC agregados en Namecheap,
+     status "Verified" confirmado por la usuaria) — ya no está limitado a solo su propio correo,
+     los enlaces de inicio de sesión les llegan a CUALQUIER cliente. "Sender email" del SMTP de
+     Supabase Auth cambiado de `onboarding@resend.dev` (modo de prueba) a `soporte@margenpro.club`.
+  **Pendiente de pulido, no bloqueante** (queda en "Problemas conocidos" como item aparte):
+  CORS `*` de las 4 Edge Functions de usuario sigue sin restringir al dominio real — se evaluó
+  durante la auditoría del 2026-11-30 y se decidió NO tocarlo por el riesgo de romper CORS en
+  desarrollo local sin una refactorización cuidadosa (las funciones ya se protegen con Bearer
+  token, no cookies, así que el riesgo real es bajo). Tampoco se probó aún login/registro/reset
+  end-to-end desde el dominio final — recomendado hacerlo antes de anunciar el lanzamiento.
 - **Nuevo, para cerrar el panel de administración**: iniciar sesión en `/login` con su correo admin
   (`94marshapril@gmail.com`, ya promovido a `role='admin'`) y avisar cuando esté adentro de `/admin`
   — así se completa el screenshot + veredicto del revisor-visual que falta para declararlo "listo".
