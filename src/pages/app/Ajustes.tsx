@@ -185,6 +185,7 @@ export default function Ajustes() {
 
       <h3 style={{ fontSize: 14, margin: '28px 0 4px' }}>Tu cuenta</h3>
       <p style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 12 }}>
+        <a href="/como-instalar" style={{ color: 'var(--text-2)' }}>Cómo instalar la app en tu celular</a> ·{' '}
         <a href="/como-cancelar" style={{ color: 'var(--text-2)' }}>Cómo cancelar tu suscripción</a> ·{' '}
         <a href="/privacidad" style={{ color: 'var(--text-2)' }}>Privacidad</a> ·{' '}
         <a href="/terminos" style={{ color: 'var(--text-2)' }}>Términos</a>

@@ -8,6 +8,7 @@ const PAGINAS_LEGALES = [
   { to: '/reembolsos', label: 'Reembolsos' },
   { to: '/aviso-ia', label: 'Aviso de uso de IA' },
   { to: '/como-cancelar', label: 'Cómo cancelar' },
+  { to: '/como-instalar', label: 'Cómo instalar' },
 ]
 
 /** Envoltorio compartido por todas las páginas legales — mismo encabezado, misma tipografía,

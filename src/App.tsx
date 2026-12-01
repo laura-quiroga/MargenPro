@@ -8,6 +8,7 @@ import Terminos from './pages/Terminos'
 import Reembolsos from './pages/Reembolsos'
 import AvisoIA from './pages/AvisoIA'
 import ComoCancelar from './pages/ComoCancelar'
+import ComoInstalar from './pages/ComoInstalar'
 import AppLayout from './components/AppLayout'
 import { AppStoreProvider } from './lib/appStore'
 import Panorama from './pages/app/Panorama'
@@ -43,6 +44,7 @@ function App() {
           <Route path="/reembolsos" element={<Reembolsos />} />
           <Route path="/aviso-ia" element={<AvisoIA />} />
           <Route path="/como-cancelar" element={<ComoCancelar />} />
+          <Route path="/como-instalar" element={<ComoInstalar />} />
           <Route path="/app" element={<AppStoreProvider><AppLayout /></AppStoreProvider>}>
             <Route index element={<ErrorBoundary variante="seccion" pantalla="/app"><Panorama /></ErrorBoundary>} />
             <Route path="insumos" element={<ErrorBoundary variante="seccion" pantalla="/app/insumos"><Insumos /></ErrorBoundary>} />
