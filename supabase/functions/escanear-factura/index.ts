@@ -179,15 +179,19 @@ async function manejar(req: Request): Promise<Response> {
   // Precios aproximados de Haiku (ver docs/sistema/30-INTEGRACION-IA.md) — verificar vigentes.
   const costoUsd = (tokensIn / 1_000_000) * 1 + (tokensOut / 1_000_000) * 5
 
-  await supabaseAdmin.from('ai_calls').update({
-    tokens_in: tokensIn, tokens_out: tokensOut, costo_usd: costoUsd,
-  }).eq('id', idReserva)
-
   if (!items) {
+    // La IA no logró leer la factura: se libera la reserva (se borra la fila de ai_calls) para
+    // que un intento fallido por una foto borrosa NO le cueste al usuario una de sus 30 cuotas
+    // mensuales — solo se descuenta cupo cuando el escaneo de verdad entrega algo.
+    await supabaseAdmin.from('ai_calls').delete().eq('id', idReserva)
     const mensaje = 'No pudimos leer esta factura con claridad. Intenta con una foto más nítida, con buena luz y sin sombras, o carga el insumo a mano.'
     await supabase.from('facturas_escaneadas').update({ estado: 'descartada', error: mensaje }).eq('id', facturaId)
     return json({ error: mensaje }, 422)
   }
+
+  await supabaseAdmin.from('ai_calls').update({
+    tokens_in: tokensIn, tokens_out: tokensOut, costo_usd: costoUsd,
+  }).eq('id', idReserva)
 
   await supabase.from('facturas_escaneadas').update({ estado: 'revision', items }).eq('id', facturaId)
   return json({ items })

@@ -1,5 +1,62 @@
 # ESTADO — MargenPro
-Última actualización: 2026-11-30 | Sesión actual: 7
+Última actualización: 2026-12-01 | Sesión actual: 7
+
+## 🔒 Segunda auditoría profunda (2026-12-01) — "revisa todo de punta a punta, corrige si tienes sugerencias"
+3 subagentes en paralelo (seguridad/backend/datos, producto+monetización+IA, UX/bugs de la app
+interna) + revisión en vivo del propio agente (navegando sin sesión). Todo lo "Importante" o más
+se corrigió; lo "Pulido" de bajo impacto quedó documentado abajo para después.
+
+**Corregido (verificado con tsc + build limpios tras cada capa):**
+1. **Bug real encontrado navegando sin sesión**: entrar directo a `/app` sin haber iniciado
+   sesión mostraba el panel completo vacío en vez de mandar a `/login` — `AppLayout.tsx` no
+   redirigía si `getUser()` no encontraba usuario. Corregido.
+2. **Cualquier URL mal escrita mostraba pantalla en blanco** (no había ruta comodín) — se agregó
+   `src/pages/NoEncontrada.tsx` + ruta `path="*"` en `App.tsx`, con el mismo estilo de marca.
+3. **Bug de integridad de datos — el más grave de esta vuelta**: `compras_insumo` no tenía
+   política RLS de DELETE, así que "deshacer factura" (`deshacer_factura_atomica`) borraba 0
+   filas en silencio — el gasto quedaba contado igual en Panorama/"Llevas gastado" aunque la
+   factura ya no existiera. Agregada la política `delete_own` en Supabase.
+4. **Webhook de Hotmart podía reactivar un plan ya cancelado**: si Hotmart reenviaba/reordenaba un
+   aviso viejo de compra DESPUÉS de uno de cancelación más nuevo, se aplicaba igual. Se agregó
+   `profiles.hotmart_evento_en` + la función `hotmart_actualizar_plan` ahora ignora cualquier
+   evento más viejo que el último ya aplicado para esa cuenta (usa `creation_date` de Hotmart).
+5. **Escaneo de factura fallido le costaba al usuario una de sus 30 cuotas del mes** aunque la IA
+   no entregara nada (foto borrosa, etc.) — ahora `escanear-factura` libera la reserva
+   (`delete from ai_calls`) cuando el escaneo falla definitivamente.
+6. **Tope de 3 recetas del plan gratis solo se validaba en el cliente** (bypaseable llamando la
+   API directo) — se agregó un trigger (`blindaje_tope_recetas_gratis`) que lo bloquea también
+   en el servidor, mismo mensaje que ya usa el frontend.
+7. **Inconsistencia de la garantía en Reembolsos.tsx**: la nota interna de control decía "14 días"
+   cuando el resto del documento (y lo publicado) dice 15 — corregido a 15 para que nadie
+   configure Hotmart con el número equivocado.
+8. **"Guardar como imagen" y "Enviar por WhatsApp" podían decir "guardado" sin haberse guardado**:
+   no revisaban si `crearCotizacion` había fallado. Ahora si falla, se avisa con un toast y se
+   detiene el flujo (no se descarga/comparte una cotización que no quedó en la base de datos).
+9. **Condición de carrera en el descuento de inventario al vender**: `ajustarInventarioPorVenta`
+   calculaba el nuevo stock en el cliente y lo escribía como valor absoluto — dos ventas casi
+   simultáneas podían pisarse y perder un descuento. Se creó la función atómica
+   `ajustar_inventario_por_venta` (aplica un DELTA sobre el valor real en el servidor, no sobre
+   lo que vio el cliente), mismo patrón que las otras 4 funciones atómicas ya existentes.
+10. **Bug ya conocido de "seleccionar todo al enfocar" faltaba en 3 campos** con valor de ejemplo
+    precargado (piezas que trae un insumo, unidades que rinde una receta ×2) — se movió el
+    helper a `src/lib/ui.ts` (antes vivía solo en Onboarding.tsx) y se aplicó en los 3 que faltaban.
+11. **Emoji 🔒 como ícono** en el botón de escaneo de factura (prohibido por el sistema de diseño)
+    — reemplazado por un ícono SVG de candado.
+
+**Documentado, no corregido todavía (bajo impacto o alcance grande para esta pasada):**
+- `appStore.tsx`: las funciones de escritura (crear receta, insumo, etc.) no tienen try/catch —
+  si la red se cae a mitad de una llamada, el botón puede quedar en "Guardando…" sin aviso. Alcance
+  grande (toca muchas funciones); revisar en una sesión dedicada a resiliencia de red.
+- `Panorama.tsx`: el botón "Mes anterior" no se atenúa al llegar al mes más viejo (si "Mes
+  siguiente" sí lo hace al llegar al actual) — inconsistencia visual menor.
+- Varios `<label>` sin `htmlFor`/`id` en Insumos/Recetas/Cotizaciones — no crítico, el campo está
+  justo debajo.
+- `cotizacion_items` sin política UPDATE/DELETE propia — hoy no se edita directo (se borra en
+  cascada vía `cotizaciones`), documentado por si en el futuro se permite editar ítems sueltos.
+- El logo de marca en cotizaciones (exclusivo Pro) solo se filtra en el cliente — impacto nulo
+  real (es el propio logo del usuario en su propio archivo de salida), se deja así.
+- CORS `*` en Edge Functions y Leaked Password Protection desactivada: ya evaluados y aceptados
+  en la auditoría del 30-nov, sin cambio nuevo.
 
 ## Dos mejoras pedidas por la usuaria durante la auditoría (2026-11-30)
 1. **Resumen del año (Panorama) ahora también muestra**: cuántas cotizaciones se hicieron en el
@@ -1803,8 +1860,28 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   lanzar el revisor-visual por un cambio de texto de esta magnitud — el veredicto 36/40·16/20·19/20
   sigue siendo representativo. Si se vuelve a tocar Landing.tsx con un cambio visual real, ahí sí
   recapturar y re-lanzar.
-- [veredicto:paywall] Estado real a 2026-11-16 (`src/pages/Paywall.tsx`), primera vez que se revisa. 1ª pasada: 31/40·13/20·10/20 NO LISTA (plan mensual no se podía elegir, sin garantía visible, sin nombrar el Radar de Ganancia, sin checkmarks, sin animación). 2ª pasada (tras corregir esos 5): 34/40·15/20·15/20. 3ª pasada (tras agregar la escena de dolor exacta de FICHA-AVATAR.md — "10pm, mesa con harina, pareja preguntando cuánto dejó el pedido" — y subir el peso visual de la nota del plan elegido): 33/40·15/20·15/20 — **sigue NO LISTA**. El defecto que más pesa (prueba social cerca de la oferta) **NO se puede corregir con código**: la app todavía no tiene usuarios reales, y el sistema prohíbe inventar una cifra — se resuelve solo cuando haya el primer dato real de uso/venta. El otro defecto que queda (un detalle visual de firma propia) es la MISMA tarea de diseño pendiente que en la landing — se resuelven juntas en la misma sesión futura. Veredicto completo con las 3 pasadas en `docs/revisiones/paywall-veredicto.md`.
-- Decisión tomada tras 3 rondas completas en cada pantalla (landing y paywall), con mejoras reales y verificadas en cada una (no solo reintentos ciegos): dejar de insistir con más pasadas del revisor por ahora. Lo que falta en ambas no son bugs de código sino (a) una tarea de diseño de una firma visual propia — su propio proyecto, no un ajuste rápido — y (b) en el paywall, un dato real de prueba social que solo existe después de vender. Retomar esto cuando: el usuario tenga ganas de invertir en la pieza de diseño propia, y/o cuando haya el primer cliente real para citar como prueba social.
+  ✅ **Actualización (2026-12-01, diseño): segunda nota de identidad del Radar de Ganancia agregada
+  y CERRADA.** Se agregó el dispositivo como marca de agua en la tarjeta de garantía (pendiente de
+  pulido anotado arriba). Primera versión mal calibrada (invisible/recortada) → corregida (offsets
+  positivos, opacidad heredada de la base) → revisor-visual confirmó **LISTA** para esta pieza
+  puntual. Honesto: no llega al "4/4 ejemplar" absoluto (los anillos siguen más tenues que la
+  línea), pero iguala el estándar ya aceptado en el paywall — se da por resuelto, pulido mayor queda
+  como opcional no bloqueante. Gate global de la landing sin cambios (36/40·16/20·19/20, LISTA).
+  Detalle en `docs/revisiones/landing-veredicto.md` (addendum al final) y
+  `docs/revisiones/landing-garantia-v3-veredicto.md`.
+- [veredicto:paywall] Estado real a 2026-11-16 (`src/pages/Paywall.tsx`), primera vez que se revisa. 1ª pasada: 31/40·13/20·10/20 NO LISTA (plan mensual no se podía elegir, sin garantía visible, sin nombrar el Radar de Ganancia, sin checkmarks, sin animación). 2ª pasada (tras corregir esos 5): 34/40·15/20·15/20. 3ª pasada (tras agregar la escena de dolor exacta de FICHA-AVATAR.md — "10pm, mesa con harina, pareja preguntando cuánto dejó el pedido" — y subir el peso visual de la nota del plan elegido): 33/40·15/20·15/20 — **sigue NO LISTA**.
+  ✅⚠️ **4ª pasada (2026-12-01, diseño): se agregó el ícono del Radar de Ganancia junto a la
+  garantía del pie (la tarea de firma visual pendiente) — sigue 33/40·15/20·15/20, NO LISTA.** El
+  ícono quedó bien ejecutado (se ve limpio, no compite con el botón de pago), pero los DOS
+  bloqueantes reales son estructurales y NINGUNO se resuelve con más ajustes visuales: (1) copy
+  sin prueba social real — no existe hasta el primer cliente/venta, inventarla está prohibido; (2)
+  identidad en 3/4 — el ícono aislado no se reconoce como "el mismo Radar" sin haber visto antes la
+  marca de agua grande de la tarjeta Anual, y cerrarlo de verdad pediría un rediseño mayor, no otro
+  ajuste de tamaño/opacidad (ya se probaron 2 calibraciones con mejora medible y rendimientos
+  decrecientes). **Se decide dejar de insistir con más pasadas de pulido puntual sobre este ícono.**
+  Veredicto completo con las 4 pasadas en `docs/revisiones/paywall-veredicto.md` (addendum al
+  final) y el detalle de esta vuelta en `docs/revisiones/paywall-375-v3-veredicto.md`.
+- Decisión tomada tras 3-4 rondas completas en cada pantalla (landing y paywall), con mejoras reales y verificadas en cada una (no solo reintentos ciegos): dejar de insistir con más pasadas del revisor por ahora. La landing ya cerró (LISTA, con el detalle de identidad resuelto al estándar aceptado). Lo que falta en el paywall ya no es un bug de ejecución sino (a) un dato real de prueba social que solo existe después de vender, y (b) si se quiere el 4/4 de identidad absoluto, una iteración de diseño más grande (no un ajuste rápido). Retomar cuando haya el primer cliente real para citar como prueba social, y/o cuando el usuario quiera invertir en esa iteración mayor de diseño del paywall.
 - [veredicto:onboarding] Nunca se le ha pasado el revisor-visual a la pantalla de Onboarding en código React (`src/pages/Onboarding.tsx`) — la línea del checkpoint de la Sesión 6 que la menciona como "construida/verificada" se refiere solo a que el flujo funciona de punta a punta (probado en navegador por el usuario), no a una puntuación formal de diseño. Queda en la misma bolsa que landing y paywall: se retoma junto con esas dos cuando el usuario quiera invertir en la pieza de diseño propia.
 - [pendiente-viejo-obsoleto] Las menciones a `dev/*.html` (landing/onboarding-paywall-login/app-interna) y al "scaffold en curso" en notas más arriba de este archivo son de sesiones anteriores al port completo a React — ya NO aplican, todo vive en `src/` como código real desde hace varias sesiones. Se dejan sin borrar por ahora para no perder el historial, pero no son accionables.
 
@@ -1846,11 +1923,18 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   — así se completa el screenshot + veredicto del revisor-visual que falta para declararlo "listo".
 - Cuando quiera avanzar más hacia "listo para vender": decidir si invertir una sesión en el elemento de diseño propio (firma visual del Radar de Ganancia) para landing y paywall.
 
-## ⚠️ PENDIENTE RECORDAR SIEMPRE: conectar Hotmart (el usuario pidió que se le recuerde en cada sesión)
-Mientras Hotmart no esté conectado, estas piezas quedan bloqueadas — recordárselo cada vez que se
-toque el tema de ventas/admin, sin que ella tenga que volver a preguntar:
-- El botón "Probar 7 días gratis" del paywall entra directo a la app sin pedir tarjeta (`Paywall.tsx`).
-- `/admin/ventas` y `/admin/ganancia` muestran "Sin datos" (ingresos, MRR, cancelaciones).
+## ⚠️ ACTUALIZACIÓN (2026-12-01): Hotmart SÍ está conectado — la nota de abajo estaba desactualizada
+Se verificó el código completo del flujo (`src/lib/hotmart.ts`, `Paywall.tsx`, `Login.tsx`) y SÍ
+está completo desde una sesión anterior: elegir plan → iniciar sesión → se la manda a pagar en
+Hotmart con el enlace real de ese plan y el mismo correo (pantalla "etapa==='pagar'" de Login.tsx,
+usa `window.location.origin` así que ya funciona con `margenpro.club`) → el webhook activa el plan
+Pro al confirmar el pago. Lo único que falta es una COMPRA DE PRUEBA real de punta a punta con el
+dominio nuevo — la usuaria avisó que hoy no cuenta con el dinero para hacerla, se queda pendiente
+para cuando lo tenga. Mientras tanto, las piezas de abajo que decían "bloqueadas" ya no lo están
+del todo — "Probar 7 días gratis" SÍ lleva a pagar de verdad; lo que sigue pendiente es solo lo que
+depende de que ya existan ventas/cancelaciones reales (los números de `/admin/ventas` y el churn).
+- El botón "Probar 7 días gratis" del paywall YA lleva a pagar en Hotmart (no entra directo a la app).
+- `/admin/ventas` y `/admin/ganancia` muestran "Sin datos" (ingresos, MRR, cancelaciones) — correcto, todavía no hay ventas reales que mostrar.
 - **Churn por mes, pedido explícitamente el 2026-11-20**: cuántos usuarios se dieron de baja cada
   mes. Depende 100% del webhook de cancelación de Hotmart (MargenPro no procesa pagos ni
   cancelaciones — eso vive en Hotmart) — en cuanto se conecte, se agrega a `admin/Ventas.tsx` junto

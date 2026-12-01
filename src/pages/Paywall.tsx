@@ -39,6 +39,20 @@ function RadarFirmaMini() {
   )
 }
 
+/** Misma marca del radar, en tamaño de ícono en línea — segunda nota de identidad (la primera
+ * es la del plan recomendado), esta vez junto a la garantía, para que la promesa de "15 días"
+ * se vea firmada por el mismo mecanismo y no por un ícono genérico de candado/escudo. */
+function RadarFirmaIcono() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" className="radar-firma-icono">
+      <circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--accent)" strokeOpacity=".55" strokeWidth="1.5" strokeDasharray="1.2 3" />
+      <circle cx="12" cy="12" r="6" fill="none" stroke="var(--accent)" strokeOpacity=".7" strokeWidth="1.5" strokeDasharray="1.2 3" />
+      <line x1="12" y1="12" x2="19.5" y2="5.5" stroke="var(--accent)" strokeOpacity=".85" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="1.6" fill="var(--accent)" />
+    </svg>
+  )
+}
+
 export default function Paywall() {
   const navigate = useNavigate()
   const [planElegido, setPlanElegido] = useState<'anual' | 'mensual'>('anual')
@@ -98,7 +112,7 @@ export default function Paywall() {
         <div className="pantalla-footer">
           <p className="nota-plan-elegido">Vas a empezar con el plan {planElegido === 'anual' ? 'Anual ($6.99/mes)' : 'Mensual ($9.99/mes)'}</p>
           <button className="btn-cta" onClick={() => { guardarIntentoDeCompra(planElegido); navigate('/login') }}>Probar 7 días gratis →</button>
-          <p className="nota-garantia">Garantía propia de MargenPro · 15 días</p>
+          <p className="nota-garantia"><RadarFirmaIcono /> Garantía propia de MargenPro · 15 días</p>
           <button className="btn-texto" onClick={() => navigate('/login')}>Seguir con el plan gratis (3 recetas, sin IA)</button>
         </div>
       </div>

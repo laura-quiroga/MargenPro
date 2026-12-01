@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { normalizarParaBuscar, useAppStore } from '../../lib/appStore'
 import { calcularCostoSubreceta, convertirAGramos, GRAMOS_POR_LIBRA } from '../../lib/costeo'
 import { logEvent } from '../../lib/eventos'
+import { seleccionarTodoAlEnfocar } from '../../lib/ui'
 import { Toast, useToast } from '../../components/Toast'
 import InfoTooltip from '../../components/InfoTooltip'
 import type { Insumo, InsumoUsado, SubrecetaUsada } from '../../lib/types'
@@ -283,7 +284,7 @@ export default function Recetas() {
         <div className="campo">
           <label>¿Cuántas unidades rinde esta tanda?</label>
           <p className="ayuda-campo">Ej: 9 si esta masa alcanza para 9 mini donas.</p>
-          <input type="number" value={unidades} onChange={(e) => setUnidades(e.target.value)} placeholder="Ej: 9" />
+          <input type="number" value={unidades} onChange={(e) => setUnidades(e.target.value)} placeholder="Ej: 9" onFocus={seleccionarTodoAlEnfocar} />
         </div>
 
         <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: 'var(--text-2)', marginBottom: 8 }}>Insumos que usas</label>
@@ -394,7 +395,7 @@ export default function Recetas() {
         <div className="campo">
           <label>¿Cuántas porciones o piezas salen de UNA tanda de esta receta?</label>
           <p className="ayuda-campo">Ej: 12 si una torta de esta receta siempre sale en 12 porciones, 10 si cada tanda rinde 10 hamburguesas.</p>
-          <input type="number" value={unidades} onChange={(e) => setUnidades(e.target.value)} placeholder="Ej: 12" />
+          <input type="number" value={unidades} onChange={(e) => setUnidades(e.target.value)} placeholder="Ej: 12" onFocus={seleccionarTodoAlEnfocar} />
         </div>
 
         {subrecetas.length > 0 && (

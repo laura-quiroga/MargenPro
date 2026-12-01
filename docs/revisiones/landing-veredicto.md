@@ -461,3 +461,17 @@ Top defectos de esa revisión:
 3. [Hero / FAQ / PS del CTA final] Contradicción "sin tarjeta" vs trial con tarjeta → corregido según nota de sesión; revisado de nuevo en esta pasada, sin inconsistencia visible.
 4. [Identidad visual, Eje 3] Riesgo de cercanía con paleta canónica vetada "Capítulo" → el agente constructor descartó este hallazgo por autoevaluación (prohibida por el sistema); esta revisión independiente lo CONFIRMA como riesgo real y lo vuelve a listar arriba como defecto #1.
 5. [Craft Eje 4] Cero animaciones baseline → parcialmente corregido (conteo animado del precio héroe + stagger del hero ya implementados); persiste la falta de animación de entrada en las secciones posteriores al hero (ver defecto #5 de esta revisión).
+
+## Addendum (2026-12-01): segunda nota de identidad del "Radar de Ganancia" en la garantía
+Seguimiento puntual (no una re-revisión completa) para el pendiente de pulido anotado en la última
+pasada: "una segunda nota del dispositivo RadarFirma (footer/garantía) para subir identidad a 4/4".
+Se agregó el mismo SVG del hero como marca de agua en la esquina de la tarjeta de garantía. Una
+primera versión quedó mal calibrada (opacidad compuesta insuficiente + recorte del trazo) —
+corregido en una segunda vuelta (offsets positivos, sin opacity propia, hereda la misma base que
+hero/oferta). Veredicto final de la pieza: **LISTA** (detalle completo en
+`docs/revisiones/landing-garantia-v3-veredicto.md`) — identidad sube de visibilidad real pero el
+revisor es honesto en que no alcanza el "4/4 ejemplar" aspiracional (los 3 anillos siguen más
+tenues que la línea/punto); sí iguala el estándar de sutileza ya aceptado en el watermark del
+paywall, así que se da por resuelto como defecto concreto. El gate global de la landing (36/40 ·
+16/20 · 19/20, LISTA) no cambia. Pulido opcional, no bloqueante, si se quiere perseguir el 4/4
+absoluto: subir los `strokeOpacity` internos de `RadarFirma()` en `Landing.tsx`.

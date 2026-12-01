@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { convertirMedidaCompra, encontrarInsumoPorNombreExacto, etiquetaUnidad, formatearStock, medidasDeCompraPara, mismaFamiliaMedida, nombreCantidadUnidad, normalizarParaBuscar, precioPorUnidadDesdeCompra, stockAgotado, stockBaseDesdeCantidad, stockEsBajo, useAppStore, valorStockInsumo } from '../../lib/appStore'
 import type { Insumo, Moneda } from '../../lib/types'
 import { Toast, useToast } from '../../components/Toast'
+import { seleccionarTodoAlEnfocar } from '../../lib/ui'
 import type { CategoriaInsumo, UnidadInsumo } from '../../lib/types'
 import { LOCALE_MONEDA } from '../../lib/types'
 import { logEvent } from '../../lib/eventos'
@@ -44,6 +45,9 @@ const IconoCamara = () => (
 )
 const IconoLapiz = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></svg>
+)
+const IconoCandado = () => (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>
 )
 
 function textoUltimaCompra(i: Insumo, money: (n: number) => string, moneda: Moneda): string | null {
@@ -254,7 +258,7 @@ export default function Insumos() {
         {esPieza && (
           <div className="campo">
             <label>¿Cuántas piezas trae esa compra?</label>
-            <input type="number" value={unidadesQueTrae} onChange={(e) => setUnidadesQueTrae(e.target.value)} />
+            <input type="number" value={unidadesQueTrae} onChange={(e) => setUnidadesQueTrae(e.target.value)} onFocus={seleccionarTodoAlEnfocar} />
           </div>
         )}
         <div className="campo">
@@ -423,7 +427,7 @@ export default function Insumos() {
       <button className="btn-secundario" style={{ marginBottom: 10 }} onClick={() => {
         if (plan === 'gratis') { mostrarToast(<IconoAviso />, 'El escaneo de facturas con IA es de los planes pagos. Pásate a Pro para activarlo.'); return }
         setVista('factura')
-      }}><IconoCamara />Escanear factura{plan === 'gratis' ? ' 🔒' : ''}</button>
+      }}><IconoCamara />Escanear factura{plan === 'gratis' && <IconoCandado />}</button>
       {plan === 'gratis' && (
         <p style={{ fontSize: 11.5, color: 'var(--text-2)', marginTop: -6, marginBottom: 10 }}>
           Escanear facturas con IA es de los planes pagos — <button className="btn-texto" style={{ padding: 0, fontSize: 11.5, verticalAlign: 'baseline' }} onClick={() => navigate('/paywall')}>ver planes</button>.

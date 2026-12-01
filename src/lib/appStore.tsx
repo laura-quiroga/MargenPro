@@ -737,6 +737,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     const insumosBajos: string[] = []
     const copia = insumos.map((i) => ({ ...i }))
     const cambiados: Insumo[] = []
+    const deltas = new Map<string, number>()
     items.forEach((item) => {
       const receta = item.recetaId ? recetas.find((r) => r.id === item.recetaId) : recetas.find((r) => r.nombre === item.producto)
       if (!receta) return
@@ -747,7 +748,9 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       receta.insumosUsados.forEach((u) => {
         const ins = copia.find((i) => i.id === u.insumoId)
         if (!ins || typeof ins.stockDisponible !== 'number') return
-        ins.stockDisponible += signo * u.cantidadGramosOPiezas * multiplicador
+        const delta = signo * u.cantidadGramosOPiezas * multiplicador
+        ins.stockDisponible += delta
+        deltas.set(ins.id, (deltas.get(ins.id) ?? 0) + delta)
         if (!cambiados.includes(ins)) cambiados.push(ins)
       })
     })
@@ -755,9 +758,15 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
       cambiados.forEach((ins) => { if (stockEsBajo(ins, recetas)) insumosBajos.push(ins.nombre) })
     }
     if (cambiados.length) {
+      // Optimista en pantalla de inmediato; el valor que de verdad queda guardado lo calcula el
+      // servidor como un DELTA sobre su propio valor actual (nunca el absoluto que vio este
+      // cliente) — así dos ventas casi simultáneas no se pisan entre sí.
       setInsumos(copia)
-      cambiados.forEach((ins) => {
-        supabase.from('insumos').update({ stock_disponible: ins.stockDisponible }).eq('id', ins.id).then(() => {})
+      supabase.auth.getUser().then(({ data }) => {
+        const usuario = data.user
+        if (!usuario) return
+        const ajustes = Array.from(deltas, ([insumo_id, delta]) => ({ insumo_id, delta }))
+        supabase.rpc('ajustar_inventario_por_venta', { p_user_id: usuario.id, p_ajustes: ajustes }).then(() => {})
       })
     }
     return insumosBajos

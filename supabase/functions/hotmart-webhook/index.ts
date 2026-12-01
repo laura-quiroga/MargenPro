@@ -81,6 +81,11 @@ async function manejar(req: Request): Promise<Response> {
   const data = body.data as Record<string, unknown> | undefined
   const buyer = data?.buyer as Record<string, unknown> | undefined
   const correo = (buyer?.email as string | undefined)?.trim()
+  // Hotmart manda la fecha de creación del evento en milisegundos — se usa para ignorar avisos
+  // que lleguen desordenados (reintentos de red, colas) y no reactiven/cancelen un plan con un
+  // evento más viejo que el último ya aplicado para esa cuenta.
+  const creationDateMs = body.creation_date as number | undefined
+  const eventoEn = typeof creationDateMs === 'number' ? new Date(creationDateMs).toISOString() : null
 
   if (!evento || !correo) return json({ ok: true, procesado: false })
 
@@ -93,6 +98,7 @@ async function manejar(req: Request): Promise<Response> {
   const { data: resultado, error } = await supabaseAdmin.rpc('hotmart_actualizar_plan', {
     correo_comprador: correo,
     nuevo_plan: nuevoPlan,
+    p_evento_en: eventoEn,
   })
   if (error) {
     console.error('hotmart-webhook: error actualizando el plan:', error)

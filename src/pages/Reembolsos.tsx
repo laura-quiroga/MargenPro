@@ -30,7 +30,7 @@ export default function Reembolsos() {
         aparece de vuelta en tu tarjeta o cuenta depende de Hotmart y de tu banco.
       </p>
       <div className="legal-aviso">
-        ⚠️ <strong>Nota para el equipo de MargenPro (control interno):</strong> esta garantía de 14
+        ⚠️ <strong>Nota para el equipo de MargenPro (control interno):</strong> esta garantía de 15
         días debe coincidir siempre con la ventana de reembolso configurada en el panel de producto
         de Hotmart. Si alguna vez se cambia este número aquí o en la landing, hay que cambiarlo
         también en Hotmart el mismo día — prometer más días de los que Hotmart tiene configurados

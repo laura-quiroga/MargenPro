@@ -214,7 +214,12 @@ export default function Cotizaciones() {
 
     const soloDigitos = telefono.replace(/\D/g, '')
     const itemsParaGuardar: ItemCotizacion[] = preview.items.map((it) => ({ recetaId: it.recetaId, producto: it.producto, cantidad: it.cantidad, monto: it.monto }))
-    await crearCotizacion({ cliente: clienteFinal, telefono: soloDigitos || undefined, items: itemsParaGuardar })
+    const ok = await crearCotizacion({ cliente: clienteFinal, telefono: soloDigitos || undefined, items: itemsParaGuardar })
+    if (!ok) {
+      setEnviando(false)
+      mostrarToast(<IconoAviso />, 'No pudimos guardar la cotización. Intenta de nuevo.')
+      return
+    }
     void logEvent('cotizacion_creada')
 
     if (blob) {
@@ -262,7 +267,13 @@ export default function Cotizaciones() {
     })
 
     const itemsParaGuardar: ItemCotizacion[] = preview.items.map((it) => ({ recetaId: it.recetaId, producto: it.producto, cantidad: it.cantidad, monto: it.monto }))
-    await crearCotizacion({ cliente: clienteFinal, telefono: soloDigitos, items: itemsParaGuardar })
+    const ok = await crearCotizacion({ cliente: clienteFinal, telefono: soloDigitos, items: itemsParaGuardar })
+    if (!ok) {
+      ventanaWa?.close()
+      setEnviando(false)
+      mostrarToast(<IconoAviso />, 'No pudimos guardar la cotización. Intenta de nuevo.')
+      return
+    }
     void logEvent('cotizacion_creada')
 
     let compartidoNativo = false

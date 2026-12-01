@@ -46,3 +46,24 @@ Top defectos:
 3. [Titular h2 y stack de valor] El mecanismo bautizado "el Radar de Ganancia" (que ESTADO.md exige en hero/solución/oferta) no aparece en el paywall, y el dolor específico del avatar ("trabajo como esclava para terminar el mes sin un peso") no se agita — el copy vende features sueltas ($96/$30/$20) en vez de la Big Idea. → Reescribir titular/subtítulo nombrando el Radar de Ganancia y conectando con el dolor antes de listar beneficios.
 4. [Toda la pantalla] El único movimiento es un fade plano de pantalla completa (`.entrada` heredado de PhoneFrame.css) — sin stagger entre value-stack/plan-cards/timeline, sin conteo animado de $5.99/$71.88, sin transición al navegar a /login. De las 7 animaciones baseline solo se cumplen tap-feedback del CTA y reduced-motion. → Escalonar la entrada por bloque (50-80ms) y animar el conteo del precio con Motion.
 5. [Lista "stack-valor"] Las 3 líneas de beneficios ($96/$30/$20) son texto plano sin checkmark custom ni ícono — no usan el componente de checkmark (círculo acento 12% + SVG) que el sistema exige para listas de beneficios en superficies de conversión. → Agregar checkmark custom antes de cada línea del stack de valor.
+
+## Addendum (2026-12-01): ícono de garantía + re-revisión completa — sigue NO LISTA (4ª pasada)
+Se agregó un ícono en línea del "Radar de Ganancia" junto a "Garantía propia de MargenPro · 15
+días" (ya existía la marca de agua grande en la tarjeta Anual). Una primera versión a 13x13px salió
+borrosa — corregida a 19x19px con trazo más grueso. Re-revisión completa de la pantalla (hero +
+stack de valor + planes + timeline + pie, las dos mitades de scroll): **NO LISTA**, mismo puntaje
+que la línea base (33/40 · 15/20 · 15/20 — detalle en `docs/revisiones/paywall-375-v3-veredicto.md`).
+El ícono agrandado SÍ se ve limpio (ya no borroso, no compite con el botón de pago), pero el revisor
+es honesto en que aislado no se reconoce como "el mismo Radar" sin haber visto antes la marca de
+agua grande — identidad se queda en 3/4, no 4/4.
+Los DOS bloqueantes reales de esta pantalla son estructurales, no de ejecución visual, y NINGUNO se
+resuelve con más iteraciones de CSS/SVG:
+1. Copy, eje especificidad (2/4): falta prueba social real cerca de la oferta — no existe hasta que
+   haya el primer cliente/venta real; inventar una cifra está prohibido por el sistema.
+2. Identidad (3/4): el "reconocimiento cruzado" entre pantallas que pide un 4/4 real necesitaría un
+   cambio de diseño más grande (p.ej. acercar visualmente ambas apariciones del Radar, o un tercer
+   refuerzo), no otro ajuste de tamaño/opacidad — ya se intentaron 2 calibraciones con mejora medible
+   y rendimientos decrecientes.
+**Decisión: se deja de insistir con más pasadas de pulido puntual sobre este ícono.** Ambos
+bloqueantes quedan en la misma bolsa que ya estaba documentada (retomar cuando haya el primer dato
+de venta real, y/o si se decide invertir en una iteración de diseño más grande del paywall).

@@ -8,6 +8,7 @@ import { costoPorUnidadBase } from '../lib/costeo'
 import { etiquetaUnidad, nombreCantidadUnidad, precioPorUnidadDesdeCompra } from '../lib/appStore'
 import type { Moneda, UnidadInsumo } from '../lib/types'
 import { LOCALE_MONEDA, SIMBOLOS_MONEDA } from '../lib/types'
+import { seleccionarTodoAlEnfocar } from '../lib/ui'
 import './Onboarding.css'
 
 const TOTAL_PASOS = 7
@@ -110,11 +111,7 @@ function iconoCheck() {
 /** Estos campos arrancan con un valor de EJEMPLO ya escrito (no un placeholder gris) para que
  * la persona vea un número real al tocar la pantalla — pero eso significa que si empieza a
  * escribir sin borrar primero, su número se mezcla con el de ejemplo (ej. escribir "25000"
- * sobre un "18000" ya puesto da "1800025000"). Seleccionar todo el texto al enfocar el campo
- * hace que escribir directamente lo reemplace, como espera cualquiera. */
-function seleccionarTodoAlEnfocar(e: React.FocusEvent<HTMLInputElement>) {
-  e.target.select()
-}
+ * sobre un "18000" ya puesto da "1800025000"). Ver src/lib/ui.ts (seleccionarTodoAlEnfocar). */
 
 export default function Onboarding() {
   const navigate = useNavigate()

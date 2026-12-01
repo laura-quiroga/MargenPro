@@ -60,7 +60,7 @@ export default function AppLayout() {
     async function revisarAcceso() {
       const { data: userData } = await supabase.auth.getUser()
       const usuario = userData.user
-      if (!usuario) return
+      if (!usuario) { navigate('/login'); return }
       const { data: perfil } = await supabase.from('profiles').select('access_status').eq('id', usuario.id).maybeSingle()
       if (perfil?.access_status === 'disabled') {
         await supabase.auth.signOut()

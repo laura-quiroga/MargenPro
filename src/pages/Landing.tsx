@@ -517,6 +517,7 @@ export default function Landing() {
       <section className="elevado" id="garantia">
         <div className={`wrap aparece${garantiaScroll.visto ? ' visto' : ''}`} ref={garantiaScroll.ref}>
           <div className="garantia-box">
+            <div className="radar-firma" aria-hidden="true"><RadarFirma /></div>
             <div className="escudo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--on-accent)" strokeWidth="2"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z" /><path d="M9 12l2 2 4-4" /></svg></div>
             <div>
               <h3>La Garantía del Primer Precio Real</h3>

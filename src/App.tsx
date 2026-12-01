@@ -9,6 +9,7 @@ import Reembolsos from './pages/Reembolsos'
 import AvisoIA from './pages/AvisoIA'
 import ComoCancelar from './pages/ComoCancelar'
 import ComoInstalar from './pages/ComoInstalar'
+import NoEncontrada from './pages/NoEncontrada'
 import AppLayout from './components/AppLayout'
 import { AppStoreProvider } from './lib/appStore'
 import Panorama from './pages/app/Panorama'
@@ -64,6 +65,7 @@ function App() {
               <Route path="errores" element={<ErrorBoundary variante="seccion" pantalla="/admin/errores"><AdminErrores /></ErrorBoundary>} />
             </Route>
           </Route>
+          <Route path="*" element={<NoEncontrada />} />
         </Routes>
       </BrowserRouter>
     </ErrorBoundary>
