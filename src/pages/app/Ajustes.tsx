@@ -69,7 +69,7 @@ export default function Ajustes() {
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     })
     setBorrando(false)
-    if (error || !data?.ok) { mostrarToast(<IconoAviso />, 'No pudimos eliminar tu cuenta. Intenta de nuevo o escríbenos a margenpro.soporte@gmail.com.'); return }
+    if (error || !data?.ok) { mostrarToast(<IconoAviso />, 'No pudimos eliminar tu cuenta. Intenta de nuevo o escríbenos a soporte@margenpro.club.'); return }
     await supabase.auth.signOut()
     navigate('/')
   }
