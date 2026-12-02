@@ -19,10 +19,26 @@ interface FilaUsuario {
   role: 'user' | 'admin'
   access_status: 'active' | 'disabled'
   plan: 'gratis' | 'pro'
+  source: string | null
+  acceso_temporal_desde: string | null
+  acceso_temporal_hasta: string | null
   created_at: string
   insumos_count: number
   recetas_count: number
   cotizaciones_count: number
+}
+
+const CATEGORIAS = [
+  { valor: '', etiqueta: 'Sin clasificar' },
+  { valor: 'cliente', etiqueta: 'Cliente (pagó)' },
+  { valor: 'afiliado', etiqueta: 'Afiliado' },
+  { valor: 'regalo', etiqueta: 'Regalo / prueba' },
+] as const
+
+type FiltroCategoria = 'todos' | 'cliente' | 'afiliado' | 'regalo'
+
+function formatearFecha(iso: string): string {
+  return new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export default function AdminUsuarios() {
@@ -35,6 +51,7 @@ export default function AdminUsuarios() {
   const [miPropioId, setMiPropioId] = useState<string | null>(null)
   const [confirmandoRol, setConfirmandoRol] = useState<string | null>(null)
   const [cambiandoRol, setCambiandoRol] = useState(false)
+  const [filtroCategoria, setFiltroCategoria] = useState<FiltroCategoria>('todos')
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setMiPropioId(data.user?.id ?? null))
@@ -111,7 +128,29 @@ export default function AdminUsuarios() {
     setFilas((prev) => prev?.map((f) => (f.user_id === userId ? { ...f, plan: nuevo } : f)) ?? null)
   }
 
+  // La categoría es solo una etiqueta tuya (afiliado/cliente/regalo) — no cambia nada del
+  // acceso real; eso sigue siendo "Marcar como Pro" + "Activar/Desactivar" de siempre.
+  async function cambiarCategoria(userId: string, nuevaCategoria: string) {
+    const { error } = await supabase.rpc('admin_actualizar_usuario', { target_user_id: userId, nuevo_source: nuevaCategoria })
+    if (error) { setMensaje('No pudimos guardar la categoría. Intenta de nuevo.'); return }
+    setFilas((prev) => prev?.map((f) => (f.user_id === userId ? { ...f, source: nuevaCategoria || null } : f)) ?? null)
+  }
+
+  // Da Pro por 1 o 2 meses exactos, con fecha de inicio y vencimiento guardadas. Una tarea
+  // automática (una vez al día, en el servidor) le quita el Pro sola cuando se cumple la fecha
+  // — no depende de que tú te acuerdes de entrar a desactivarlo.
+  async function darAccesoTemporal(userId: string, meses: number) {
+    const { error } = await supabase.rpc('admin_dar_acceso_temporal', { target_user_id: userId, meses })
+    if (error) { setMensaje('No pudimos dar el acceso temporal. Intenta de nuevo.'); return }
+    const ahora = new Date()
+    const hasta = new Date(ahora); hasta.setMonth(hasta.getMonth() + meses)
+    setFilas((prev) => prev?.map((f) => (f.user_id === userId
+      ? { ...f, plan: 'pro', acceso_temporal_desde: ahora.toISOString(), acceso_temporal_hasta: hasta.toISOString() }
+      : f)) ?? null)
+  }
+
   const usuariosActivosD7 = filas ? filas.filter((f) => new Date(f.created_at).getTime() >= Date.now() - 7 * 86400000).length : 0
+  const filasFiltradas = filas?.filter((f) => filtroCategoria === 'todos' || f.source === filtroCategoria) ?? null
 
   return (
     <div>
@@ -158,18 +197,64 @@ export default function AdminUsuarios() {
 
       <div className="admin-seccion">
         <h3>Todos los usuarios</h3>
-        {!filas ? null : filas.length === 0 ? (
-          <p className="admin-card-sin-datos">Todavía no hay usuarios registrados.</p>
+        <p className="admin-card-sin-datos" style={{ marginBottom: 10 }}>
+          La categoría es solo para que tú organices a quién le diste acceso y por qué — no afecta nada del acceso real.
+        </p>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+          {([
+            ['todos', 'Todos'],
+            ['cliente', 'Clientes que pagaron'],
+            ['afiliado', 'Afiliados'],
+            ['regalo', 'Regalos / pruebas'],
+          ] as [FiltroCategoria, string][]).map(([valor, etiqueta]) => (
+            <button
+              key={valor}
+              className={`admin-btn ${filtroCategoria === valor ? '' : 'admin-btn-secundario'}`}
+              onClick={() => setFiltroCategoria(valor)}
+            >
+              {etiqueta}
+            </button>
+          ))}
+        </div>
+        {!filasFiltradas ? null : filasFiltradas.length === 0 ? (
+          <p className="admin-card-sin-datos">
+            {filtroCategoria === 'todos' ? 'Todavía no hay usuarios registrados.' : 'Nadie tiene esta categoría todavía.'}
+          </p>
         ) : (
           <table className="admin-tabla">
             <thead>
-              <tr><th>Correo</th><th>Nombre</th><th>Insumos</th><th>Recetas</th><th>Cotizaciones</th><th>Rol</th><th>Estado</th><th>Plan<InfoTooltip texto="Hasta que conectemos el pago automático de Hotmart, marca aquí manualmente a quien ya te pagó de verdad." /></th><th></th></tr>
+              <tr><th>Correo</th><th>Nombre</th><th>Categoría</th><th>Insumos</th><th>Recetas</th><th>Cotizaciones</th><th>Rol</th><th>Estado</th><th>Plan<InfoTooltip texto="Hasta que conectemos el pago automático de Hotmart, marca aquí manualmente a quien ya te pagó de verdad." /></th><th></th></tr>
             </thead>
             <tbody>
-              {filas.map((f) => (
+              {filasFiltradas.map((f) => (
                 <tr key={f.user_id}>
                   <td>{f.email}</td>
                   <td>{f.name ?? '—'}</td>
+                  <td>
+                    <select value={f.source ?? ''} onChange={(e) => cambiarCategoria(f.user_id, e.target.value)}>
+                      {CATEGORIAS.map((c) => (
+                        <option key={c.valor} value={c.valor}>{c.etiqueta}</option>
+                      ))}
+                    </select>
+                    {(f.source === 'afiliado' || f.source === 'regalo') && (
+                      <div style={{ marginTop: 6 }}>
+                        <select
+                          value=""
+                          onChange={(e) => { if (e.target.value) darAccesoTemporal(f.user_id, Number(e.target.value)) }}
+                        >
+                          <option value="">Dar acceso por…</option>
+                          <option value="1">1 mes</option>
+                          <option value="2">2 meses</option>
+                        </select>
+                        {f.acceso_temporal_hasta && (
+                          <div style={{ fontSize: 11.5, color: 'var(--text-2)', marginTop: 4 }}>
+                            Desde {formatearFecha(f.acceso_temporal_desde!)}<br />
+                            Hasta {formatearFecha(f.acceso_temporal_hasta)} (se quita solo)
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </td>
                   <td>{f.insumos_count}</td>
                   <td>{f.recetas_count}</td>
                   <td>{f.cotizaciones_count}</td>

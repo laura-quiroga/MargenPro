@@ -1,5 +1,47 @@
 # ESTADO — MargenPro
-Última actualización: 2026-12-01 | Sesión actual: 7
+Última actualización: 2026-12-02 | Sesión actual: 7
+
+## Admin → Usuarios: categoría (afiliado/cliente/regalo) agregada (2026-12-02, pendiente de publicar)
+La usuaria creó su programa de afiliados en Hotmart (40% comisión + bono de 1-2 meses de acceso
+gratis por 1/10 ventas — ese bono NO lo rastrea Hotmart, hay que darlo a mano) y pidió poder
+organizar en el panel quién es afiliado, quién es cliente que pagó, y a quién le regaló acceso
+(familia/amigos/testimonios). Ya existían los botones "Marcar como Pro/Gratis" y "Activar/
+Desactivar" en `src/pages/admin/Usuarios.tsx` — eso YA resolvía dar/quitar el acceso. Lo que
+faltaba era clasificar. Se reusó la columna `profiles.source` (ya existía en la tabla, sin uso) en
+vez de crear una nueva:
+- Migración `admin_usuarios_categoria_source_v2`: `admin_resumen_usuarios()` ahora devuelve
+  también `source`; `admin_actualizar_usuario()` ganó el parámetro opcional `nuevo_source` (mismo
+  patrón de seguridad que los demás: solo admin, valida longitud ≤40, nunca se puede auto-asignar).
+- `Usuarios.tsx`: columna nueva "Categoría" (select: Sin clasificar/Cliente/Afiliado/Regalo-prueba)
+  por fila + 4 botones de filtro arriba de la tabla (Todos/Clientes/Afiliados/Regalos) que filtran
+  en el cliente por ese campo. Es solo una etiqueta organizativa — no toca el acceso real.
+
+Después pidió que el acceso de 1-2 meses (el bono de afiliados) se pudiera dar desde el panel y
+que se quitara SOLO al cumplirse el plazo (no un recordatorio — automático de verdad), más ver la
+fecha de inicio y de fin. Se implementó:
+- Migración `acceso_temporal_afiliados_regalos`: columnas nuevas `profiles.acceso_temporal_desde`
+  y `acceso_temporal_hasta` (timestamptz); función nueva `admin_dar_acceso_temporal(target_user_id,
+  meses)` (solo admin, no auto-aplicable, valida `meses` en 1 o 2) que pone el plan en Pro y calcula
+  la fecha de fin; `admin_resumen_usuarios()` ahora también devuelve esas dos fechas.
+- **Desactivación automática real** (no recordatorio): se programó una tarea del propio servidor de
+  base de datos (`pg_cron`, ya instalado) que corre todos los días a las 9am y revisa sola si a
+  algún usuario ya se le venció su acceso temporal — si sí, lo regresa a Gratis sin que la usuaria
+  tenga que hacer nada ni acordarse.
+- `Usuarios.tsx`: en las filas de categoría Afiliado o Regalo aparece un segundo desplegable
+  "Dar acceso por… / 1 mes / 2 meses"; una vez elegido, debajo se muestra "Desde [fecha] / Hasta
+  [fecha] (se quita solo)". Verificado en vivo con datos de muestra (demo local, nunca datos reales)
+  — el desplegable y las fechas se ven correctos.
+tsc + build limpios en ambas rondas. **Pendiente**: ninguna de las dos funciones (categoría +
+acceso temporal) está publicada todavía (ni commit ni push) — se le ofreció a la usuaria mostrárselo
+en vivo primero (necesita ella loguearse en `/admin` para verlo con datos reales) antes de decidir
+si publicar ya.
+
+## ✅ Publicado: todos los fixes de la auditoría del 2026-12-01 ya están en producción
+Commit `764fc1a` subido a GitHub y desplegado en Vercel (producción). Todo lo corregido en la
+auditoría de abajo (bugs de seguridad, integridad de datos y UX) ya está activo para cualquier
+visitante real. Los cambios de base de datos (RLS, triggers, funciones atómicas) ya estaban en
+Supabase desde que se aplicaron (corren directo en el servidor). **La app queda en estado limpio
+y verificado — lista para empezar a invertir en marketing/tráfico.**
 
 ## 🔒 Segunda auditoría profunda (2026-12-01) — "revisa todo de punta a punta, corrige si tienes sugerencias"
 3 subagentes en paralelo (seguridad/backend/datos, producto+monetización+IA, UX/bugs de la app
@@ -1869,6 +1911,12 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   como opcional no bloqueante. Gate global de la landing sin cambios (36/40·16/20·19/20, LISTA).
   Detalle en `docs/revisiones/landing-veredicto.md` (addendum al final) y
   `docs/revisiones/landing-garantia-v3-veredicto.md`.
+  ⚠️ Nota (2026-12-02, panel de admin): el gate vuelve a marcar "caducado" porque se tocó
+  `src/App.tsx` (se agregó y luego se revirtió una ruta temporal `/_preview-admin` para mostrarle
+  a la usuaria una demo del panel de Usuarios) y `src/pages/admin/Usuarios.tsx` (categoría de
+  usuario + acceso temporal de afiliados). Mismo falso positivo de siempre: ninguno de los dos
+  archivos toca `Landing.tsx`/`Landing.css` ni el panel de admin es parte de la landing. El
+  veredicto 36/40·16/20·19/20 sigue vigente.
 - [veredicto:paywall] Estado real a 2026-11-16 (`src/pages/Paywall.tsx`), primera vez que se revisa. 1ª pasada: 31/40·13/20·10/20 NO LISTA (plan mensual no se podía elegir, sin garantía visible, sin nombrar el Radar de Ganancia, sin checkmarks, sin animación). 2ª pasada (tras corregir esos 5): 34/40·15/20·15/20. 3ª pasada (tras agregar la escena de dolor exacta de FICHA-AVATAR.md — "10pm, mesa con harina, pareja preguntando cuánto dejó el pedido" — y subir el peso visual de la nota del plan elegido): 33/40·15/20·15/20 — **sigue NO LISTA**.
   ✅⚠️ **4ª pasada (2026-12-01, diseño): se agregó el ícono del Radar de Ganancia junto a la
   garantía del pie (la tarea de firma visual pendiente) — sigue 33/40·15/20·15/20, NO LISTA.** El
