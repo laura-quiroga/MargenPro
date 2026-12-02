@@ -31,10 +31,8 @@ fecha de inicio y de fin. Se implementó:
   "Dar acceso por… / 1 mes / 2 meses"; una vez elegido, debajo se muestra "Desde [fecha] / Hasta
   [fecha] (se quita solo)". Verificado en vivo con datos de muestra (demo local, nunca datos reales)
   — el desplegable y las fechas se ven correctos.
-tsc + build limpios en ambas rondas. **Pendiente**: ninguna de las dos funciones (categoría +
-acceso temporal) está publicada todavía (ni commit ni push) — se le ofreció a la usuaria mostrárselo
-en vivo primero (necesita ella loguearse en `/admin` para verlo con datos reales) antes de decidir
-si publicar ya.
+tsc + build limpios en ambas rondas. **✅ Publicado (2026-12-02)**: commit `527daa7` subido a
+GitHub, Vercel lo despliega automáticamente.
 
 ## ✅ Publicado: todos los fixes de la auditoría del 2026-12-01 ya están en producción
 Commit `764fc1a` subido a GitHub y desplegado en Vercel (producción). Todo lo corregido en la
