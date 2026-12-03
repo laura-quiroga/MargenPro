@@ -22,6 +22,12 @@ export function borrarIntentoDeCompra(): void {
   localStorage.removeItem(CLAVE_INTENTO_COMPRA)
 }
 
-export function enlacePagoPara(plan: 'mensual' | 'anual'): string {
-  return plan === 'anual' ? ENLACE_PAGO_ANUAL : ENLACE_PAGO_MENSUAL
+// El correo se agrega al enlace para que la página de pago de Hotmart lo traiga ya escrito
+// (parámetro oficial &email=, documentado en help.hotmart.com) — así la persona no puede pagar
+// con un correo distinto al de su cuenta de MargenPro por error de tipeo, que es lo único que
+// haría que el webhook de Hotmart no la encuentre al confirmar el pago.
+export function enlacePagoPara(plan: 'mensual' | 'anual', correo?: string): string {
+  const base = plan === 'anual' ? ENLACE_PAGO_ANUAL : ENLACE_PAGO_MENSUAL
+  if (!correo) return base
+  return `${base}&email=${encodeURIComponent(correo)}`
 }

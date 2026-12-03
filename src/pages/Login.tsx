@@ -45,7 +45,7 @@ export default function Login() {
       if (intento && correoSesion) {
         borrarIntentoDeCompra()
         setCorreoParaPagar(correoSesion)
-        setEnlacePago(enlacePagoPara(intento))
+        setEnlacePago(enlacePagoPara(intento, correoSesion))
         setEtapa('pagar')
         return
       }
