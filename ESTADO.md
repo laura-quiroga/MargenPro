@@ -1,5 +1,57 @@
 # ESTADO — MargenPro
-Última actualización: 2026-12-02 | Sesión actual: 7
+Última actualización: 2026-12-03 | Sesión actual: 7
+
+## 🧭 AUDITORÍA EXTERNA — avance de hallazgos (2026-12-03)
+El auditor (`auditoriasrentas@gmail.com`) entregó un reporte de 12 hallazgos. Se van resolviendo
+uno por uno, en el orden que la usuaria va aprobando. Hecho hasta ahora:
+- **#1 — webhook de Hotmart rechazaba todos los avisos de pago**: la función `hotmart-webhook`
+  tenía exigida una sesión de usuario (`verify_jwt`) que Hotmart nunca manda. Corregido con
+  `supabase/config.toml` (nuevo archivo, documenta qué función necesita sesión y cuál no) y
+  redeploy con `verify_jwt: false`. Verificado dos veces por el agente y una vez más por la
+  usuaria con un aviso real de Hotmart — los tres confirman que ya funciona.
+- **#9 — riesgo de pagar con un correo distinto al de la cuenta**: el enlace de pago de Hotmart
+  ahora trae el correo de la cuenta ya escrito (parámetro oficial `&email=`), así la persona no
+  puede equivocarse de correo al pagar (`src/lib/hotmart.ts`, `src/pages/Login.tsx`).
+- **#2 — el paywall y la landing prometían cosas que la app no hacía**: (a) el paywall decía "te
+  avisamos por correo" el día 6 — no existe ningún envío así, se cambió por un paso real
+  ("antes del día 7, cancela si no quieres seguir"); (b) decía "cancela en 1 toque desde tu
+  cuenta" — en realidad se cancela desde Hotmart en varios pasos, ahora el paywall dice la
+  verdad y enlaza a `/como-cancelar`; (c) la landing prometía "te avisamos con la fecha y el
+  monto exactos" antes del cobro — se quitó, no existe ese aviso; (d) se agregó en el paywall el
+  aviso de activar "Quiero un periodo gratis" en la página de pago de Hotmart, porque si no se
+  activa ahí, se cobra el precio completo de una vez. También se corrigió `hotmart-webhook`: el
+  aviso de "cancelación de suscripción" ya NO le quita el plan a la cuenta de inmediato (antes sí
+  lo hacía) — ahora sigue con acceso hasta que el período ya pagado vence de verdad
+  (`PURCHASE_EXPIRED`), que es lo que `/como-cancelar` siempre prometió. Verificado: los 3 textos
+  se ven correctos en el navegador, y una prueba real de cancelación enviada desde Hotmart no le
+  tocó el plan a ninguna cuenta.
+- Pendientes del reporte: hallazgos #3 al #8, #10, #11 y #12 — se siguen trabajando uno a uno.
+  El #11 (rotar una clave de Hotmart que quedó expuesta) y el #7 (Meta Pixel) necesitan un dato
+  que solo la usuaria tiene.
+
+## 🧭 PUNTO DE CONTROL (2026-12-03) — antes de seguir con más cambios
+- **App en producción**: `https://margenpro.club`, repo `laura-quiroga/MargenPro` rama `master`,
+  Vercel despliega solo con cada push. Último commit publicado: `614dabf` (fix de los botones de
+  Usuarios, ver abajo). Login ahora tiene 3 caminos: Google, enlace por correo, y correo+contraseña
+  (agregado el 2026-12-03 solo para la auditoría externa, no se quitó nada de lo que ya había).
+- **Panel de administración (`/admin`)**: construido y funcionando. Hoy se corrigió un bug real
+  (función duplicada en la base de datos dejaba sin efecto "Desactivar" y "Pasar a Gratis/Pro" en
+  Usuarios — ya resuelto y publicado, con aviso visible si algo falla). Confirmado que Activar/
+  Desactivar y cambiar de plan SÍ son reales (se aplican en el servidor, no solo visuales) — la app
+  los revisa cada vez que el usuario abre o recarga la app. Pendiente: la usuaria debe entrar una
+  vez a `/admin` con su celular (verificación en dos pasos nueva) y mandar una captura de escritorio
+  para completar la revisión formal (revisor-visual) de la pantalla Resumen — detalle más abajo en
+  "Para cerrar el panel de administración".
+- **Auditoría externa en curso**: se envió la solicitud con la cuenta `auditoriasrentas@gmail.com`
+  (contraseña ya entregada aparte) y acceso Pro completo. Queda pendiente que la usuaria confirme
+  que ella misma probó el acceso en ventana privada. Recordatorio pendiente: NO cambiar esa
+  contraseña ni borrar esa cuenta (ni la de prueba `auditor@margenpro.test`) hasta que la auditoría
+  termine — borrarlas después es seguro y está aprobado.
+- **Marketing**: plan de 14 días + 5 guiones + guía de publicación + investigación de tendencias ya
+  entregados (Google Drive, cuenta `generalgastronomy.col@gmail.com`) y 2 carruseles ya publicados
+  en Canva. Automatización semanal corriendo sola cada lunes 8am (Bogotá). Pendiente: las 5
+  portadas de Reels, bloqueadas por falta de crédito en Canva (reintentar cuando se libere).
+- **No hay cambios sin publicar ni commits pendientes** a la hora de este punto de control.
 
 ## Admin → Usuarios: categoría (afiliado/cliente/regalo) agregada (2026-12-02, pendiente de publicar)
 La usuaria creó su programa de afiliados en Hotmart (40% comisión + bono de 1-2 meses de acceso

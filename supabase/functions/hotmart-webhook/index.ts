@@ -8,7 +8,10 @@
 //
 // Eventos que ACTIVAN el plan pago ("pro"): PURCHASE_APPROVED, PURCHASE_COMPLETE.
 // Eventos que LO QUITAN (vuelve a "gratis"): PURCHASE_CANCELED, PURCHASE_REFUNDED,
-// PURCHASE_CHARGEBACK, PURCHASE_EXPIRED, SUBSCRIPTION_CANCELLATION.
+// PURCHASE_CHARGEBACK, PURCHASE_EXPIRED. SUBSCRIPTION_CANCELLATION se ignora a propósito: según
+// /como-cancelar, al cancelar la persona sigue teniendo acceso hasta el final del período que ya
+// pagó — quitarle el plan apenas cancela (en vez de cuando ese período vence, PURCHASE_EXPIRED)
+// rompería esa promesa.
 // Cualquier otro evento se ignora.
 //
 // Siempre responde 200 si el hottok es válido (incluso si el evento no aplicaba a nada), porque
@@ -29,7 +32,6 @@ const EVENTOS_DESACTIVAN: Record<string, true> = {
   PURCHASE_REFUNDED: true,
   PURCHASE_CHARGEBACK: true,
   PURCHASE_EXPIRED: true,
-  SUBSCRIPTION_CANCELLATION: true,
 }
 
 function json(body: unknown, status = 200): Response {

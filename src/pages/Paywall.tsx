@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import PhoneFrame from '../components/PhoneFrame'
 import { guardarIntentoDeCompra } from '../lib/hotmart'
 import './Paywall.css'
@@ -103,11 +103,12 @@ export default function Paywall() {
           <div className="timeline-trial entrada">
             <div className="punto-timeline"><div className="circulo activo">1</div><div className="texto"><strong>Hoy</strong><span>Pagas $0</span></div></div>
             <div className="linea-timeline" />
-            <div className="punto-timeline"><div className="circulo">2</div><div className="texto"><strong>Día 6</strong><span>Te avisamos por correo</span></div></div>
+            <div className="punto-timeline"><div className="circulo">2</div><div className="texto"><strong>Antes del día 7</strong><span>Cancela si no quieres seguir</span></div></div>
             <div className="linea-timeline" />
-            <div className="punto-timeline"><div className="circulo">3</div><div className="texto"><strong>Día 7</strong><span>Empieza tu plan</span></div></div>
+            <div className="punto-timeline"><div className="circulo">3</div><div className="texto"><strong>Día 7</strong><span>Si no cancelaste, empieza tu plan</span></div></div>
           </div>
-          <p className="sub entrada" style={{ textAlign: 'center', fontSize: '12.5px', marginTop: 10 }}>No te cobramos nada hoy. Cancela cuando quieras desde tu cuenta, en 1 toque.</p>
+          <p className="sub entrada" style={{ textAlign: 'center', fontSize: '12.5px', marginTop: 10 }}>No te cobramos nada hoy. Cancelas cuando quieras desde Hotmart — <Link to="/como-cancelar">te mostramos cómo</Link>.</p>
+          <p className="sub entrada" style={{ textAlign: 'center', fontSize: '11.5px', marginTop: 4 }}>En la página de pago, activa "Quiero un periodo gratis" para empezar con los 7 días sin costo.</p>
         </div>
         <div className="pantalla-footer">
           <p className="nota-plan-elegido">Vas a empezar con el plan {planElegido === 'anual' ? 'Anual ($6.99/mes)' : 'Mensual ($9.99/mes)'}</p>

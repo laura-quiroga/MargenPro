@@ -547,7 +547,7 @@ export default function Landing() {
           <p className="pacing">Terminas de preparar tu producto, lo armas en la app, y en segundos ya sabes cuánto cobrar — sin dudas, sin culpa, sin regalar tu trabajo.</p>
           <Link className="btn-cta" to="/onboarding">Calcular mi primer precio gratis →</Link>
           <div className="recap">7 días de prueba antes de pagar · Garantía del Primer Precio Real de 15 días después</div>
-          <p className="ps">PS: MargenPro convierte tus recetas en precios con ganancia real gracias al Radar de Ganancia. Hoy entras con 7 días de prueba — no te cobramos nada hasta el día 7, y te avisamos antes con la fecha y el monto exactos. Y si ya pagaste, tienes 15 días más con la Garantía del Primer Precio Real: si no tienes clara tu primera receta costeada, te devolvemos todo.</p>
+          <p className="ps">PS: MargenPro convierte tus recetas en precios con ganancia real gracias al Radar de Ganancia. Hoy entras con 7 días de prueba — no te cobramos nada hasta el día 7, y cancelas cuando quieras desde Hotmart si no quieres seguir. Y si ya pagaste, tienes 15 días más con la Garantía del Primer Precio Real: si no tienes clara tu primera receta costeada, te devolvemos todo.</p>
         </div>
       </section>
 
