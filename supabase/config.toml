@@ -1,0 +1,27 @@
+# Configuración de las Edge Functions de MargenPro.
+# verify_jwt = true exige la sesión de un usuario logueado antes de ejecutar la función.
+# verify_jwt = false la deja abierta porque la función valida la petición por su cuenta
+# (un secreto propio, o un chequeo de rol admin dentro del código).
+
+[functions.hotmart-webhook]
+# Hotmart nunca manda una sesión de usuario en sus avisos — la función valida el aviso
+# comparando la cabecera x-hotmart-hottok contra el secreto HOTTOK_SECRETO. Con verify_jwt
+# en true, Supabase rechazaba el aviso ANTES de que el código de la función corriera.
+verify_jwt = false
+
+[functions.escanear-factura]
+# La llama el usuario ya logueado desde la app — sí necesita su sesión.
+verify_jwt = true
+
+[functions.eliminar-mi-cuenta]
+# La llama el usuario ya logueado desde la app, pero el propio código ya revisa la sesión
+# recibida a mano (no por el chequeo automático de Supabase) — así quedó desde que se creó.
+verify_jwt = false
+
+[functions.admin-invitar-usuario]
+# El propio código revisa a mano que quien llama sea administrador antes de invitar a nadie.
+verify_jwt = false
+
+[functions.admin-crear-usuario-prueba]
+# El propio código revisa a mano que quien llama sea administrador.
+verify_jwt = false
