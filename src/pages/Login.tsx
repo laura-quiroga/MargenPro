@@ -19,6 +19,7 @@ export default function Login() {
   const { toast, mostrarToast } = useToast()
   const [etapa, setEtapa] = useState<'correo' | 'codigo' | 'pagar'>('correo')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [codigo, setCodigo] = useState('')
   const [cargando, setCargando] = useState(false)
   const [aceptaTerminos, setAceptaTerminos] = useState(false)
@@ -80,6 +81,18 @@ export default function Login() {
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: codigo.trim(), type: 'email' })
     setCargando(false)
     if (error) { mostrarToast(<IconoAviso />, 'El código no es válido o venció — pide uno nuevo.'); return }
+    // No navega aquí — el oyente de onAuthStateChange (más arriba) ya detecta el inicio de
+    // sesión y decide si va a /app o a pagar en Hotmart, según si venía con esa intención.
+  }
+
+  async function entrarConContrasena() {
+    if (!email.trim() || !email.includes('@')) { mostrarToast(<IconoAviso />, 'Escribe un correo válido.'); return }
+    if (!password) { mostrarToast(<IconoAviso />, 'Escribe tu contraseña.'); return }
+    if (!aceptaTerminos) { mostrarToast(<IconoAviso />, 'Acepta los Términos y la Privacidad para continuar.'); return }
+    setCargando(true)
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    setCargando(false)
+    if (error) { mostrarToast(<IconoAviso />, 'Correo o contraseña incorrectos.'); return }
     // No navega aquí — el oyente de onAuthStateChange (más arriba) ya detecta el inicio de
     // sesión y decide si va a /app o a pagar en Hotmart, según si venía con esa intención.
   }
@@ -156,11 +169,16 @@ export default function Login() {
             <label htmlFor="loginEmail">Tu correo</label>
             <input id="loginEmail" type="email" placeholder="tucorreo@ejemplo.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
+          <div className="campo">
+            <label htmlFor="loginPassword">Contraseña (si ya tienes una)</label>
+            <input id="loginPassword" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
           <label className="login-checkbox">
             <input type="checkbox" checked={aceptaTerminos} onChange={(e) => setAceptaTerminos(e.target.checked)} />
             <span>Acepto los <a href="/terminos" target="_blank" rel="noopener noreferrer">Términos</a> y autorizo el tratamiento de mis datos según la <a href="/privacidad" target="_blank" rel="noopener noreferrer">Política de Privacidad</a> de MargenPro.</span>
           </label>
-          <button className="btn-cta" onClick={enviarEnlace} disabled={cargando || !aceptaTerminos}>{cargando ? 'Enviando…' : 'Enviarme el enlace para entrar'}</button>
+          <button className="btn-cta" onClick={entrarConContrasena} disabled={cargando || !aceptaTerminos || !password}>{cargando ? 'Entrando…' : 'Entrar con correo y contraseña'}</button>
+          <button className="btn-texto" onClick={enviarEnlace} disabled={cargando || !aceptaTerminos}>{cargando ? 'Enviando…' : 'Prefiero que me manden un enlace a mi correo'}</button>
           <div className="login-divider">o</div>
           <button className="btn-google" onClick={continuarConGoogle} disabled={!aceptaTerminos}>
             {/* Colores oficiales de la marca de Google — nunca se tematizan, se mantienen tal cual para que el botón sea reconocible */}
