@@ -25,9 +25,29 @@ uno por uno, en el orden que la usuaria va aprobando. Hecho hasta ahora:
   (`PURCHASE_EXPIRED`), que es lo que `/como-cancelar` siempre prometió. Verificado: los 3 textos
   se ven correctos en el navegador, y una prueba real de cancelación enviada desde Hotmart no le
   tocó el plan a ninguna cuenta.
-- Pendientes del reporte: hallazgos #3 al #8, #10, #11 y #12 — se siguen trabajando uno a uno.
-  El #11 (rotar una clave de Hotmart que quedó expuesta) y el #7 (Meta Pixel) necesitan un dato
-  que solo la usuaria tiene.
+- **#5 — redondeo mal hecho en dólares (y otras monedas con centavos)**: el motor de costeo
+  (`costeo.ts`) y el formateo de dinero (`money()` en `appStore.tsx`) redondeaban a entero
+  ANTES de calcular el margen — en pesos colombianos no se nota, pero en USD/MXN/PEN inflaba el
+  costo y daba porcentajes de ganancia mal calculados (ej: con 500g de un insumo a US$1.20/kg,
+  decía "33% de ganancia" en vez del 60% real). Además, el paso 4 del onboarding aceptaba
+  cantidades negativas. Se corrigió: los cálculos internos ya no se redondean, solo se redondea
+  AL MOSTRAR en pantalla (0 decimales en COP — igual que siempre —, 2 decimales en USD/MXN/PEN,
+  nueva función compartida `formatearMonto()`); el paso 6 del onboarding también tenía una
+  fórmula vieja abandonada (+35% de costo oculto) que ya no se usaba en el resto de la app — se
+  quitó; se agregó el rechazo de cantidades/precios ≤0 con aviso claro en el onboarding y en las
+  recetas (en Insumos ya estaba bien). Se agregaron 3 pruebas automáticas nuevas en
+  `costeo.test.ts` (USD y COP) — las 23 pruebas del proyecto pasan. Verificados los 5 criterios
+  del auditor en el navegador: insumo a US$1.20/kg se ve "US$1.20" (no "US$1"), 500g con 40% de
+  margen da costo US$0.60 y precio US$1.00, ya no dice "33% de ganancia" con $1.50, una cantidad
+  negativa se rechaza con aviso, y en COP el resultado sigue exactamente igual ($4.000/$8.000).
+  **Problema conocido sin tocar (no lo pidió el auditor, queda anotado para después)**: en
+  `Cotizaciones.tsx`, el monto final de una cotización se redondea al múltiplo de $50 más
+  cercano (`redondearPrecioVenta`) sin importar la moneda — en USD/MXN/PEN eso también estaría
+  mal (ej. US$1.20 subiría a US$50). Falta decidir si ese redondeo aplica solo en COP o se hace
+  proporcional a la moneda.
+- Pendientes del reporte: hallazgos #3, #4, #6, #7, #8, #10, #11 y #12 — se siguen trabajando uno
+  a uno. El #11 (rotar una clave de Hotmart que quedó expuesta) y el #7 (Meta Pixel) necesitan un
+  dato que solo la usuaria tiene.
 
 ## 🧭 PUNTO DE CONTROL (2026-12-03) — antes de seguir con más cambios
 - **App en producción**: `https://margenpro.club`, repo `laura-quiroga/MargenPro` rama `master`,

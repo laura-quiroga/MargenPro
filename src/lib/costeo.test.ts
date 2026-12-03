@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { costoPorUnidadBase, redondearPrecioVenta } from './costeo'
+import { calcularCostoReceta, costoPorUnidadBase, redondearPrecioVenta } from './costeo'
+import type { ConfigNegocio, Insumo, InsumoUsado } from './types'
+
+const CFG_VACIA: ConfigNegocio = { fijoPct: 0, variablePct: 0, valorHora: 0 }
 
 describe('costoPorUnidadBase', () => {
   it('convierte kilos a precio por gramo', () => {
@@ -7,6 +10,32 @@ describe('costoPorUnidadBase', () => {
   })
   it('reparte el precio de un paquete entre sus piezas', () => {
     expect(costoPorUnidadBase(14000, 'docena', 12)).toBeCloseTo(1166.67, 1)
+  })
+})
+
+describe('calcularCostoReceta en USD (sin redondear de más)', () => {
+  const insumoHarinaUSD: Insumo = { id: 'harina', nombre: 'Harina', unidad: 'kg', precio: 1.2, unidadesQueTrae: 1, categoria: 'ingrediente' }
+  const usoMedioKilo: InsumoUsado[] = [{ insumoId: 'harina', cantidadGramosOPiezas: 500 }]
+
+  it('500g a US$1.20/kg cuestan US$0.60, sin redondear a entero', () => {
+    const r = calcularCostoReceta([insumoHarinaUSD], usoMedioKilo, 40, 0, 1, false, CFG_VACIA)
+    expect(r.costoBase).toBeCloseTo(0.6, 5)
+  })
+
+  it('con 40% de margen, el precio sugerido es US$1.00 (no US$2)', () => {
+    const r = calcularCostoReceta([insumoHarinaUSD], usoMedioKilo, 40, 0, 1, false, CFG_VACIA)
+    expect(r.precioSugerido).toBeCloseTo(1, 5)
+  })
+})
+
+describe('calcularCostoReceta en COP (debe dar exactamente igual que siempre)', () => {
+  it('1kg de un insumo comprado a $20.000 por 5kg, con 50% de margen, da costo $4.000 y precio $8.000', () => {
+    const precioPorKilo = 20000 / 5
+    const insumoCOP: Insumo = { id: 'x', nombre: 'Insumo', unidad: 'kg', precio: precioPorKilo, unidadesQueTrae: 1, categoria: 'ingrediente' }
+    const uso: InsumoUsado[] = [{ insumoId: 'x', cantidadGramosOPiezas: 1000 }]
+    const r = calcularCostoReceta([insumoCOP], uso, 50, 0, 1, false, CFG_VACIA)
+    expect(Math.round(r.costoBase)).toBe(4000)
+    expect(Math.round(r.precioSugerido)).toBe(8000)
   })
 })
 

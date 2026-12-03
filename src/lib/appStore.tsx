@@ -9,6 +9,16 @@ export interface UltimaCompra { cantidad: number; total: number; medida: UnidadI
 /** Adivina la moneda de insumos por la región del navegador (ej. "es-MX" -> MXN) — solo se usa
  * como punto de partida para una cuenta que AÚN no guardó ninguna configuración; el usuario
  * siempre puede cambiarla en Ajustes. Mejor que asumir siempre pesos colombianos. */
+/** Formatea un monto para MOSTRARLO — nunca para calcular con él. Sin decimales en COP (igual
+ * que siempre), con 2 decimales en USD/MXN/PEN: ahí los centavos sí importan, y redondear a
+ * entero antes de calcular el margen daba porcentajes y precios mal (hallazgo de la auditoría
+ * externa, dic-2026 — ver docs/revisiones y ESTADO.md). */
+export function formatearMonto(valor: number, moneda: Moneda): string {
+  const digitos = moneda === 'COP' ? 0 : 2
+  const numero = valor.toLocaleString(LOCALE_MONEDA[moneda] || 'es-CO', { minimumFractionDigits: digitos, maximumFractionDigits: digitos })
+  return `${SIMBOLOS_MONEDA[moneda] || '$'}${numero}`
+}
+
 function monedaPorRegionDelNavegador(): Moneda {
   const region = (typeof navigator !== 'undefined' ? navigator.language : '') || ''
   if (/-MX$/i.test(region)) return 'MXN'
@@ -693,7 +703,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     return true
   }
 
-  const money = (n: number) => `${SIMBOLOS_MONEDA[moneda] || '$'}${Math.round(n).toLocaleString(LOCALE_MONEDA[moneda] || 'es-CO')}`
+  const money = (n: number) => formatearMonto(n, moneda)
 
   const subrecetas = recetas.filter((r) => r.esSubreceta)
 

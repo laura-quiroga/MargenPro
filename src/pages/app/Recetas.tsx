@@ -224,8 +224,13 @@ export default function Recetas() {
     })
   }
 
+  function hayCantidadInvalida(): boolean {
+    return filas.some((f) => (parseFloat(f.cantidad) || 0) <= 0)
+  }
+
   function calcularSubreceta() {
     if (!filas.length) { mostrarToast(<IconoAviso />, 'Agrega al menos un insumo antes de calcular.'); return }
+    if (hayCantidadInvalida()) { mostrarToast(<IconoAviso />, 'La cantidad de cada insumo tiene que ser mayor que cero.'); return }
     const unidadesNum = Math.max(1, parseFloat(unidades) || 1)
     const insumosUsados = construirInsumosUsados()
     const costo = calcularCostoSubreceta(insumos, insumosUsados)
@@ -234,6 +239,7 @@ export default function Recetas() {
 
   function calcularReceta() {
     if (!filas.length && !filasSub.length) { mostrarToast(<IconoAviso />, 'Agrega al menos un insumo o una subreceta antes de calcular.'); return }
+    if (hayCantidadInvalida()) { mostrarToast(<IconoAviso />, 'La cantidad de cada insumo tiene que ser mayor que cero.'); return }
     const margenNum = margen
     const horasNum = Math.max(0, parseFloat(horas) || 0)
     const unidadesNum = Math.max(1, parseFloat(unidades) || 1)

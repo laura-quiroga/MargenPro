@@ -139,27 +139,31 @@ export function calcularCostoReceta(
       pctImposible = true
       pctOcupado = 0.97
     }
-    precioSugerido = Math.round(costoDirecto / (1 - pctOcupado))
-    costoFijoAsignado = Math.round((precioSugerido * cfg.fijoPct) / 100)
-    costoVariableAsignado = Math.round((precioSugerido * cfg.variablePct) / 100)
+    precioSugerido = costoDirecto / (1 - pctOcupado)
+    costoFijoAsignado = (precioSugerido * cfg.fijoPct) / 100
+    costoVariableAsignado = (precioSugerido * cfg.variablePct) / 100
     costoBase = costoDirecto + costoFijoAsignado + costoVariableAsignado
   } else {
     costoBase = costoInsumos + costoSubrecetas + (incluirManoDeObraEnSencillo ? costoManoDeObra : 0)
-    precioSugerido = Math.round(costoBase / (1 - margen / 100))
+    precioSugerido = costoBase / (1 - margen / 100)
   }
 
-  const precioPorUnidad = Math.round(precioSugerido / unidadesSeguras)
+  // Los cálculos internos de esta función se quedan sin redondear (precisión completa) — el
+  // redondeo es solo cosa de CÓMO SE MUESTRA cada moneda (ver money() en appStore.tsx), nunca de
+  // cuánto vale algo por dentro. Redondear aquí ya daba resultados mal en USD/MXN/PEN (centavos
+  // que se perdían o inflaban antes de calcular el margen).
+  const precioPorUnidad = precioSugerido / unidadesSeguras
 
   return {
-    costoSubrecetas: Math.round(costoSubrecetas),
+    costoSubrecetas,
     unidades: unidadesSeguras,
-    costoInsumos: Math.round(costoInsumos),
-    costoManoDeObra: Math.round(costoManoDeObra),
+    costoInsumos,
+    costoManoDeObra,
     costoFijoAsignado,
     costoVariableAsignado,
-    costoBase: Math.round(costoBase),
+    costoBase,
     precioSugerido,
-    costoPorUnidad: Math.round(costoBase / unidadesSeguras),
+    costoPorUnidad: costoBase / unidadesSeguras,
     precioPorUnidad,
     pctImposible,
     pctAlto,

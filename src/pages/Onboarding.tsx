@@ -5,9 +5,9 @@ import PhoneFrame from '../components/PhoneFrame'
 import { Confetti, useConfeti } from '../components/Confetti'
 import { Toast, useToast } from '../components/Toast'
 import { costoPorUnidadBase } from '../lib/costeo'
-import { etiquetaUnidad, nombreCantidadUnidad, precioPorUnidadDesdeCompra } from '../lib/appStore'
+import { etiquetaUnidad, formatearMonto, nombreCantidadUnidad, precioPorUnidadDesdeCompra } from '../lib/appStore'
 import type { Moneda, UnidadInsumo } from '../lib/types'
-import { LOCALE_MONEDA, SIMBOLOS_MONEDA } from '../lib/types'
+import { SIMBOLOS_MONEDA } from '../lib/types'
 import { seleccionarTodoAlEnfocar } from '../lib/ui'
 import './Onboarding.css'
 
@@ -168,6 +168,10 @@ export default function Onboarding() {
       mostrarToast(<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2"><path d="M12 9v4M12 17h.01" /><circle cx="12" cy="12" r="9" /></svg>, 'Escribe cuánto compraste y cuánto pagaste en total antes de agregarlo.')
       return
     }
+    if (form.cantidadComprada <= 0 || form.totalPagado <= 0) {
+      mostrarToast(<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2"><path d="M12 9v4M12 17h.01" /><circle cx="12" cy="12" r="9" /></svg>, 'La cantidad y el total pagado tienen que ser mayores que cero.')
+      return
+    }
     // precioPorUnidadDesdeCompra espera piezas sueltas (no lotes) para docena/paquete — se
     // pregunta por lotes (más natural: "2 docenas", no "24 piezas") y se convierte aquí.
     const piezasCompradas = (form.unidad === 'docena' || form.unidad === 'paquete')
@@ -214,8 +218,11 @@ export default function Onboarding() {
       const cantidadUsada = usoInsumos[idx] || 0
       costoInsumo += costoPorUnidadBase(ins.precio, ins.unidad, ins.unidadesQueTrae) * cantidadUsada
     })
-    const costoBase = Math.round(costoInsumo + costoInsumo * 0.35)
-    const precioSugerido = Math.round(costoBase / (1 - margen / 100))
+    // Sin multiplicador escondido y sin redondear aquí — el costo real es solo la suma de los
+    // insumos (mismo criterio que el motor de costeo de la app, costeo.ts); redondear antes de
+    // calcular el margen daba un costo y un % de ganancia mal calculados en USD/MXN/PEN.
+    const costoBase = costoInsumo
+    const precioSugerido = costoBase / (1 - margen / 100)
     setResultado({ costoBase, precioSugerido })
     if (precioActual && precioActual >= precioSugerido) {
       // Se retrasa hasta que termine el fundido de entrada de la pantalla (.entrada, 450ms) —
@@ -233,7 +240,7 @@ export default function Onboarding() {
       return {
         clase: 'es-error',
         icono: <><path d="M12 9v4M12 17h.01" /><circle cx="12" cy="12" r="9" /></>,
-        texto: `Con ${simbolo}${precioActual.toLocaleString(LOCALE_MONEDA[moneda])} estás perdiendo ${simbolo}${diferencia.toLocaleString(LOCALE_MONEDA[moneda])} en cada uno — por eso al final del mes la plata no alcanza.`,
+        texto: `Con ${formatearMonto(precioActual, moneda)} estás perdiendo ${formatearMonto(diferencia, moneda)} en cada uno — por eso al final del mes la plata no alcanza.`,
       }
     }
     if (precioActual < precioSugerido) {
@@ -241,14 +248,14 @@ export default function Onboarding() {
       return {
         clase: 'es-aviso',
         icono: <><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" /><path d="M12 9v4M12 17h.01" /></>,
-        texto: `Con ${simbolo}${precioActual.toLocaleString(LOCALE_MONEDA[moneda])} tu ganancia real es solo del ${margenReal}% — no estás perdiendo, pero puedes ganar más.`,
+        texto: `Con ${formatearMonto(precioActual, moneda)} tu ganancia real es solo del ${margenReal}% — no estás perdiendo, pero puedes ganar más.`,
       }
     }
     const margenReal2 = Math.round(((precioActual - costoBase) / precioActual) * 100)
     return {
       clase: 'es-exito',
       icono: <path d="M20 6L9 17l-5-5" />,
-      texto: `¡Vas bien! Con ${simbolo}${precioActual.toLocaleString(LOCALE_MONEDA[moneda])} ya tienes una ganancia real del ${margenReal2}%.`,
+      texto: `¡Vas bien! Con ${formatearMonto(precioActual, moneda)} ya tienes una ganancia real del ${margenReal2}%.`,
     }
   }
 
@@ -369,7 +376,7 @@ export default function Onboarding() {
                 {insumos.map((ins, idx) => (
                   <div className="insumo-chip" key={idx}>
                     <span className="nombre">{ins.nombre}</span>
-                    <span className="precio">{ins.cantidadComprada} {ins.unidad === 'docena' || ins.unidad === 'paquete' ? etiquetaCantidadCompraPara(ins.unidad) : etiquetaUnidad(ins.unidad)} · {SIMBOLOS_MONEDA[ins.moneda]}{Math.round(ins.totalPagado || 0).toLocaleString(LOCALE_MONEDA[ins.moneda])}</span>
+                    <span className="precio">{ins.cantidadComprada} {ins.unidad === 'docena' || ins.unidad === 'paquete' ? etiquetaCantidadCompraPara(ins.unidad) : etiquetaUnidad(ins.unidad)} · {formatearMonto(ins.totalPagado || 0, ins.moneda)}</span>
                     <button type="button" className="editar-insumo" aria-label="Editar insumo" onClick={() => editarInsumo(idx)}>
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" /></svg>
                     </button>
@@ -443,8 +450,8 @@ export default function Onboarding() {
                 </div>
               )}
               <div className="heroe-tarjeta"><div>
-                <div className="precio-heroe">{simbolo}{resultado.precioSugerido.toLocaleString(LOCALE_MONEDA[moneda])}<span className="sm">precio sugerido por unidad</span></div>
-                <div className="fila-dato"><span>Costo real</span><span>{simbolo}{resultado.costoBase.toLocaleString(LOCALE_MONEDA[moneda])}</span></div>
+                <div className="precio-heroe">{formatearMonto(resultado.precioSugerido, moneda)}<span className="sm">precio sugerido por unidad</span></div>
+                <div className="fila-dato"><span>Costo real</span><span>{formatearMonto(resultado.costoBase, moneda)}</span></div>
                 <div className="fila-dato"><span>Tu ganancia</span><span style={{ color: 'var(--accent)', fontWeight: 700 }}>{margen}%</span></div>
               </div></div>
               <p className="sub" style={{ textAlign: 'center', marginTop: 16, fontSize: '13.5px' }}>Así de simple es cada vez — y esto fue con datos reales tuyos.</p>
