@@ -106,7 +106,7 @@ export default function AdminUsuarios() {
     // Nunca un update directo a profiles — role/access_status solo se pueden cambiar vía esta
     // función protegida (verificada en el servidor), para que nadie pueda auto-ascenderse a admin.
     const { error } = await supabase.rpc('admin_actualizar_usuario', { target_user_id: userId, nuevo_access_status: nuevo })
-    if (error) return
+    if (error) { setMensaje('No pudimos cambiar el estado. Intenta de nuevo.'); return }
     setFilas((prev) => prev?.map((f) => (f.user_id === userId ? { ...f, access_status: nuevo } : f)) ?? null)
   }
 
@@ -156,6 +156,7 @@ export default function AdminUsuarios() {
     <div>
       <h1 className="admin-titulo">Usuarios</h1>
       <p className="admin-subtitulo">Quiénes son, qué tanto activaron y a quién invitar.</p>
+      {mensaje && <p style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 14 }}>{mensaje}</p>}
 
       <div className="admin-grid">
         <div className="admin-card">
@@ -192,7 +193,6 @@ export default function AdminUsuarios() {
           </div>
           <button className="admin-btn" disabled={invitando} onClick={invitar}>{invitando ? 'Enviando…' : 'Invitar'}</button>
         </div>
-        {mensaje && <p style={{ fontSize: 13, color: 'var(--text-2)' }}>{mensaje}</p>}
       </div>
 
       <div className="admin-seccion">
