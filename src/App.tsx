@@ -25,6 +25,7 @@ import RequireAdmin from './components/RequireAdmin'
 import AdminLayout from './components/AdminLayout'
 import AdminResumen from './pages/admin/Resumen'
 import AdminVentas from './pages/admin/Ventas'
+import AdminPagosSinCuenta from './pages/admin/PagosSinCuenta'
 import AdminGananciaReal from './pages/admin/GananciaReal'
 import AdminUsuarios from './pages/admin/Usuarios'
 import AdminUso from './pages/admin/Uso'
@@ -75,6 +76,7 @@ function App() {
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<ErrorBoundary variante="seccion" pantalla="/admin"><AdminResumen /></ErrorBoundary>} />
               <Route path="ventas" element={<ErrorBoundary variante="seccion" pantalla="/admin/ventas"><AdminVentas /></ErrorBoundary>} />
+              <Route path="pagos-sin-cuenta" element={<ErrorBoundary variante="seccion" pantalla="/admin/pagos-sin-cuenta"><AdminPagosSinCuenta /></ErrorBoundary>} />
               <Route path="ganancia" element={<ErrorBoundary variante="seccion" pantalla="/admin/ganancia"><AdminGananciaReal /></ErrorBoundary>} />
               <Route path="usuarios" element={<ErrorBoundary variante="seccion" pantalla="/admin/usuarios"><AdminUsuarios /></ErrorBoundary>} />
               <Route path="uso" element={<ErrorBoundary variante="seccion" pantalla="/admin/uso"><AdminUso /></ErrorBoundary>} />

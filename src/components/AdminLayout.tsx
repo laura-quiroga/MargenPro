@@ -5,6 +5,7 @@ import './AdminLayout.css'
 const SECCIONES = [
   { to: '/admin', fin: true, label: 'Resumen', icono: <><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></> },
   { to: '/admin/ventas', fin: false, label: 'Ventas', icono: <><path d="M3 3h2l2.4 12.2a2 2 0 002 1.8h8.6a2 2 0 002-1.6L21 8H6" /><circle cx="9" cy="21" r="1" /><circle cx="18" cy="21" r="1" /></> },
+  { to: '/admin/pagos-sin-cuenta', fin: false, label: 'Pagos sin cuenta', icono: <><circle cx="12" cy="12" r="9" /><path d="M9 10h.01M15 10h.01M8 15c1.2 1.3 2.6 2 4 2s2.8-.7 4-2" /></> },
   { to: '/admin/ganancia', fin: false, label: 'Ganancia real', icono: <path d="M3 17l5-5 4 4 8-9M20 7h-5M20 7v5" /> },
   { to: '/admin/usuarios', fin: false, label: 'Usuarios', icono: <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><path d="M16 6.2a3.2 3.2 0 010 6M21 20c0-2.8-1.9-5.1-4.5-5.8" /></> },
   { to: '/admin/uso', fin: false, label: 'Uso', icono: <path d="M3 12h4l2 7 4-14 2 7h6" /> },

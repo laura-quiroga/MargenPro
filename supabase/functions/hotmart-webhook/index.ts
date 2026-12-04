@@ -107,5 +107,17 @@ async function manejar(req: Request): Promise<Response> {
     return json({ ok: false }, 200)
   }
 
+  // El pago (o cancelación) es real, pero no hay ninguna cuenta de MargenPro con ese correo —
+  // casi siempre porque la persona escribió un correo distinto al de su cuenta en Hotmart. Se
+  // deja registrado para que la dueña lo revise a mano en el panel (sección "Pagos sin cuenta").
+  if (resultado !== true) {
+    const purchase = data?.purchase as Record<string, unknown> | undefined
+    const transaccion = (purchase?.transaction as string | undefined) ?? null
+    const { error: errorRegistro } = await supabaseAdmin
+      .from('hotmart_pagos_sin_cuenta')
+      .insert({ correo, evento, transaccion })
+    if (errorRegistro) console.error('hotmart-webhook: no se pudo registrar el pago sin cuenta:', errorRegistro)
+  }
+
   return json({ ok: true, procesado: true, cuentaEncontrada: resultado === true })
 }

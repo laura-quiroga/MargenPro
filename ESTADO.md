@@ -1,6 +1,32 @@
 # ESTADO — MargenPro
 Última actualización: 2026-12-04 | Sesión actual: 7
 
+## ✅ Hotmart: pagos aprobados con un correo que no coincide con ninguna cuenta ya no se pierden (2026-12-04, prompt-09)
+El correo precargado en el enlace de pago (`enlacePagoPara` en `src/lib/hotmart.ts`) ya existía de
+antes — se confirmó en vivo que sigue funcionando (el enlace trae `&email=...` con el correo real
+de la sesión). Lo nuevo: cuando llega un aviso de Hotmart (pago aprobado, cancelación, etc.) y la
+función `hotmart-webhook` NO encuentra ninguna cuenta con ese correo, ahora lo guarda en una tabla
+nueva `hotmart_pagos_sin_cuenta` (correo, evento, código de transacción, fecha) — antes ese caso se
+perdía sin que nadie se enterara. Solo los administradores pueden leer esa tabla (RLS con
+`private.is_admin()`, mismo patrón ya usado en `error_log`/`event_log`); nadie más puede
+insertarla ni leerla directo, solo el webhook con la clave de servicio. Nueva pantalla
+`/admin/pagos-sin-cuenta` en el panel, mismo estilo que "Errores". No se tocó la comparación del
+hottok ni la lista de eventos que activan/desactivan el plan.
+**Verificado uno por uno, con una cuenta de prueba (`auditor@margenpro.test`), sin tocar ninguna
+cuenta real:**
+1. Enlace precargado: con sesión de prueba, el botón "Continuar a pagar →" trae
+   `&email=auditor%40margenpro.test` ya escrito — confirmado leyendo el `href` real en el navegador.
+2. Caso sin cuenta: se insertó una fila de prueba en `hotmart_pagos_sin_cuenta` (simulando el
+   mismo correo+evento+transacción que escribiría el webhook) y apareció correctamente.
+3. Cuenta no-admin: con la sesión de prueba (rol `user`), una consulta directa a esa tabla devolvió
+   vacío aunque la fila sí existía — el RLS la bloquea. Con el rol del admin real sí la devuelve
+   (probado a nivel de base de datos simulando su sesión).
+4. Ningún plan ni estado de cuentas reales cambió — se verificó el plan de las 3 cuentas
+   (`94marshapril@gmail.com`, `auditoriasrentas@gmail.com`, la de prueba) antes y después, idéntico.
+   La fila de prueba se borró y la cuenta de prueba quedó restaurada a su estado original
+   (`access_status='disabled'`, como ya estaba).
+Edge Function desplegada (v9). `tsc` limpio.
+
 ## ✅ Testimonios: si no hay foto, se muestra un círculo con las iniciales (2026-12-04)
 La usuaria eligió esta opción para cuando una persona no quiera dar su foto (entre 3 alternativas
 que se le presentaron). `Testimonio.foto` ahora es opcional en `Landing.tsx`; si falta, se dibuja
