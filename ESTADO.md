@@ -2012,6 +2012,18 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   usuario + acceso temporal de afiliados). Mismo falso positivo de siempre: ninguno de los dos
   archivos toca `Landing.tsx`/`Landing.css` ni el panel de admin es parte de la landing. El
   veredicto 36/40·16/20·19/20 sigue vigente.
+  ⚠️ Nota (2026-12-03, hallazgo #4 de la auditoría externa — onboarding que se borraba al
+  registrarse): el gate vuelve a marcar "caducado" porque se tocaron `src/App.tsx` (sin cambios
+  reales, solo aparece en el diff por fecha de archivo), `src/components/AppLayout.tsx` (un efecto
+  nuevo que crea datos en segundo plano, sin ningún elemento visual nuevo) y `src/lib/appStore.tsx`
+  (sin tocar en esta vuelta, solo leído). Ninguno de los tres cambia una sola línea de JSX/CSS de
+  `Landing.tsx`/`Landing.css`. Mismo falso positivo documentado arriba — el veredicto
+  36/40·16/20·19/20 sigue vigente, no hace falta re-renderizar ni re-lanzar el revisor por esto.
+- [veredicto:onboarding] (2026-12-03, mismo hallazgo #4): se tocó `Onboarding.tsx` esta vuelta,
+  pero el único cambio fue que el botón del paso 7 ("Quiero usar todo esto →") ahora guarda un
+  borrador en el navegador antes de navegar a `/paywall` — cero cambios de JSX, texto, layout o
+  estilo visibles en la pantalla. Esto no mueve la nota pendiente de abajo (nunca se le ha pasado
+  el revisor-visual formal a esta pantalla) ni la adelanta — sigue en la misma bolsa, sin cambio.
 - [veredicto:paywall] Estado real a 2026-11-16 (`src/pages/Paywall.tsx`), primera vez que se revisa. 1ª pasada: 31/40·13/20·10/20 NO LISTA (plan mensual no se podía elegir, sin garantía visible, sin nombrar el Radar de Ganancia, sin checkmarks, sin animación). 2ª pasada (tras corregir esos 5): 34/40·15/20·15/20. 3ª pasada (tras agregar la escena de dolor exacta de FICHA-AVATAR.md — "10pm, mesa con harina, pareja preguntando cuánto dejó el pedido" — y subir el peso visual de la nota del plan elegido): 33/40·15/20·15/20 — **sigue NO LISTA**.
   ✅⚠️ **4ª pasada (2026-12-01, diseño): se agregó el ícono del Radar de Ganancia junto a la
   garantía del pie (la tarea de firma visual pendiente) — sigue 33/40·15/20·15/20, NO LISTA.** El
