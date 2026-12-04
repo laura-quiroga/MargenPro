@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import './Landing.css'
 
-const PRECIO_HEROE_FINAL = 84000
+// En centavos de dólar (160 = US$1.60) para que la animación de conteo siga sumando en enteros.
+const PRECIO_HEROE_FINAL = 160
 
 /** Dispositivo visual de firma propio, ligado al mecanismo bautizado "Radar de Ganancia"
  * (pedido por el revisor-visual en vez de los blobs de gradiente genéricos — ver
@@ -45,7 +46,7 @@ function PrecioHeroeAnimado() {
     return () => { clearTimeout(timeout); cancelAnimationFrame(raf) }
   }, [])
 
-  return <span>${valor.toLocaleString('es-CO')}</span>
+  return <span>US${(valor / 100).toFixed(2)}</span>
 }
 
 const PREGUNTAS_PROBLEMA = [
@@ -83,10 +84,10 @@ const CARRUSEL_APP = [
       <div className="mini-pantalla">
         <div className="mini-fila">
           <div className="mini-chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{ICONO_RECETA}</svg></div>
-          <div className="mini-texto"><div className="mini-nombre">Torta de chocolate</div><div className="mini-meta">costo real $48.000</div></div>
+          <div className="mini-texto"><div className="mini-nombre">Torta de chocolate</div><div className="mini-meta">costo real US$0.80</div></div>
         </div>
-        <div className="mini-precio-grande">$84.000</div>
-        <div className="mini-sub">precio sugerido · 43% ganancia</div>
+        <div className="mini-precio-grande">US$1.60</div>
+        <div className="mini-sub">precio sugerido · 50% ganancia</div>
       </div>
     ),
   },
@@ -217,6 +218,18 @@ function useAparecerAlScroll<T extends HTMLElement>() {
   return { ref, visto }
 }
 
+/** Testimonios reales de clientes — NUNCA inventar nombres, fotos ni frases acá (prompt-08).
+ * MOSTRAR_TESTIMONIOS se enciende recién cuando las 3 filas de abajo estén llenas con datos
+ * reales que la usuaria entregó (foto, frase, nombre, negocio, ciudad). Hasta entonces la
+ * sección queda escrita pero oculta, lista para activarse sin tener que recordar su estructura. */
+const MOSTRAR_TESTIMONIOS = false
+interface Testimonio { foto: string; frase: string; nombre: string; negocio: string; ciudad: string }
+const TESTIMONIOS: Testimonio[] = [
+  // { foto: '/testimonios/1.jpg', frase: '...', nombre: '...', negocio: '...', ciudad: '...' },
+  // { foto: '/testimonios/2.jpg', frase: '...', nombre: '...', negocio: '...', ciudad: '...' },
+  // { foto: '/testimonios/3.jpg', frase: '...', nombre: '...', negocio: '...', ciudad: '...' },
+]
+
 function FaqItem({ q, a, abiertoInicial }: { q: string; a: string; abiertoInicial: boolean }) {
   const [abierto, setAbierto] = useState(abiertoInicial)
   return (
@@ -255,6 +268,7 @@ export default function Landing() {
   const solucionScroll = useAparecerAlScroll<HTMLDivElement>()
   const ofertaScroll = useAparecerAlScroll<HTMLDivElement>()
   const garantiaScroll = useAparecerAlScroll<HTMLDivElement>()
+  const testimoniosScroll = useAparecerAlScroll<HTMLDivElement>()
   const faqScroll = useAparecerAlScroll<HTMLDivElement>()
 
   useEffect(() => {
@@ -321,8 +335,8 @@ export default function Landing() {
                     <div className="paso-indicador">Paso 3 de 3</div>
                     <div className="receta-nombre">Torta de chocolate · 12 porciones</div>
                     <div className="precio-heroe"><PrecioHeroeAnimado /><span className="sm">precio sugerido por unidad</span></div>
-                    <div className="fila-dato"><span>Costo real</span><span>$48.000</span></div>
-                    <div className="fila-dato"><span>Tu ganancia</span><span style={{ color: 'var(--accent)', fontWeight: 700 }}>43%</span></div>
+                    <div className="fila-dato"><span>Costo real</span><span>US$0.80</span></div>
+                    <div className="fila-dato"><span>Tu ganancia</span><span style={{ color: 'var(--accent)', fontWeight: 700 }}>50%</span></div>
                   </div>
                 </div>
                 <div className="heroe-reciente">
@@ -466,6 +480,30 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/* 5c. TESTIMONIOS — solo se ve cuando MOSTRAR_TESTIMONIOS está en true y hay 3 reales. */}
+      {MOSTRAR_TESTIMONIOS && TESTIMONIOS.length > 0 && (
+        <section className="elevado" id="testimonios">
+          <div className={`wrap aparece${testimoniosScroll.visto ? ' visto' : ''}`} ref={testimoniosScroll.ref}>
+            <div className="kicker">Lo que dicen quienes ya la usan</div>
+            <h2>Gente real, <span className="acento">resultados reales</span></h2>
+            <div className="testimonios-grid">
+              {TESTIMONIOS.map((t) => (
+                <div className="testimonio" key={t.nombre}>
+                  <p className="frase">"{t.frase}"</p>
+                  <div className="autor">
+                    <img className="foto" src={t.foto} alt={t.nombre} />
+                    <div>
+                      <div className="nombre">{t.nombre}</div>
+                      <div className="meta">{t.negocio} · {t.ciudad}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 6. OFERTA */}
       <section id="oferta" ref={ofertaRef}>
