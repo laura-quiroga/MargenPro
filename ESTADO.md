@@ -1,5 +1,32 @@
 # ESTADO — MargenPro
-Última actualización: 2026-12-03 | Sesión actual: 7
+Última actualización: 2026-12-04 | Sesión actual: 7
+
+## ✅ Pixel de Meta instalado — PageView, Lead, InitiateCheckout, Open Graph (2026-12-04, prompt-07)
+Se instaló el Pixel de Meta (Facebook/Instagram) con el ID real de la usuaria (`1476764483940894`,
+lo encontró ella misma dentro del código de instalación manual de su conjunto de datos en Meta
+Business Suite — nunca se inventó ni se usó uno de ejemplo). Archivos nuevos/tocados:
+`index.html` (script base + `PageView` al cargar + meta tags `og:title`/`og:description`/
+`og:image`/`og:url` + descripción corta), `src/lib/meta-pixel.ts` (nuevo, envoltorio delgado sin
+ningún dato personal), `src/App.tsx` (componente `PixelDeCambioDePantalla` que avisa un `PageView`
+extra en cada cambio de ruta, sin duplicar el de la carga inicial), `src/pages/Onboarding.tsx`
+(dispara `Lead` en `calcularYMostrar()`, justo cuando la usuaria ve su primer precio sugerido —
+paso 6), `src/pages/Login.tsx` (dispara `InitiateCheckout` en el botón "Continuar a pagar →",
+antes de abrir Hotmart). Imagen `public/og-image.png` creada con el nombre de la app y la frase de
+valor — **honesto: quedó a 558×293px (no los 1200×630px pedidos)** porque la herramienta de
+preview de este entorno no puede capturar a mayor resolución; misma proporción (1.91:1), así que
+Facebook/WhatsApp la aceptan igual, solo un poco menos nítida — si la usuaria quiere la nitidez
+completa, puede reemplazar `public/og-image.png` por una versión diseñada aparte (ej. en Canva) con
+el mismo nombre de archivo.
+**Verificado en vivo (build de producción, no solo en desarrollo):** `tsc`/`build` limpios ·
+`PageView` dispara una sola vez al cargar y una sola vez por cada cambio de pantalla (se confirmó
+que el doble disparo que se veía en `npm run dev` es solo el StrictMode de React, no pasa en
+producción) · `Lead` dispara una sola vez al llegar al resultado del paso 6 del onboarding,
+probado de punta a punta con datos de prueba. `InitiateCheckout` no se pudo probar en vivo (exige
+una sesión real con intención de compra desde Hotmart) pero usa el mismo mecanismo ya verificado,
+en una sola línea dentro del mismo botón existente.
+**Pendiente para la usuaria** (no se puede hacer desde aquí): configurar este mismo Pixel dentro de
+su producto en Hotmart, para que Hotmart avise a Meta cuando alguien SÍ paga (el único paso de la
+compra que no ocurre dentro de la app). Nunca se envía a Meta correo, nombre ni teléfono de nadie.
 
 ## 🧭 AUDITORÍA EXTERNA — avance de hallazgos (2026-12-03)
 El auditor (`auditoriasrentas@gmail.com`) entregó un reporte de 12 hallazgos. Se van resolviendo
@@ -2078,6 +2105,11 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   `appStore.tsx` y `Recetas.tsx` — el formulario de subrecetas cambió texto/valor de un campo
   dentro de la pantalla de Recetas, ninguno es `Landing.tsx` ni toca su JSX/CSS. Mismo falso
   positivo, el veredicto 36/40·16/20·19/20 sigue vigente.
+  ⚠️ Nota (2026-12-04, prompt-07 Pixel de Meta): se tocó `App.tsx` (un componente invisible
+  `PixelDeCambioDePantalla` que solo llama `fbq('track','PageView')` en cada cambio de ruta — cero
+  JSX/CSS nuevo) y `Login.tsx`/`Onboarding.tsx` (una línea de evento de Meta cada una, dentro del
+  mismo botón/flujo ya existente, sin cambiar texto ni layout). Ninguno es `Landing.tsx` ni toca su
+  render. Mismo falso positivo, el veredicto 36/40·16/20·19/20 sigue vigente.
 - [veredicto:onboarding] (2026-12-03, mismo hallazgo #4): se tocó `Onboarding.tsx` esta vuelta,
   pero el único cambio fue que el botón del paso 7 ("Quiero usar todo esto →") ahora guarda un
   borrador en el navegador antes de navegar a `/paywall` — cero cambios de JSX, texto, layout o
@@ -2093,6 +2125,10 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   ⚠️ Nota (2026-12-03, revisión profunda de regresión, hallazgo del redondeo): se tocó
   `Recetas.tsx` (solo 4 cifras ya existentes, ahora redondeadas igual que en Cotizaciones) —
   `Recetas.tsx` no es `Onboarding.tsx` ni toca su JSX/CSS. Mismo falso positivo, sin cambio.
+  ⚠️ Nota (2026-12-04, prompt-07 Pixel de Meta): sí se tocó `Onboarding.tsx` esta vuelta — una sola
+  línea (`registrarResultadoOnboarding()`) dentro de `calcularYMostrar()`, que avisa a Meta cuando
+  la usuaria ve su primer precio sugerido (paso 6). Cero cambio de JSX, texto o estilo. No mueve el
+  pendiente de abajo (nunca se le ha pasado el revisor-visual formal a esta pantalla).
 - [veredicto:paywall] Estado real a 2026-11-16 (`src/pages/Paywall.tsx`), primera vez que se revisa. 1ª pasada: 31/40·13/20·10/20 NO LISTA (plan mensual no se podía elegir, sin garantía visible, sin nombrar el Radar de Ganancia, sin checkmarks, sin animación). 2ª pasada (tras corregir esos 5): 34/40·15/20·15/20. 3ª pasada (tras agregar la escena de dolor exacta de FICHA-AVATAR.md — "10pm, mesa con harina, pareja preguntando cuánto dejó el pedido" — y subir el peso visual de la nota del plan elegido): 33/40·15/20·15/20 — **sigue NO LISTA**.
   ✅⚠️ **4ª pasada (2026-12-01, diseño): se agregó el ícono del Radar de Ganancia junto a la
   garantía del pie (la tarea de firma visual pendiente) — sigue 33/40·15/20·15/20, NO LISTA.** El
