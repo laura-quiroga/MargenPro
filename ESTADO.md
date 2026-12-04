@@ -2064,17 +2064,23 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   `AppLayout.tsx` para que el borrador del onboarding no se pierda si se corta la conexión a mitad
   de camino — de nuevo, cero JSX/CSS nuevo, es lógica interna invisible en pantalla. Mismo falso
   positivo, el veredicto de la landing sigue vigente sin cambios.
+  ⚠️ Nota (2026-12-03, arreglo "gastos reales confuso"): esta vuelta sí se tocó `appStore.tsx` de
+  verdad (se agregó `configGuardada` y se expuso en el value del contexto), pero landing no importa
+  ni usa nada de `cfg`/`modoCalculo`/`configGuardada` — ese cambio no le toca ni una línea de
+  render. Los otros archivos de este arreglo (`Ajustes.tsx`, `Cotizaciones.tsx`, `Recetas.tsx`) no
+  son la landing. Mismo falso positivo, el veredicto 36/40·16/20·19/20 sigue vigente.
 - [veredicto:onboarding] (2026-12-03, mismo hallazgo #4): se tocó `Onboarding.tsx` esta vuelta,
   pero el único cambio fue que el botón del paso 7 ("Quiero usar todo esto →") ahora guarda un
   borrador en el navegador antes de navegar a `/paywall` — cero cambios de JSX, texto, layout o
   estilo visibles en la pantalla. Esto no mueve la nota pendiente de abajo (nunca se le ha pasado
   el revisor-visual formal a esta pantalla) ni la adelanta — sigue en la misma bolsa, sin cambio.
   ⚠️ Nota (2026-12-03, arranque de "prompt-05-gastos-reales-confuso"): el gate disparó de nuevo
-  landing/onboarding/paywall al presentar el plan de este hallazgo — pero esta vuelta todavía NO
-  se tocó ningún archivo de código (solo se leyeron costeo.ts/Ajustes.tsx/Cotizaciones.tsx/
-  Recetas.tsx/appStore.tsx y se presentó el plan de 3-5 líneas pedido, en espera de la confirmación
-  explícita del usuario). Nada cambió sobre estas tres pantallas; los pendientes de abajo siguen
-  exactamente iguales.
+  landing/onboarding/paywall al presentar el plan de este hallazgo — en ese momento todavía no se
+  había tocado ningún archivo de código (solo lectura + plan, esperando el OK del usuario).
+  ⚠️ Nota (2026-12-03, cierre del mismo arreglo): ya con el código tocado de verdad
+  (`appStore.tsx`, `Ajustes.tsx`, `Cotizaciones.tsx`, `Recetas.tsx`), ninguno de esos 4 archivos es
+  `Onboarding.tsx` ni toca su JSX/CSS — mismo falso positivo, el pendiente de abajo (nunca se le ha
+  pasado el revisor-visual formal a esta pantalla) sigue exactamente igual, sin cambio.
 - [veredicto:paywall] Estado real a 2026-11-16 (`src/pages/Paywall.tsx`), primera vez que se revisa. 1ª pasada: 31/40·13/20·10/20 NO LISTA (plan mensual no se podía elegir, sin garantía visible, sin nombrar el Radar de Ganancia, sin checkmarks, sin animación). 2ª pasada (tras corregir esos 5): 34/40·15/20·15/20. 3ª pasada (tras agregar la escena de dolor exacta de FICHA-AVATAR.md — "10pm, mesa con harina, pareja preguntando cuánto dejó el pedido" — y subir el peso visual de la nota del plan elegido): 33/40·15/20·15/20 — **sigue NO LISTA**.
   ✅⚠️ **4ª pasada (2026-12-01, diseño): se agregó el ícono del Radar de Ganancia junto a la
   garantía del pie (la tarea de firma visual pendiente) — sigue 33/40·15/20·15/20, NO LISTA.** El
@@ -2087,6 +2093,10 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   decrecientes). **Se decide dejar de insistir con más pasadas de pulido puntual sobre este ícono.**
   Veredicto completo con las 4 pasadas en `docs/revisiones/paywall-veredicto.md` (addendum al
   final) y el detalle de esta vuelta en `docs/revisiones/paywall-375-v3-veredicto.md`.
+  ⚠️ Nota (2026-12-03, arreglo "gastos reales confuso"): el gate volvió a marcar este veredicto —
+  pero ninguno de los 4 archivos tocados (`appStore.tsx`, `Ajustes.tsx`, `Cotizaciones.tsx`,
+  `Recetas.tsx`) es `Paywall.tsx` ni toca su JSX/CSS. Sigue NO LISTA exactamente por los mismos 2
+  bloqueantes de la nota de arriba, sin cambio.
 - Decisión tomada tras 3-4 rondas completas en cada pantalla (landing y paywall), con mejoras reales y verificadas en cada una (no solo reintentos ciegos): dejar de insistir con más pasadas del revisor por ahora. La landing ya cerró (LISTA, con el detalle de identidad resuelto al estándar aceptado). Lo que falta en el paywall ya no es un bug de ejecución sino (a) un dato real de prueba social que solo existe después de vender, y (b) si se quiere el 4/4 de identidad absoluto, una iteración de diseño más grande (no un ajuste rápido). Retomar cuando haya el primer cliente real para citar como prueba social, y/o cuando el usuario quiera invertir en esa iteración mayor de diseño del paywall.
 - [veredicto:onboarding] Nunca se le ha pasado el revisor-visual a la pantalla de Onboarding en código React (`src/pages/Onboarding.tsx`) — la línea del checkpoint de la Sesión 6 que la menciona como "construida/verificada" se refiere solo a que el flujo funciona de punta a punta (probado en navegador por el usuario), no a una puntuación formal de diseño. Queda en la misma bolsa que landing y paywall: se retoma junto con esas dos cuando el usuario quiera invertir en la pieza de diseño propia.
 - [pendiente-viejo-obsoleto] Las menciones a `dev/*.html` (landing/onboarding-paywall-login/app-interna) y al "scaffold en curso" en notas más arriba de este archivo son de sesiones anteriores al port completo a React — ya NO aplican, todo vive en `src/` como código real desde hace varias sesiones. Se dejan sin borrar por ahora para no perder el historial, pero no son accionables.
