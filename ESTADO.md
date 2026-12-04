@@ -2043,6 +2043,12 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   borrador en el navegador antes de navegar a `/paywall` — cero cambios de JSX, texto, layout o
   estilo visibles en la pantalla. Esto no mueve la nota pendiente de abajo (nunca se le ha pasado
   el revisor-visual formal a esta pantalla) ni la adelanta — sigue en la misma bolsa, sin cambio.
+  ⚠️ Nota (2026-12-03, arranque de "prompt-05-gastos-reales-confuso"): el gate disparó de nuevo
+  landing/onboarding/paywall al presentar el plan de este hallazgo — pero esta vuelta todavía NO
+  se tocó ningún archivo de código (solo se leyeron costeo.ts/Ajustes.tsx/Cotizaciones.tsx/
+  Recetas.tsx/appStore.tsx y se presentó el plan de 3-5 líneas pedido, en espera de la confirmación
+  explícita del usuario). Nada cambió sobre estas tres pantallas; los pendientes de abajo siguen
+  exactamente iguales.
 - [veredicto:paywall] Estado real a 2026-11-16 (`src/pages/Paywall.tsx`), primera vez que se revisa. 1ª pasada: 31/40·13/20·10/20 NO LISTA (plan mensual no se podía elegir, sin garantía visible, sin nombrar el Radar de Ganancia, sin checkmarks, sin animación). 2ª pasada (tras corregir esos 5): 34/40·15/20·15/20. 3ª pasada (tras agregar la escena de dolor exacta de FICHA-AVATAR.md — "10pm, mesa con harina, pareja preguntando cuánto dejó el pedido" — y subir el peso visual de la nota del plan elegido): 33/40·15/20·15/20 — **sigue NO LISTA**.
   ✅⚠️ **4ª pasada (2026-12-01, diseño): se agregó el ícono del Radar de Ganancia junto a la
   garantía del pie (la tarea de firma visual pendiente) — sigue 33/40·15/20·15/20, NO LISTA.** El
