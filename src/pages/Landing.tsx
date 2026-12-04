@@ -221,14 +221,22 @@ function useAparecerAlScroll<T extends HTMLElement>() {
 /** Testimonios reales de clientes — NUNCA inventar nombres, fotos ni frases acá (prompt-08).
  * MOSTRAR_TESTIMONIOS se enciende recién cuando las 3 filas de abajo estén llenas con datos
  * reales que la usuaria entregó (foto, frase, nombre, negocio, ciudad). Hasta entonces la
- * sección queda escrita pero oculta, lista para activarse sin tener que recordar su estructura. */
+ * sección queda escrita pero oculta, lista para activarse sin tener que recordar su estructura.
+ * `foto` es opcional: si la persona no quiere dar una foto, se deja vacío/undefined y se muestra
+ * un círculo con sus iniciales en vez de una imagen (nunca una foto genérica haciéndola pasar por
+ * ella — eso sí sería engañoso). */
 const MOSTRAR_TESTIMONIOS = false
-interface Testimonio { foto: string; frase: string; nombre: string; negocio: string; ciudad: string }
+interface Testimonio { foto?: string; frase: string; nombre: string; negocio: string; ciudad: string }
 const TESTIMONIOS: Testimonio[] = [
   // { foto: '/testimonios/1.jpg', frase: '...', nombre: '...', negocio: '...', ciudad: '...' },
-  // { foto: '/testimonios/2.jpg', frase: '...', nombre: '...', negocio: '...', ciudad: '...' },
+  // { frase: '...', nombre: '...', negocio: '...', ciudad: '...' }, // sin foto → iniciales
   // { foto: '/testimonios/3.jpg', frase: '...', nombre: '...', negocio: '...', ciudad: '...' },
 ]
+
+function inicialesDe(nombre: string) {
+  const partes = nombre.trim().split(/\s+/)
+  return ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? '')).toUpperCase()
+}
 
 function FaqItem({ q, a, abiertoInicial }: { q: string; a: string; abiertoInicial: boolean }) {
   const [abierto, setAbierto] = useState(abiertoInicial)
@@ -492,7 +500,7 @@ export default function Landing() {
                 <div className="testimonio" key={t.nombre}>
                   <p className="frase">"{t.frase}"</p>
                   <div className="autor">
-                    <img className="foto" src={t.foto} alt={t.nombre} />
+                    {t.foto ? <img className="foto" src={t.foto} alt={t.nombre} /> : <div className="foto foto-iniciales" aria-hidden="true">{inicialesDe(t.nombre)}</div>}
                     <div>
                       <div className="nombre">{t.nombre}</div>
                       <div className="meta">{t.negocio} · {t.ciudad}</div>
