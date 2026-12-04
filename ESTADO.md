@@ -1,6 +1,28 @@
 # ESTADO — MargenPro
 Última actualización: 2026-12-04 | Sesión actual: 7
 
+## ✅ Testimonios: si no hay foto, se muestra un círculo con las iniciales (2026-12-04)
+La usuaria eligió esta opción para cuando una persona no quiera dar su foto (entre 3 alternativas
+que se le presentaron). `Testimonio.foto` ahora es opcional en `Landing.tsx`; si falta, se dibuja
+un círculo con las iniciales del nombre usando los mismos colores de acento de la app (helper
+`inicialesDe()`, clase `.foto-iniciales` en `Landing.css`). `tsc` y `build` verificados limpios.
+Commit `7488243`, pusheado.
+⚠️ Pendiente: todavía no se le envió a la usuaria el mensaje de WhatsApp (ella pidió una versión
+más cercana/persuasiva para contactar desconocidos) — se entrega en esta misma sesión, después de
+este checkpoint.
+
+## 🔧 En curso: agregar medidas de centímetros y metros, SOLO en Insumos → Empaques (2026-12-04)
+La usuaria pidió esto a mitad de la tarea de testimonios (algunos empaques —lazos, papel— se
+compran por cm/m, no por peso/volumen/pieza). Investigación de arquitectura ya hecha, SIN tocar
+código todavía: hace falta tocar `src/lib/types.ts` (agregar `'cm'|'m'` a `UnidadInsumo`),
+`src/lib/appStore.tsx` (nueva familia `'longitud'`, factores de conversión, etiquetas,
+`stockBaseDesdeCantidad`, `formatearStock`), `src/lib/costeo.ts` (`costoPorUnidadBase`),
+`src/pages/app/Insumos.tsx` (el selector de unidad del formulario "nuevo insumo" solo muestra
+cm/m cuando `categoria==='empaque'`) y una migración en Supabase para el CHECK constraint de
+`insumos.unidad` (hoy no permite 'cm'/'m'). Falta decidir si el selector de "registrar compra"
+(unidad en la que se compró, independiente del formulario de creación) también se restringe por
+categoría — se le presenta el plan a la usuaria antes de tocar código, por ser multi-archivo.
+
 ## ✅ Landing: cifras simuladas corregidas a dólares + sección de testimonios preparada (2026-12-04, prompt-08)
 La tarjeta de "Torta de chocolate" en la portada y en "La app por dentro" mostraba montos en pesos
 colombianos ($84.000/$48.000/43%) que no cuadraban con el resto de la página, que habla en
