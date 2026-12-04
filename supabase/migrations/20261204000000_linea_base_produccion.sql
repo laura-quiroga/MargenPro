@@ -810,7 +810,7 @@ select cron.schedule('limpiar-facturas-abandonadas', '0 * * * *', $$select priva
 -- Job 2: quita el acceso temporal (regalo de 1-2 meses a afiliados) apenas vence, todos los días
 -- a las 9am — sin esto, el acceso "temporal" nunca se quitaría solo.
 select cron.schedule(
-  'desactivar-acceso-temporal-vencido',
+  'revocar-acceso-temporal-vencido',
   '0 9 * * *',
   $$ update public.profiles set plan = 'gratis', acceso_temporal_desde = null, acceso_temporal_hasta = null
      where plan = 'pro' and acceso_temporal_hasta is not null and acceso_temporal_hasta < now(); $$
