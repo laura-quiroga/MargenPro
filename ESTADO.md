@@ -52,7 +52,25 @@ uno por uno, en el orden que la usuaria va aprobando. Hecho hasta ahora:
   US$1.00/US$5.00 se ve correcta (antes se habría ido a US$50); en COP una cotización de $8.050
   sigue exactamente igual que siempre. Se agregaron pruebas automáticas nuevas para USD/MXN/PEN en
   `costeo.test.ts` — las 24 pruebas del proyecto pasan, `tsc` y `build` limpios.
-- Pendientes del reporte: hallazgos #3, #4, #6, #7, #8, #10, #11 y #12 — se siguen trabajando uno
+- **#4 — lo cargado en el onboarding se perdía al crear la cuenta**: una persona sin cuenta podía
+  completar el onboarding (elegir su insumo, armar su primer producto, ver el precio sugerido) y al
+  registrarse en `/login` todo eso desaparecía — "Tus recetas" e "Tus insumos" quedaban vacíos y
+  Ajustes volvía a pesos colombianos aunque hubiera elegido dólares. Se guarda ahora lo cargado en
+  el navegador mientras avanza (`src/lib/onboardingDraft.ts`, nuevo) y, apenas entra por primera vez
+  a una cuenta sin insumos ni recetas todavía, se usa esa carga para crearle su insumo y su primera
+  receta de verdad con las funciones que ya existían (`agregarInsumo`, `guardarRecetaNueva`,
+  `guardarConfigNegocio` de `appStore.tsx` — no se reescribió nada de eso) y abre la app ya en "Tus
+  recetas". Esta lógica vive en `AppLayout.tsx` (lo que envuelve toda la app interna) porque es el
+  único lugar al que llegan las 3 formas de entrar (código por correo, contraseña, Google) — Google
+  entra directo ahí sin pasar por la pantalla de `/login`, así que ponerlo en cualquier otro lado
+  habría dejado ese camino sin el arreglo. Si la cuenta ya tenía datos (no es la primera vez que
+  entra), no se toca nada — nunca se duplica. Verificado en el navegador, criterio por criterio: se
+  completó el onboarding en dólares con "Harina de trigo" y el producto "Pan casero"; al crear la
+  cuenta, la app abrió en "Tus recetas" mostrando "Pan casero" (US$1.00, 40% ganancia); "Tus
+  insumos" mostró "Harina de trigo" a US$1.20/kg (el precio exacto cargado); Ajustes mostró "Dólar
+  (USD)"; se cerró sesión y se volvió a entrar con la misma cuenta — ni la receta ni el insumo se
+  duplicaron. `tsc`, `build` y las 24 pruebas automáticas quedaron limpios.
+- Pendientes del reporte: hallazgos #3, #6, #7, #8, #10, #11 y #12 — se siguen trabajando uno
   a uno. El #11 (rotar una clave de Hotmart que quedó expuesta) y el #7 (Meta Pixel) necesitan un
   dato que solo la usuaria tiene.
 

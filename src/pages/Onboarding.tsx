@@ -8,6 +8,7 @@ import { costoPorUnidadBase } from '../lib/costeo'
 import { etiquetaUnidad, formatearMonto, nombreCantidadUnidad, precioPorUnidadDesdeCompra } from '../lib/appStore'
 import type { Moneda, UnidadInsumo } from '../lib/types'
 import { SIMBOLOS_MONEDA } from '../lib/types'
+import { guardarBorradorOnboarding } from '../lib/onboardingDraft'
 import { seleccionarTodoAlEnfocar } from '../lib/ui'
 import './Onboarding.css'
 
@@ -261,6 +262,18 @@ export default function Onboarding() {
 
   const cmp = paso === 6 ? comparacion() : null
 
+  /** Esto fue con un negocio real todavía sin cuenta — se guarda en el navegador para que, apenas
+   * se registre en /login, su insumo y su primera receta queden ya cargados en su cuenta de
+   * verdad, en vez de perderse como pasaba antes. */
+  function irAPaywall() {
+    guardarBorradorOnboarding({
+      moneda,
+      insumos: insumos.map((i) => ({ nombre: i.nombre, unidad: i.unidad, unidadesQueTrae: i.unidadesQueTrae, precio: i.precio })),
+      receta: { nombre: recetaNombre.trim() || 'Mi primer producto', margen, usos: insumos.map((_, idx) => usoInsumos[idx] || 0) },
+    })
+    navigate('/paywall')
+  }
+
   return (
     <PhoneFrame onBack={paso > 1 ? () => (paso === 5 ? volverDeReceta() : irA(paso - 1)) : undefined} progreso={{ actual: paso, total: TOTAL_PASOS }}>
       <div className="onboarding">
@@ -476,7 +489,7 @@ export default function Onboarding() {
               </div>
               <p className="sub" style={{ textAlign: 'center', marginTop: 18, fontSize: 13, maxWidth: '78%', marginLeft: 'auto', marginRight: 'auto' }}>Esto y mucho más podrás encontrar en <strong>MargenPro</strong>.</p>
             </div>
-            <div className="pantalla-footer"><button className="btn-cta" onClick={() => navigate('/paywall')}>Quiero usar todo esto →</button></div>
+            <div className="pantalla-footer"><button className="btn-cta" onClick={irAPaywall}>Quiero usar todo esto →</button></div>
           </>
         )}
       </div>

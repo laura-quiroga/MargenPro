@@ -4,6 +4,8 @@ import { useTemaOscuro } from './PhoneFrame'
 import { NOMBRE_TAMANO, useTamanoTexto } from '../lib/useTamanoTexto'
 import { logSesionIniciadaSiCorresponde } from '../lib/eventos'
 import { supabase } from '../lib/supabaseClient'
+import { useAppStore } from '../lib/appStore'
+import { borrarBorradorOnboarding, leerBorradorOnboarding } from '../lib/onboardingDraft'
 import './AppLayout.css'
 
 const TABS = [
@@ -20,6 +22,7 @@ export default function AppLayout() {
   const [avisoTamano, setAvisoTamano] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
+  const { insumos, recetas, cargandoInsumos, cargandoRecetas, cargandoConfig, cfg, modoCalculo, nombreNegocio, lineaAtencion, logoNegocio, agregarInsumo, guardarRecetaNueva, guardarConfigNegocio } = useAppStore()
   // -1 si ninguna coincide (no debería pasar dentro de /app) — así el indicador deslizante
   // sabe detrás de cuál ícono ponerse, igual que la pestaña NavLink ya marcada "activa".
   const activeIndex = TABS.findIndex((t) => (t.fin ? location.pathname === t.to : location.pathname.startsWith(t.to)))
@@ -70,6 +73,36 @@ export default function AppLayout() {
     revisarAcceso()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Si esta persona hizo el onboarding sin cuenta (insumo + producto + precio) y acaba de
+  // registrarse, su carga queda guardada en el navegador (ver onboardingDraft.ts) — apenas su
+  // cuenta nueva carga vacía (sin insumos ni recetas todavía), se usa esa carga para crearle su
+  // primer insumo y su primera receta de verdad, en vez de perderla. Si la cuenta YA tiene datos
+  // (no es la primera vez que entra), no se toca nada — nunca se duplica.
+  const yaIntentoAdopcion = useRef(false)
+  useEffect(() => {
+    if (yaIntentoAdopcion.current) return
+    if (cargandoInsumos || cargandoRecetas || cargandoConfig) return
+    if (insumos.length > 0 || recetas.length > 0) return
+    const borrador = leerBorradorOnboarding()
+    if (!borrador) return
+    yaIntentoAdopcion.current = true
+    borrarBorradorOnboarding()
+    async function adoptar(borrador: NonNullable<ReturnType<typeof leerBorradorOnboarding>>) {
+      const insumosCreados: { id: string }[] = []
+      for (const ins of borrador.insumos) {
+        const nuevo = await agregarInsumo({ nombre: ins.nombre, unidad: ins.unidad, unidadesQueTrae: ins.unidadesQueTrae, precio: ins.precio, categoria: 'ingrediente' })
+        if (nuevo) insumosCreados.push(nuevo)
+      }
+      if (!insumosCreados.length) return
+      const insumosUsados = insumosCreados.map((ins, idx) => ({ insumoId: ins.id, cantidadGramosOPiezas: borrador.receta.usos[idx] || 0 }))
+      await guardarRecetaNueva({ nombre: borrador.receta.nombre, margen: borrador.receta.margen, horas: 0, unidades: 1, esSubreceta: false, incluirManoDeObraEnSencillo: false, insumosUsados, subrecetasUsadas: [] })
+      await guardarConfigNegocio({ cfg, modoCalculo, moneda: borrador.moneda, nombreNegocio, lineaAtencion, logoNegocio })
+      navigate('/app/recetas')
+    }
+    adoptar(borrador)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cargandoInsumos, cargandoRecetas, cargandoConfig, insumos.length, recetas.length])
 
   return (
     <div className="app-interna">
