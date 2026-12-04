@@ -1,4 +1,6 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { registrarCambioDePantalla } from './lib/meta-pixel'
 import Landing from './pages/Landing'
 import Onboarding from './pages/Onboarding'
 import Paywall from './pages/Paywall'
@@ -30,11 +32,27 @@ import AdminNegocio from './pages/admin/Negocio'
 import AdminIA from './pages/admin/IA'
 import AdminErrores from './pages/admin/Errores'
 
+// El script base de index.html ya cuenta la primera carga — este componente solo avisa los
+// cambios de pantalla QUE VIENEN DESPUÉS (por eso se salta el primer render con esYaCargo).
+function PixelDeCambioDePantalla() {
+  const location = useLocation()
+  const esYaCargo = useRef(false)
+  useEffect(() => {
+    if (esYaCargo.current) {
+      registrarCambioDePantalla()
+    } else {
+      esYaCargo.current = true
+    }
+  }, [location.pathname])
+  return null
+}
+
 function App() {
   return (
     <ErrorBoundary>
       <OfflineBanner />
       <BrowserRouter>
+        <PixelDeCambioDePantalla />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/onboarding" element={<Onboarding />} />

@@ -9,6 +9,7 @@ import { etiquetaUnidad, formatearMonto, nombreCantidadUnidad, precioPorUnidadDe
 import type { Moneda, UnidadInsumo } from '../lib/types'
 import { SIMBOLOS_MONEDA } from '../lib/types'
 import { guardarBorradorOnboarding } from '../lib/onboardingDraft'
+import { registrarResultadoOnboarding } from '../lib/meta-pixel'
 import { seleccionarTodoAlEnfocar } from '../lib/ui'
 import './Onboarding.css'
 
@@ -225,6 +226,7 @@ export default function Onboarding() {
     const costoBase = costoInsumo
     const precioSugerido = costoBase / (1 - margen / 100)
     setResultado({ costoBase, precioSugerido })
+    registrarResultadoOnboarding()
     if (precioActual && precioActual >= precioSugerido) {
       // Se retrasa hasta que termine el fundido de entrada de la pantalla (.entrada, 450ms) —
       // si no, el confeti cae mientras la pantalla todavía está apareciendo y se ve apagado.

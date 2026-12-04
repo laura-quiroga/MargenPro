@@ -4,6 +4,7 @@ import PhoneFrame from '../components/PhoneFrame'
 import { Toast, useToast } from '../components/Toast'
 import { supabase } from '../lib/supabaseClient'
 import { borrarIntentoDeCompra, enlacePagoPara, leerIntentoDeCompra } from '../lib/hotmart'
+import { registrarInicioDePago } from '../lib/meta-pixel'
 import './Login.css'
 
 const IconoAviso = () => (
@@ -121,7 +122,7 @@ export default function Login() {
             <p className="sub" style={{ textAlign: 'center', fontSize: '13.5px', fontWeight: 700, marginBottom: 18 }}>
               Importante: usa este mismo correo ahí → {correoParaPagar}
             </p>
-            <a className="btn-cta" style={{ textAlign: 'center', textDecoration: 'none' }} href={enlacePago} target="_blank" rel="noopener noreferrer" onClick={() => navigate('/app')}>
+            <a className="btn-cta" style={{ textAlign: 'center', textDecoration: 'none' }} href={enlacePago} target="_blank" rel="noopener noreferrer" onClick={() => { registrarInicioDePago(); navigate('/app') }}>
               Continuar a pagar →
             </a>
             <button className="btn-texto" onClick={() => navigate('/app')}>Prefiero hacerlo después, llévame a la app</button>
