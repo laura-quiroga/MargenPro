@@ -2074,6 +2074,10 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   Cotizaciones) — cambio puramente numérico, cero JSX/CSS/layout nuevo, y de todas formas
   `Recetas.tsx` no es `Landing.tsx` ni toca su render. Mismo falso positivo de siempre, el veredicto
   36/40·16/20·19/20 sigue vigente.
+  ⚠️ Nota (2026-12-04, prompt-06 subrecetas tandas→unidades): se tocaron `types.ts`, `costeo.ts`,
+  `appStore.tsx` y `Recetas.tsx` — el formulario de subrecetas cambió texto/valor de un campo
+  dentro de la pantalla de Recetas, ninguno es `Landing.tsx` ni toca su JSX/CSS. Mismo falso
+  positivo, el veredicto 36/40·16/20·19/20 sigue vigente.
 - [veredicto:onboarding] (2026-12-03, mismo hallazgo #4): se tocó `Onboarding.tsx` esta vuelta,
   pero el único cambio fue que el botón del paso 7 ("Quiero usar todo esto →") ahora guarda un
   borrador en el navegador antes de navegar a `/paywall` — cero cambios de JSX, texto, layout o
