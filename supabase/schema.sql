@@ -104,7 +104,7 @@ create table public.receta_insumos (
   receta_id     uuid not null references public.recetas(id) on delete cascade,
   insumo_id     uuid references public.insumos(id) on delete restrict,
   subreceta_id  uuid references public.recetas(id) on delete cascade,
-  cantidad_base numeric not null check (cantidad_base > 0), -- gramos/ml/piezas del insumo, o tandas de la subreceta
+  cantidad_base numeric not null check (cantidad_base > 0), -- gramos/ml/piezas del insumo, o unidades usadas de la subreceta
   created_at    timestamptz not null default now(),
   constraint receta_insumos_uno_u_otro check (
     (insumo_id is not null and subreceta_id is null) or (insumo_id is null and subreceta_id is not null)

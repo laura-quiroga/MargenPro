@@ -2233,6 +2233,17 @@ subreceta "Masa" que rinde 9 y cuesta $9.000 en total da $1.000 con 1 unidad usa
 unidades usadas; la palabra "tandas" ya no aparece en ningún formulario; `tsc`, `build` y los 24
 tests siguen limpios. Cuenta de prueba borrada al cerrar.
 
+**Revisión profunda posterior (2026-12-04, mismo día, pedida de nuevo por el usuario):** un
+subagente en segundo plano hizo una auditoría de solo lectura enfocada en este cambio — grep
+exhaustivo de "tandas" en todo `src/` y `supabase/` (solo quedaba un comentario SQL desactualizado,
+ya corregido), confirmó que `Cotizaciones.tsx` usa la misma función `costear()` ya arreglada (no
+tiene su propia lógica de subrecetas), confirmó que `sub.unidades || 1` evita la división por cero,
+y repitió `tsc`/`build`/`test` limpios. En paralelo se probó en vivo el camino que faltaba: cotizar
+una receta que usa una subreceta (no solo verla en Recetas) — con 3 unidades de la subreceta de
+$9.000/9, Recetas y Cotizar mostraron el mismo $6.000 (50% margen), cruzado y consistente entre las
+dos pantallas. Sin hallazgos reales; se corrigió el comentario cosmético de `schema.sql:107`
+("tandas de la subreceta" → "unidades usadas de la subreceta"). Cuentas de prueba borradas.
+
 ## Notas para la próxima sesión
 - FICHA-MODELO y FICHA-MERCADO quedaron en BORRADOR por falta de herramientas de esta sesión (Sensor Tower, Ads Library, datos de pago verificados) — no bloquea avanzar, pero revisar si se consigue más evidencia antes de fijar precio final
 - Confirmar el plazo de garantía (ya es propio de MargenPro, 14 días, no depende de Hotmart) sigue siendo configurable al crear el producto real en Hotmart — revisar cuando el usuario abra su cuenta.
