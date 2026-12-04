@@ -2034,6 +2034,10 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   (sin tocar en esta vuelta, solo leído). Ninguno de los tres cambia una sola línea de JSX/CSS de
   `Landing.tsx`/`Landing.css`. Mismo falso positivo documentado arriba — el veredicto
   36/40·16/20·19/20 sigue vigente, no hace falta re-renderizar ni re-lanzar el revisor por esto.
+  ⚠️ Nota (2026-12-03, misma noche, revisión de regresión pedida por la usuaria): se volvió a tocar
+  `AppLayout.tsx` para que el borrador del onboarding no se pierda si se corta la conexión a mitad
+  de camino — de nuevo, cero JSX/CSS nuevo, es lógica interna invisible en pantalla. Mismo falso
+  positivo, el veredicto de la landing sigue vigente sin cambios.
 - [veredicto:onboarding] (2026-12-03, mismo hallazgo #4): se tocó `Onboarding.tsx` esta vuelta,
   pero el único cambio fue que el botón del paso 7 ("Quiero usar todo esto →") ahora guarda un
   borrador en el navegador antes de navegar a `/paywall` — cero cambios de JSX, texto, layout o
