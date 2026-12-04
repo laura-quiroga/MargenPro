@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useAppStore } from '../../lib/appStore'
 import { redondearPrecioVenta } from '../../lib/costeo'
 import { Toast, useToast } from '../../components/Toast'
-import InfoTooltip from '../../components/InfoTooltip'
 import { Confetti, useConfeti } from '../../components/Confetti'
 import { generarImagenCotizacion } from '../../lib/imagenCotizacion'
 import { logEvent } from '../../lib/eventos'
@@ -86,7 +85,7 @@ interface FilaCotizacion {
 }
 
 export default function Cotizaciones() {
-  const { recetas: todasLasRecetas, cotizaciones, cargandoCotizaciones, crearCotizacion, cambiarEstadoCotizacion, eliminarCotizacion, money, costearReal, costearSimple, ajustarInventarioPorVenta, logoNegocio, nombreNegocio, lineaAtencion, plan, moneda } = useAppStore()
+  const { recetas: todasLasRecetas, cotizaciones, cargandoCotizaciones, crearCotizacion, cambiarEstadoCotizacion, eliminarCotizacion, money, costear, modoCalculo, ajustarInventarioPorVenta, logoNegocio, nombreNegocio, lineaAtencion, plan, moneda } = useAppStore()
   // Una subreceta/adicional nunca se vende sola — solo las recetas completas se cotizan.
   const recetas = todasLasRecetas.filter((r) => !r.esSubreceta)
   const { toast, mostrarToast } = useToast()
@@ -97,10 +96,6 @@ export default function Cotizaciones() {
 
   const [cliente, setCliente] = useState('')
   const [filas, setFilas] = useState<FilaCotizacion[]>([])
-  // Por defecto NO se incluyen los gastos fijos/variables (decisión del usuario, 2026-11-29:
-  // revierte la de 2026-11-21/23) — el precio sale limpio con solo insumos y margen, y el dueño
-  // prende el interruptor cuando quiera cotizar con sus costos reales ya incluidos.
-  const [incluirGastosReales, setIncluirGastosReales] = useState(false)
   const [telefono, setTelefono] = useState('')
   const [preview, setPreview] = useState<PreviewCotizacion | null>(null)
   const [confettiIdx, setConfettiIdx] = useState<number | null>(null)
@@ -144,21 +139,20 @@ export default function Cotizaciones() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // El usuario decide con el botón si esta cotización incluye sus gastos fijos/variables o no
-  // (sin importar el modo elegido en Ajustes) — así puede comparar a propósito. Se costea con
-  // el tamaño de tanda PROPIO de cada receta (así los insumos usados son correctos) y luego se
-  // escala el precio por unidad a la cantidad real que pidió el cliente — puede ser distinta al
-  // tamaño de tanda (ej. la receta rinde 5 pero el cliente quiere 12). El monto de cada producto
-  // se redondea hacia arriba — en COP al múltiplo de $50 más cercano; en monedas con centavos
-  // (USD/MXN/PEN), al centavo más cercano (ver redondearPrecioVenta en costeo.ts).
+  // Sigue siempre el modo elegido en Ajustes (Configuración) — así el precio de un producto es
+  // idéntico al que muestra Recetas para esa misma receta, sin un interruptor propio que lo pueda
+  // desviar. Se costea con el tamaño de tanda PROPIO de cada receta (así los insumos usados son
+  // correctos) y luego se escala el precio por unidad a la cantidad real que pidió el cliente —
+  // puede ser distinta al tamaño de tanda (ej. la receta rinde 5 pero el cliente quiere 12). El
+  // monto de cada producto se redondea hacia arriba — en COP al múltiplo de $50 más cercano; en
+  // monedas con centavos (USD/MXN/PEN), al centavo más cercano (ver redondearPrecioVenta en costeo.ts).
   function calcularItems(): ItemPreview[] | null {
-    const costearElegido = incluirGastosReales ? costearReal : costearSimple
     const items: ItemPreview[] = []
     for (const f of filas) {
       const cantidadNum = parseFloat(f.cantidad) || 0
       if (cantidadNum <= 0) return null
       const receta = recetas.find((r) => r.nombre === f.producto)
-      const calc = receta ? costearElegido(receta.insumosUsados, receta.margen, receta.horas, receta.unidades, receta.incluirManoDeObraEnSencillo, receta.subrecetasUsadas) : null
+      const calc = receta ? costear(receta.insumosUsados, receta.margen, receta.horas, receta.unidades, receta.incluirManoDeObraEnSencillo, receta.subrecetasUsadas) : null
       const precioPorUnidad = calc ? calc.precioPorUnidad : 20000
       items.push({ recetaId: receta?.id, producto: f.producto, cantidad: cantidadNum, monto: redondearPrecioVenta(precioPorUnidad * cantidadNum, moneda) })
     }
@@ -363,16 +357,31 @@ export default function Cotizaciones() {
     .filter(({ c }) => filtro === 'todas' || c.estado === filtro)
 
   if (vista === 'nueva') {
-    function montoVivoFila(f: FilaCotizacion): number | null {
+    // Desglose en 3 partes que suma EXACTO al monto ya redondeado de la fila: lo que de verdad
+    // costó (insumos + tiempo + gastos del negocio, 0 en modo simple) y lo que queda de ganancia
+    // se calcula por diferencia — así nunca hay un centavo de descuadre contra el precio mostrado.
+    function calcularFila(f: FilaCotizacion): { monto: number; insumosYTiempo: number; gastosNegocio: number; ganancia: number } | null {
       const cantidadNum = parseFloat(f.cantidad) || 0
       if (cantidadNum <= 0) return null
       const receta = recetas.find((r) => r.nombre === f.producto)
-      const calc = receta ? (incluirGastosReales ? costearReal : costearSimple)(receta.insumosUsados, receta.margen, receta.horas, receta.unidades, receta.incluirManoDeObraEnSencillo, receta.subrecetasUsadas) : null
-      const precioPorUnidad = calc ? calc.precioPorUnidad : 20000
-      return redondearPrecioVenta(precioPorUnidad * cantidadNum, moneda)
+      if (!receta) return { monto: redondearPrecioVenta(20000 * cantidadNum, moneda), insumosYTiempo: 0, gastosNegocio: 0, ganancia: 0 }
+      const calc = costear(receta.insumosUsados, receta.margen, receta.horas, receta.unidades, receta.incluirManoDeObraEnSencillo, receta.subrecetasUsadas)
+      const factor = cantidadNum / receta.unidades
+      const monto = redondearPrecioVenta(calc.precioPorUnidad * cantidadNum, moneda)
+      // costoBase ya excluye tu tiempo si "incluir mi tiempo" estaba apagado en modo simple — por
+      // eso se resta de ahí (y no se suma costoManoDeObra directo, que no respeta ese interruptor).
+      const gastosNegocio = (calc.costoFijoAsignado + calc.costoVariableAsignado) * factor
+      const insumosYTiempo = calc.costoBase * factor - gastosNegocio
+      return { monto, insumosYTiempo, gastosNegocio, ganancia: monto - insumosYTiempo - gastosNegocio }
     }
-    const montosVivos = filas.map(montoVivoFila)
-    const totalVivo = montosVivos.some((m) => m === null) ? null : montosVivos.reduce<number>((acc, m) => acc + (m ?? 0), 0)
+    const filasCalc = filas.map(calcularFila)
+    const montosVivos = filasCalc.map((c) => c?.monto ?? null)
+    const totalVivo = filasCalc.some((c) => c === null) ? null : filasCalc.reduce<number>((acc, c) => acc + (c?.monto ?? 0), 0)
+    const desgloseVivo = filasCalc.some((c) => c === null) ? null : {
+      insumosYTiempo: filasCalc.reduce<number>((acc, c) => acc + (c?.insumosYTiempo ?? 0), 0),
+      gastosNegocio: filasCalc.reduce<number>((acc, c) => acc + (c?.gastosNegocio ?? 0), 0),
+      ganancia: filasCalc.reduce<number>((acc, c) => acc + (c?.ganancia ?? 0), 0),
+    }
     return (
       <>
         <button className="btn-atras-sub" onClick={() => setVista('lista')}><IconoVolver />Cotizaciones</button>
@@ -385,14 +394,11 @@ export default function Cotizaciones() {
               <label>Nombre del cliente</label>
               <input value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Ej: Juliana Restrepo" />
             </div>
-            <div className="fila-config" style={{ marginBottom: 6 }}>
-              <div className="txt"><div className="n">Incluir mis costos fijos y variables<InfoTooltip texto="Prendido: el precio de este pedido ya cubre tu arriendo, sueldo y demás gastos del mes — lo recomendado, para no cobrar de menos. Apagado: el precio solo cubre tus insumos y tu margen — útil solo si quieres comparar, no para cobrarle al cliente." /></div><div className="d">Para saber tu ganancia real de este pedido</div></div>
-              <button className={`toggle-switch${incluirGastosReales ? ' on' : ''}`} onClick={() => setIncluirGastosReales((v) => !v)} aria-label="Incluir mis costos fijos y variables"><span /></button>
-            </div>
             <p className="ayuda-campo" style={{ marginBottom: 16 }}>
-              {incluirGastosReales
-                ? 'Así sabes REALMENTE cuánto ganas con este precio, incluyendo lo que gastas en arriendo, sueldo y demás — para no vender a pérdida sin darte cuenta.'
-                : 'Sin tus costos fijos y variables, este precio solo cubre los insumos y tu margen — puede no alcanzarte para cubrir arriendo, sueldo y demás. Actívalo para ver tu ganancia neta real.'}
+              {modoCalculo === 'real'
+                ? 'Este precio ya incluye tus gastos reales (arriendo y demás), porque así lo configuraste en '
+                : 'Este precio solo cubre insumos y tu margen — para que incluya tu arriendo y demás gastos, actívalo en '}
+              <Link to="/app/ajustes" style={{ color: 'var(--accent)', fontWeight: 700, textDecoration: 'underline' }}>Configuración</Link>.
             </p>
             <h3 style={{ fontSize: 14, marginBottom: 10 }}>¿Qué le vas a cobrar?</h3>
             {filas.map((f, idx) => (
@@ -418,6 +424,13 @@ export default function Cotizaciones() {
               <div className="tarjeta" style={{ margin: '16px 0', padding: '12px 16px' }}>
                 <p style={{ fontSize: 12, color: 'var(--text-2)' }}>Le vas a cobrar en total</p>
                 <p style={{ fontWeight: 800, fontSize: 22 }}>{money(totalVivo)}</p>
+                {desgloseVivo && (
+                  <div className="desglose-costo" style={{ marginTop: 10 }}>
+                    <div className="fila"><span>Insumos y tu tiempo</span><span>{money(desgloseVivo.insumosYTiempo)}</span></div>
+                    <div className="fila"><span>Tus gastos del negocio</span><span>{money(desgloseVivo.gastosNegocio)}</span></div>
+                    <div className="fila"><span>Tu ganancia</span><span>{money(desgloseVivo.ganancia)}</span></div>
+                  </div>
+                )}
               </div>
             )}
             <div className="campo">

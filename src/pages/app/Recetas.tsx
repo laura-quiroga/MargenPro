@@ -535,6 +535,22 @@ export default function Recetas() {
             {resultado.unidades > 1 && (
               <div className="por-unidad">Por unidad: cuesta {money(resultado.calc.costoPorUnidad)} · cóbrala en <span>{money(resultado.calc.precioPorUnidad)}</span></div>
             )}
+            {(() => {
+              // Mismo desglose de 3 líneas en Recetas y en Cotizaciones, para el mismo precio —
+              // suma exacto porque "gastos del negocio" sale de los campos ya calculados y
+              // "insumos y tu tiempo" se obtiene por diferencia contra costoBase (así respeta si
+              // "incluir mi tiempo" estaba apagado en modo simple, sin tener que repetir esa lógica).
+              const gastosNegocio = resultado.calc.costoFijoAsignado + resultado.calc.costoVariableAsignado
+              const insumosYTiempo = resultado.calc.costoBase - gastosNegocio
+              const ganancia = resultado.calc.precioSugerido - resultado.calc.costoBase
+              return (
+                <div className="desglose-costo" style={{ marginTop: 10 }}>
+                  <div className="fila"><span>Insumos y tu tiempo</span><span>{money(insumosYTiempo)}</span></div>
+                  <div className="fila"><span>Tus gastos del negocio</span><span>{money(gastosNegocio)}</span></div>
+                  <div className="fila"><span>Tu ganancia</span><span>{money(ganancia)}</span></div>
+                </div>
+              )
+            })()}
             {modoCalculo === 'real' && (
               <div className="desglose-costo">
                 <div className="fila"><span>Insumos</span><span>{money(resultado.calc.costoInsumos)}</span></div>

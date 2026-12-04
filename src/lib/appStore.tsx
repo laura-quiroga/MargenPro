@@ -267,6 +267,9 @@ interface AppContextValue {
   eliminarCotizacion: (id: string) => Promise<boolean>
   cfg: ConfigNegocio
   modoCalculo: 'simple' | 'real'
+  /** true si esta cuenta ya guardó alguna vez su configuración de gastos en Supabase — false si
+   * `cfg` todavía son solo los valores por defecto en memoria (nunca elegidos por el usuario). */
+  configGuardada: boolean
   moneda: Moneda
   /** 'gratis': hasta 3 recetas activas, sin escaneo de factura, cotizaciones sin logo.
    * 'pro': todo ilimitado + escaneo de factura (30/mes) + logo en cotizaciones. Hoy TODA cuenta
@@ -354,6 +357,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   const [cargandoCotizaciones, setCargandoCotizaciones] = useState(true)
   const [cfg, setCfg] = useState<ConfigNegocio>({ fijoPct: 20, variablePct: 0, valorHora: 8000 })
   const [modoCalculo, setModoCalculo] = useState<'simple' | 'real'>('simple')
+  const [configGuardada, setConfigGuardada] = useState(false)
   const [moneda, setMoneda] = useState<Moneda>('COP')
   const [mesActualIdx, setMesActualIdx] = useState(0)
   const [logoNegocio, setLogoNegocioState] = useState<string | null>(null)
@@ -422,6 +426,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
         setNombreNegocioState(data.nombre_negocio as string)
         setLineaAtencionState((data.linea_atencion as string) ?? '')
         setLogoNegocioState((data.logo_negocio_url as string) ?? null)
+        setConfigGuardada(true)
       } else {
         // Cuenta nueva, sin fila todavía: arranca con la moneda que corresponde a su región
         // en vez de asumir siempre pesos colombianos — se guarda recién cuando el usuario toque
@@ -736,6 +741,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     if (error) return false
     setCfg(datos.cfg)
     setModoCalculo(datos.modoCalculo)
+    setConfigGuardada(true)
     setMoneda(datos.moneda)
     setNombreNegocioState(datos.nombreNegocio)
     setLineaAtencionState(datos.lineaAtencion)
@@ -796,6 +802,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     eliminarCotizacion,
     cfg,
     modoCalculo,
+    configGuardada,
     moneda,
     plan,
     cargandoPlan,
@@ -825,7 +832,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     cargandoConfig,
     guardarConfigNegocio,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [insumos, recetas, cargandoRecetas, cotizaciones, cargandoCotizaciones, cfg, modoCalculo, moneda, plan, cargandoPlan, mesActualIdx, cargandoInsumos, logoNegocio, nombreNegocio, lineaAtencion, cargandoConfig, comprasTodas])
+  }), [insumos, recetas, cargandoRecetas, cotizaciones, cargandoCotizaciones, cfg, modoCalculo, configGuardada, moneda, plan, cargandoPlan, mesActualIdx, cargandoInsumos, logoNegocio, nombreNegocio, lineaAtencion, cargandoConfig, comprasTodas])
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }

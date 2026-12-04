@@ -85,6 +85,32 @@ uno por uno, en el orden que la usuaria va aprobando. Hecho hasta ahora:
   también en producción) y que la cotización en pesos colombianos sigue redondeando exactamente
   igual que siempre ($8.050). `tsc`, `build` y las 24 pruebas siguen limpios. Cuenta de prueba
   borrada al terminar.
+- **"gastos reales confuso" (2026-12-03)** — 5 problemas reales en el modo avanzado de costeo:
+  (1) había DOS interruptores independientes para lo mismo ("Usar mis gastos reales" en Ajustes
+  y "Incluir mis costos fijos y variables" en Cotizaciones, con su propio estado y forzando
+  `costearReal`/`costearSimple` sin mirar el modo global) — se quitó el de Cotizaciones; ahora
+  usa siempre `costear()` (el que sigue el modo de Ajustes) y muestra una línea con el modo activo
+  + link a Configuración. (2) Una cuenta que nunca guardó sus gastos podía terminar aplicando un
+  20% de costo fijo fantasma (el valor por defecto en memoria de `appStore.tsx`, nunca pensado
+  como un número real) porque nada distinguía "nunca configurado" de "configurado en 20%" — se
+  agregó `configGuardada` al store (true solo si ya existe una fila en `config_negocio`) y en
+  Ajustes, al prender el interruptor por primera vez sin config guardada, las barras de % arrancan
+  en 0 en vez de heredar el 20%/0% fantasma; nada se aplica a ningún precio hasta tocar "Guardar
+  cambios". (3) y (4): el ejemplo de Ajustes sumaba 20%+40%=60% ANTES de sumar el margen (se pasaba
+  de la regla de 60-65% con margen incluido) y encima el texto metía "tu sueldo fijo" dentro de
+  costo fijo, duplicando lo que ya cubre "¿cuánto vale tu hora de trabajo?" — el ejemplo ahora usa
+  15% fijo + 10% variable + 35% margen = 60% (si incluye el margen) y el texto aclara que el propio
+  sueldo va en "valor de tu hora", no en costo fijo. (5) Recetas y Cotizaciones podían mostrar un
+  precio distinto para el mismo producto (por el punto 1) — ya resuelto al compartir `costear()` —
+  y se agregó, debajo del precio en AMBAS pantallas, un desglose de 3 líneas que suma EXACTO al
+  total ("Insumos y tu tiempo", "Tus gastos del negocio", "Tu ganancia" — la ganancia sale por
+  diferencia contra `costoBase`, así nunca hay un peso de descuadre por redondeo). El modo simple
+  no cambió su fórmula ni un número (`costeo.ts` intacto). Verificado en el navegador con 2 cuentas
+  de prueba desechables (creadas y borradas por SQL directo): cuenta nunca configurada → al prender
+  el interruptor las barras mostraron 0%/0% y nada cambió hasta guardar; cuenta con 15%/10%/35% →
+  una receta con $4.000 de insumos dio exactamente $10.000 en Recetas Y en Cotizaciones, con el
+  desglose $4.000 + $2.500 + $3.500 en ambas pantallas. `tsc`, `build` y las 24 pruebas automáticas
+  quedaron limpios.
 - Pendientes del reporte: hallazgos #3, #6, #7, #8, #10, #11 y #12 — se siguen trabajando uno
   a uno. El #11 (rotar una clave de Hotmart que quedó expuesta) y el #7 (Meta Pixel) necesitan un
   dato que solo la usuaria tiene.

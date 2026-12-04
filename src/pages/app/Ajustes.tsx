@@ -92,25 +92,32 @@ export default function Ajustes() {
       <p style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 12 }}>Opcional — si no lo llenas, seguimos con el cálculo simple: tu precio solo cuenta lo que gastas en insumos (y tu tiempo de trabajo, si lo activas en cada receta). Si lo llenas, pasamos al cálculo avanzado: además de insumos y tu tiempo, se reparte en el precio una parte de tu arriendo y demás gastos fijos — tus precios van a ser más exactos.</p>
 
       <div className="fila-config">
-        <div className="txt"><div className="n">Usar mis gastos reales<InfoTooltip texto="Si lo prendes, cada precio ya incluye tu arriendo, sueldo y demás gastos del mes (lo que configuras abajo) — útil si quieres saber tu ganancia real de una vez. Si lo apagas, el precio solo cubre tus insumos y tu margen — más rápido, pero no te dice si de verdad te alcanza para todo." /></div><div className="d">En vez del cálculo simple</div></div>
-        <button className={`toggle-switch${modoReal ? ' on' : ''}`} onClick={() => setModoCalculoLocal(modoReal ? 'simple' : 'real')} aria-label="Usar mis gastos reales"><span /></button>
+        <div className="txt"><div className="n">Usar mis gastos reales<InfoTooltip texto="Si lo prendes, cada precio ya incluye tu arriendo y demás gastos del mes (lo que configuras abajo) — útil si quieres saber tu ganancia real de una vez. Si lo apagas, el precio solo cubre tus insumos y tu margen — más rápido, pero no te dice si de verdad te alcanza para todo." /></div><div className="d">En vez del cálculo simple</div></div>
+        <button className={`toggle-switch${modoReal ? ' on' : ''}`} onClick={() => {
+          // Si esta cuenta nunca guardó sus % de gastos, el 20%/0% que trae cfgLocal es solo el
+          // valor por defecto en memoria (nunca elegido por el usuario) — al prender el
+          // interruptor por primera vez, las barras arrancan en 0 para que la persona tenga que
+          // poner sus propios números antes de que algo se aplique a un precio.
+          if (!modoReal && !store.configGuardada) setCfgLocal((c) => ({ ...c, fijoPct: 0, variablePct: 0 }))
+          setModoCalculoLocal(modoReal ? 'simple' : 'real')
+        }} aria-label="Usar mis gastos reales"><span /></button>
       </div>
 
       {modoReal && (
         <div style={{ paddingTop: 14 }}>
           <div className="tarjeta" style={{ marginBottom: 18 }}>
             <p style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 8 }}>¿No sabes qué porcentaje poner? Un ejemplo con números:</p>
-            <p style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 8 }}>El mes pasado vendiste <strong>$5.000.000</strong> y pagaste <strong>$1.000.000</strong> de <strong>costo fijo</strong> — arriendo, tu sueldo fijo y servicios (luz, agua, internet): lo que pagas siempre, vendas mucho o poco.</p>
-            <p style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 10 }}>La cuenta: divides lo que pagaste entre lo que vendiste — <strong>$1.000.000 ÷ $5.000.000 = 0,20</strong>, o sea <strong>20%</strong>. Pon la primera barra (costo fijo) ahí.</p>
-            <p style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 8 }}>Y en <strong>costo variable</strong> — domicilios, comisiones de pago, publicidad: lo que sube o baja según cuánto vendas — pagaste <strong>$2.000.000</strong>.</p>
-            <p style={{ fontSize: 12.5, color: 'var(--text-2)' }}>Misma cuenta: <strong>$2.000.000 ÷ $5.000.000 = 0,40</strong>, o sea <strong>40%</strong>. Pon la segunda barra (costo variable) ahí.</p>
+            <p style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 8 }}>El mes pasado vendiste <strong>$5.000.000</strong> y pagaste <strong>$750.000</strong> de <strong>costo fijo</strong> — arriendo y servicios (luz, agua, internet): lo que pagas siempre, vendas mucho o poco. Tu propio trabajo no va aquí — eso ya lo cuentas abajo en "¿cuánto vale tu hora?".</p>
+            <p style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 10 }}>La cuenta: divides lo que pagaste entre lo que vendiste — <strong>$750.000 ÷ $5.000.000 = 0,15</strong>, o sea <strong>15%</strong>. Pon la primera barra (costo fijo) ahí.</p>
+            <p style={{ fontSize: 12.5, color: 'var(--text-2)', marginBottom: 8 }}>Y en <strong>costo variable</strong> — domicilios, comisiones de pago, publicidad: lo que sube o baja según cuánto vendas — pagaste <strong>$500.000</strong>.</p>
+            <p style={{ fontSize: 12.5, color: 'var(--text-2)' }}>Misma cuenta: <strong>$500.000 ÷ $5.000.000 = 0,10</strong>, o sea <strong>10%</strong>. Pon la segunda barra (costo variable) ahí. Con un margen de ganancia del 35% en tus recetas, la suma queda en 15% + 10% + 35% = <strong>60%</strong> — justo en el límite sano de la siguiente nota.</p>
           </div>
 
           <div className="slider-wrap">
-            <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-2)' }}>% de tus ventas que se va en arriendo, sueldo y servicios <span style={{ color: 'var(--text-2)', fontWeight: 400 }}>(costo fijo)</span></label>
+            <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-2)' }}>% de tus ventas que se va en arriendo y servicios <span style={{ color: 'var(--text-2)', fontWeight: 400 }}>(costo fijo)</span></label>
             <div className="slider-valor">{cfgLocal.fijoPct}%</div>
             <input type="range" min={0} max={40} value={cfgLocal.fijoPct} onChange={(e) => setCfgLocal((c) => ({ ...c, fijoPct: parseInt(e.target.value, 10) }))} />
-            <p className="ayuda-campo" style={{ marginTop: 6 }}>Costo fijo: lo que pagas siempre, vendas mucho o poco (arriendo, sueldo fijo, servicios).</p>
+            <p className="ayuda-campo" style={{ marginTop: 6 }}>Costo fijo: lo que pagas siempre, vendas mucho o poco (arriendo, servicios) — tu propio sueldo NO va aquí, va en "¿cuánto vale tu hora de trabajo?" de abajo.</p>
           </div>
 
           <div className="slider-wrap">
