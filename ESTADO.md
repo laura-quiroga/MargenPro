@@ -2209,6 +2209,11 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   JSX/CSS nuevo) y `Login.tsx`/`Onboarding.tsx` (una línea de evento de Meta cada una, dentro del
   mismo botón/flujo ya existente, sin cambiar texto ni layout). Ninguno es `Landing.tsx` ni toca su
   render. Mismo falso positivo, el veredicto 36/40·16/20·19/20 sigue vigente.
+  ⚠️ Nota (2026-12-04, prompt-09/prompt-10): se tocaron `App.tsx` y `AdminLayout.tsx` (una ruta y
+  un ítem de navegación nuevos para la pantalla `/admin/pagos-sin-cuenta`) y, en prompt-10, no se
+  tocó ningún `.tsx` en absoluto (solo se leyó la base de datos y se escribieron archivos de
+  `supabase/`). Ninguno de los dos toca `Landing.tsx`/`Landing.css`. Mismo falso positivo, el
+  veredicto 36/40·16/20·19/20 sigue vigente.
 - [veredicto:onboarding] (2026-12-03, mismo hallazgo #4): se tocó `Onboarding.tsx` esta vuelta,
   pero el único cambio fue que el botón del paso 7 ("Quiero usar todo esto →") ahora guarda un
   borrador en el navegador antes de navegar a `/paywall` — cero cambios de JSX, texto, layout o
