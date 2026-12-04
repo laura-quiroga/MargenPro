@@ -2069,6 +2069,11 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   ni usa nada de `cfg`/`modoCalculo`/`configGuardada` — ese cambio no le toca ni una línea de
   render. Los otros archivos de este arreglo (`Ajustes.tsx`, `Cotizaciones.tsx`, `Recetas.tsx`) no
   son la landing. Mismo falso positivo, el veredicto 36/40·16/20·19/20 sigue vigente.
+  ⚠️ Nota (2026-12-03, revisión profunda de regresión, hallazgo del redondeo): se tocó
+  `Recetas.tsx` (se agregó `redondearPrecioVenta` a 4 cifras ya existentes, para que coincidan con
+  Cotizaciones) — cambio puramente numérico, cero JSX/CSS/layout nuevo, y de todas formas
+  `Recetas.tsx` no es `Landing.tsx` ni toca su render. Mismo falso positivo de siempre, el veredicto
+  36/40·16/20·19/20 sigue vigente.
 - [veredicto:onboarding] (2026-12-03, mismo hallazgo #4): se tocó `Onboarding.tsx` esta vuelta,
   pero el único cambio fue que el botón del paso 7 ("Quiero usar todo esto →") ahora guarda un
   borrador en el navegador antes de navegar a `/paywall` — cero cambios de JSX, texto, layout o
@@ -2081,6 +2086,9 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   (`appStore.tsx`, `Ajustes.tsx`, `Cotizaciones.tsx`, `Recetas.tsx`), ninguno de esos 4 archivos es
   `Onboarding.tsx` ni toca su JSX/CSS — mismo falso positivo, el pendiente de abajo (nunca se le ha
   pasado el revisor-visual formal a esta pantalla) sigue exactamente igual, sin cambio.
+  ⚠️ Nota (2026-12-03, revisión profunda de regresión, hallazgo del redondeo): se tocó
+  `Recetas.tsx` (solo 4 cifras ya existentes, ahora redondeadas igual que en Cotizaciones) —
+  `Recetas.tsx` no es `Onboarding.tsx` ni toca su JSX/CSS. Mismo falso positivo, sin cambio.
 - [veredicto:paywall] Estado real a 2026-11-16 (`src/pages/Paywall.tsx`), primera vez que se revisa. 1ª pasada: 31/40·13/20·10/20 NO LISTA (plan mensual no se podía elegir, sin garantía visible, sin nombrar el Radar de Ganancia, sin checkmarks, sin animación). 2ª pasada (tras corregir esos 5): 34/40·15/20·15/20. 3ª pasada (tras agregar la escena de dolor exacta de FICHA-AVATAR.md — "10pm, mesa con harina, pareja preguntando cuánto dejó el pedido" — y subir el peso visual de la nota del plan elegido): 33/40·15/20·15/20 — **sigue NO LISTA**.
   ✅⚠️ **4ª pasada (2026-12-01, diseño): se agregó el ícono del Radar de Ganancia junto a la
   garantía del pie (la tarea de firma visual pendiente) — sigue 33/40·15/20·15/20, NO LISTA.** El
@@ -2097,6 +2105,10 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   pero ninguno de los 4 archivos tocados (`appStore.tsx`, `Ajustes.tsx`, `Cotizaciones.tsx`,
   `Recetas.tsx`) es `Paywall.tsx` ni toca su JSX/CSS. Sigue NO LISTA exactamente por los mismos 2
   bloqueantes de la nota de arriba, sin cambio.
+  ⚠️ Nota (2026-12-03, revisión profunda de regresión, hallazgo del redondeo): se tocó
+  `Recetas.tsx` (solo 4 cifras ya existentes, ahora redondeadas igual que en Cotizaciones) —
+  `Recetas.tsx` no es `Paywall.tsx` ni toca su JSX/CSS. Sigue NO LISTA exactamente por los mismos 2
+  bloqueantes, sin cambio.
 - Decisión tomada tras 3-4 rondas completas en cada pantalla (landing y paywall), con mejoras reales y verificadas en cada una (no solo reintentos ciegos): dejar de insistir con más pasadas del revisor por ahora. La landing ya cerró (LISTA, con el detalle de identidad resuelto al estándar aceptado). Lo que falta en el paywall ya no es un bug de ejecución sino (a) un dato real de prueba social que solo existe después de vender, y (b) si se quiere el 4/4 de identidad absoluto, una iteración de diseño más grande (no un ajuste rápido). Retomar cuando haya el primer cliente real para citar como prueba social, y/o cuando el usuario quiera invertir en esa iteración mayor de diseño del paywall.
 - [veredicto:onboarding] Nunca se le ha pasado el revisor-visual a la pantalla de Onboarding en código React (`src/pages/Onboarding.tsx`) — la línea del checkpoint de la Sesión 6 que la menciona como "construida/verificada" se refiere solo a que el flujo funciona de punta a punta (probado en navegador por el usuario), no a una puntuación formal de diseño. Queda en la misma bolsa que landing y paywall: se retoma junto con esas dos cuando el usuario quiera invertir en la pieza de diseño propia.
 - [pendiente-viejo-obsoleto] Las menciones a `dev/*.html` (landing/onboarding-paywall-login/app-interna) y al "scaffold en curso" en notas más arriba de este archivo son de sesiones anteriores al port completo a React — ya NO aplican, todo vive en `src/` como código real desde hace varias sesiones. Se dejan sin borrar por ahora para no perder el historial, pero no son accionables.
