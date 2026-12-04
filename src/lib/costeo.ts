@@ -124,7 +124,8 @@ export function calcularCostoReceta(
   subrecetasUsadas.forEach((su) => {
     const sub = subrecetas.find((r) => r.id === su.subrecetaId)
     if (!sub) return
-    costoSubrecetas += calcularCostoSubreceta(insumos, sub.insumosUsados) * (su.tandas || 0)
+    const costoPorUnidadSub = calcularCostoSubreceta(insumos, sub.insumosUsados) / (sub.unidades || 1)
+    costoSubrecetas += costoPorUnidadSub * (su.unidades || 0)
   })
   const costoManoDeObra = (horas || 0) * cfg.valorHora
 

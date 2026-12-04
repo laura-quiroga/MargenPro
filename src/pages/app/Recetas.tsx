@@ -24,7 +24,7 @@ interface FilaInsumo {
 interface FilaSubreceta {
   subrecetaId: string
   textoBusqueda: string
-  tandas: string
+  unidades: string
 }
 
 const ETIQUETA_MEDIDA: Record<MedidaFila, string> = { g: 'gramos', ml: 'mililitros', libra: 'libras', pz: 'piezas', taza: 'tazas', cda: 'cucharadas', cdta: 'cucharaditas' }
@@ -149,7 +149,7 @@ export default function Recetas() {
     }))
     setFilasSub((r.subrecetasUsadas ?? []).map((su) => {
       const sub = subrecetas.find((s) => s.id === su.subrecetaId)
-      return { subrecetaId: su.subrecetaId, textoBusqueda: sub?.nombre ?? '', tandas: String(su.tandas) }
+      return { subrecetaId: su.subrecetaId, textoBusqueda: sub?.nombre ?? '', unidades: String(su.unidades) }
     }))
     if (r.esSubreceta) {
       setResultadoSub({ costo: calcularCostoSubreceta(insumos, r.insumosUsados), insumosUsados: r.insumosUsados, unidades: r.unidades })
@@ -191,7 +191,7 @@ export default function Recetas() {
 
   function agregarFilaSub() {
     if (!subrecetas.length) return
-    setFilasSub((prev) => [...prev, { subrecetaId: subrecetas[0].id, textoBusqueda: subrecetas[0].nombre, tandas: '1' }])
+    setFilasSub((prev) => [...prev, { subrecetaId: subrecetas[0].id, textoBusqueda: subrecetas[0].nombre, unidades: '1' }])
   }
   function quitarFilaSub(idx: number) {
     setFilasSub((prev) => prev.filter((_, i) => i !== idx))
@@ -247,7 +247,7 @@ export default function Recetas() {
       mostrarToast(<IconoAviso />, `Entre tu arriendo/gastos fijos, tus otros gastos y tu margen suman ${cfg.fijoPct + cfg.variablePct + margenNum}% — eso ya casi no deja espacio para un precio real. Baja alguno en Ajustes o en el margen de esta receta.`)
     }
     const insumosUsados = construirInsumosUsados()
-    const subrecetasUsadas: SubrecetaUsada[] = filasSub.map((f) => ({ subrecetaId: f.subrecetaId, tandas: parseFloat(f.tandas) || 0 }))
+    const subrecetasUsadas: SubrecetaUsada[] = filasSub.map((f) => ({ subrecetaId: f.subrecetaId, unidades: parseFloat(f.unidades) || 0 }))
     const calc = costear(insumosUsados, margenNum, horasNum, unidadesNum, incluirManoDeObraSimple, subrecetasUsadas)
     setResultado({ calc, insumosUsados, subrecetasUsadas, margen: margenNum, horas: horasNum, unidades: unidadesNum })
   }
@@ -410,6 +410,7 @@ export default function Recetas() {
             {filasSub.map((f, idx) => {
               const textoBuscado = normalizarParaBuscar(f.textoBusqueda.trim())
               const sugerencias = textoBuscado ? subrecetas.filter((s) => normalizarParaBuscar(s.nombre).includes(textoBuscado)).slice(0, 8) : []
+              const subElegida = subrecetas.find((s) => s.id === f.subrecetaId)
               return (
                 <div className="insumo-chip" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }} key={idx}>
                   <div style={{ position: 'relative' }}>
@@ -434,9 +435,11 @@ export default function Recetas() {
                     )}
                   </div>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    <input type="number" value={f.tandas} onChange={(e) => actualizarFilaSub(idx, { tandas: e.target.value })}
+                    <input type="number" value={f.unidades} onChange={(e) => actualizarFilaSub(idx, { unidades: e.target.value })}
                       style={{ width: 72, padding: '11px 10px', borderRadius: 9, border: '1.5px solid var(--sunken)', background: 'var(--surface)', fontSize: 15, textAlign: 'left' }} />
-                    <span style={{ fontSize: 13, color: 'var(--text-2)' }}>tandas (1 = toda la preparación)</span>
+                    <span style={{ fontSize: 13, color: 'var(--text-2)' }}>
+                      {subElegida ? `unidades (esta subreceta rinde ${subElegida.unidades})` : '¿Cuántas unidades usas?'}
+                    </span>
                     <button onClick={() => quitarFilaSub(idx)} aria-label="Quitar" style={{ flexShrink: 0, marginLeft: 'auto' }}><IconoQuitar /></button>
                   </div>
                 </div>

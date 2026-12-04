@@ -2210,6 +2210,25 @@ depende de que ya existan ventas/cancelaciones reales (los números de `/admin/v
   días ahí, un cliente que pida el reembolso el día 10 lo tendría que aprobar Hotmart pero el
   incumplimiento de la promesa recae sobre nosotros.
 
+## Subrecetas: de "tandas" a "unidades" (2026-12-04, prompt directo del usuario)
+Las subrecetas (masas, rellenos, salsas reutilizables) se pedían dentro de una receta final en
+"tandas" (1 = toda la preparación), pero nadie usa una tanda completa dentro de otra receta — el
+resultado era que el costo salía inflado (si alguien usaba 1 mini dona de una masa que rinde 9, la
+app le cargaba el costo de las 9). Ahora se piden en UNIDADES ("¿Cuántas unidades usas? (esta
+subreceta rinde N)"), y el costo se calcula como `costo total de la tanda ÷ unidades que rinde ×
+unidades usadas` (antes era `costo total × tandas`). Tocados: `types.ts` (`SubrecetaUsada.tandas` →
+`.unidades`), `costeo.ts` (la fórmula), `appStore.tsx` (lectura/escritura del mismo campo
+`cantidad_base` en `receta_insumos`, que ya existía y no cambió de nombre en la base de datos —
+solo cambió su significado para las filas de subreceta) y `Recetas.tsx` (el formulario). Antes de
+tocar la base de datos se hizo un respaldo (`receta_insumos_backup_tandas_20261204`, tabla que
+queda en Supabase) y se confirmó que a esa fecha NINGUNA receta real tenía subrecetas guardadas (0
+filas) — no hubo ningún precio existente que convertir ni que pudiera cambiar. La migración SQL
+(`cantidad_base = cantidad_base * unidades_que_rinde`) igual se dejó escrita y se corrió sin
+efecto, por si alguna receta la hubiera tenido. Verificado en vivo con una cuenta de prueba: una
+subreceta "Masa" que rinde 9 y cuesta $9.000 en total da $1.000 con 1 unidad usada y $9.000 con 9
+unidades usadas; la palabra "tandas" ya no aparece en ningún formulario; `tsc`, `build` y los 24
+tests siguen limpios. Cuenta de prueba borrada al cerrar.
+
 ## Notas para la próxima sesión
 - FICHA-MODELO y FICHA-MERCADO quedaron en BORRADOR por falta de herramientas de esta sesión (Sensor Tower, Ads Library, datos de pago verificados) — no bloquea avanzar, pero revisar si se consigue más evidencia antes de fijar precio final
 - Confirmar el plazo de garantía (ya es propio de MargenPro, 14 días, no depende de Hotmart) sigue siendo configurable al crear el producto real en Hotmart — revisar cuando el usuario abra su cuenta.

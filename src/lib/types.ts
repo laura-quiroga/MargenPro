@@ -28,12 +28,12 @@ export interface InsumoUsado {
   cantidadGramosOPiezas: number
 }
 
-/** Cuántas tandas de una subreceta ya existente se usan dentro de una receta final — 1 = toda la
- * tanda de esa subreceta, 0.5 = media tanda, etc. Solo una receta FINAL puede llevar esto; una
- * subreceta nunca lleva otra subreceta adentro (evita ciclos infinitos). */
+/** Cuántas unidades de una subreceta ya existente se usan dentro de una receta final — ej. si la
+ * subreceta "Masa" rinde 9 mini donas y esta receta usa 3, `unidades` es 3. Solo una receta FINAL
+ * puede llevar esto; una subreceta nunca lleva otra subreceta adentro (evita ciclos infinitos). */
 export interface SubrecetaUsada {
   subrecetaId: string
-  tandas: number
+  unidades: number
 }
 
 export interface Receta {

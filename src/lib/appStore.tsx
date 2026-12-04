@@ -391,7 +391,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
             lista.push({ insumoId: u.insumo_id, cantidadGramosOPiezas: Number(u.cantidad_base) })
           } else if (u.subreceta_id) {
             const lista = subusosPorReceta[u.receta_id] ?? (subusosPorReceta[u.receta_id] = [])
-            lista.push({ subrecetaId: u.subreceta_id, tandas: Number(u.cantidad_base) })
+            lista.push({ subrecetaId: u.subreceta_id, unidades: Number(u.cantidad_base) })
           }
         })
       }
@@ -618,7 +618,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     if (error || !data) return false
     const filas = [
       ...datos.insumosUsados.map((u) => ({ receta_id: data.id, insumo_id: u.insumoId, cantidad_base: u.cantidadGramosOPiezas })),
-      ...datos.subrecetasUsadas.map((su) => ({ receta_id: data.id, subreceta_id: su.subrecetaId, cantidad_base: su.tandas })),
+      ...datos.subrecetasUsadas.map((su) => ({ receta_id: data.id, subreceta_id: su.subrecetaId, cantidad_base: su.unidades })),
     ]
     if (filas.length) {
       const { error: errorUsos } = await supabase.from('receta_insumos').insert(filas)
@@ -641,7 +641,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
     await supabase.from('receta_insumos').delete().eq('receta_id', id)
     const filas = [
       ...datos.insumosUsados.map((u) => ({ receta_id: id, insumo_id: u.insumoId, cantidad_base: u.cantidadGramosOPiezas })),
-      ...datos.subrecetasUsadas.map((su) => ({ receta_id: id, subreceta_id: su.subrecetaId, cantidad_base: su.tandas })),
+      ...datos.subrecetasUsadas.map((su) => ({ receta_id: id, subreceta_id: su.subrecetaId, cantidad_base: su.unidades })),
     ]
     if (filas.length) {
       const { error: errorUsos } = await supabase.from('receta_insumos').insert(filas)
