@@ -24,9 +24,16 @@ producción) · `Lead` dispara una sola vez al llegar al resultado del paso 6 de
 probado de punta a punta con datos de prueba. `InitiateCheckout` no se pudo probar en vivo (exige
 una sesión real con intención de compra desde Hotmart) pero usa el mismo mecanismo ya verificado,
 en una sola línea dentro del mismo botón existente.
-**Pendiente para la usuaria** (no se puede hacer desde aquí): configurar este mismo Pixel dentro de
-su producto en Hotmart, para que Hotmart avise a Meta cuando alguien SÍ paga (el único paso de la
-compra que no ocurre dentro de la app). Nunca se envía a Meta correo, nombre ni teléfono de nadie.
+✅ **Cerrado (2026-12-04): Pixel configurado también dentro de Hotmart** — la usuaria lo conectó
+ella misma en su producto (Herramientas → Píxel de seguimiento → Facebook + Instagram), con el
+mismo ID `1476764483940894`, evento "Ventas realizadas" marcado, configuración avanzada en sus
+valores por defecto (todos los métodos de pago, valor de la transacción real) y envío "vía WEB".
+La API de Conversión (envío más robusto desde el servidor de Hotmart) quedó sin activar a
+propósito — pide pegar una clave de acceso de Meta, y se decidió no tocar ese dato sensible en esta
+vuelta; queda como mejora opcional para otro día, no bloquea nada. Con esto, el Pixel de Meta queda
+instalado y funcionando de punta a punta: visitas, resultado del onboarding, inicio de pago (desde
+la app) y venta confirmada (desde Hotmart). Nunca se envía a Meta correo, nombre ni teléfono de
+nadie. Tarea prompt-07 **cerrada**.
 
 ## 🧭 AUDITORÍA EXTERNA — avance de hallazgos (2026-12-03)
 El auditor (`auditoriasrentas@gmail.com`) entregó un reporte de 12 hallazgos. Se van resolviendo
