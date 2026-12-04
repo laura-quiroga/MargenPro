@@ -1,10 +1,14 @@
-import type { ConfigNegocio, Insumo, InsumoUsado, Receta, SubrecetaUsada, UnidadInsumo } from './types'
+import type { ConfigNegocio, Insumo, InsumoUsado, Moneda, Receta, SubrecetaUsada, UnidadInsumo } from './types'
 
-/** Redondea el precio que se le COBRA al cliente hacia arriba, al múltiplo de $50 más cercano
- * (ej. $31.013 → $31.050) — nunca hacia abajo, para no perder margen. Solo se usa en el precio
- * final que ve y paga el cliente, nunca en el costo interno de una receta. */
-export function redondearPrecioVenta(monto: number): number {
-  return Math.ceil(monto / 50) * 50
+/** Redondea el precio que se le COBRA al cliente hacia arriba — nunca hacia abajo, para no
+ * perder margen. Solo se usa en el precio final que ve y paga el cliente, nunca en el costo
+ * interno de una receta. En COP se redondea al múltiplo de $50 más cercano (ej. $31.013 →
+ * $31.050, moneda sin decimales de uso diario). En monedas con centavos (USD/MXN/PEN) redondear
+ * a $50 dispararía un precio de $1.20 a $50 — ahí se redondea solo al centavo más cercano hacia
+ * arriba (ej. US$1.203 → US$1.21). */
+export function redondearPrecioVenta(monto: number, moneda: Moneda = 'COP'): number {
+  if (moneda === 'COP') return Math.ceil(monto / 50) * 50
+  return Math.ceil(monto * 100) / 100
 }
 
 /** Costo de 1 unidad BASE (1 gramo, 1 ml, 1 pieza o 1 libra) según cómo se compró el insumo. */

@@ -8,7 +8,6 @@ import { supabase } from '../../lib/supabaseClient'
 import { logEvent } from '../../lib/eventos'
 import { Toast, useToast } from '../../components/Toast'
 import type { CategoriaInsumo, UnidadInsumo } from '../../lib/types'
-import { LOCALE_MONEDA } from '../../lib/types'
 
 const IconoVolver = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg>
@@ -45,7 +44,7 @@ interface ItemEditable extends ItemFactura {
 type Paso = 'elegir' | 'procesando' | 'revisar' | 'resumen'
 
 export default function EscanearFactura({ onVolver }: { onVolver: () => void }) {
-  const { insumos, recetas, cotizaciones, cfg, modoCalculo, money, moneda, confirmarItemFactura, crearInsumoDesdeFactura, cerrarFacturaEscaneada, deshacerFactura } = useAppStore()
+  const { insumos, recetas, cotizaciones, cfg, modoCalculo, money, confirmarItemFactura, crearInsumoDesdeFactura, cerrarFacturaEscaneada, deshacerFactura } = useAppStore()
   const { toast, mostrarToast } = useToast()
   const inputRef = useRef<HTMLInputElement>(null)
   const inputGaleriaRef = useRef<HTMLInputElement>(null)
@@ -312,7 +311,7 @@ export default function EscanearFactura({ onVolver }: { onVolver: () => void }) 
             <div key={r.insumoId} className="fila-dato" style={{ marginBottom: 6 }}>
               <span>{r.nombre}</span>
               <span style={{ color: r.costoDespues > r.costoAntes ? 'var(--error)' : 'var(--accent)', fontWeight: 700 }}>
-                {Math.round(r.costoAntes).toLocaleString(LOCALE_MONEDA[moneda])} → {Math.round(r.costoDespues).toLocaleString(LOCALE_MONEDA[moneda])}
+                {money(r.costoAntes)} → {money(r.costoDespues)}
               </span>
             </div>
           ))}

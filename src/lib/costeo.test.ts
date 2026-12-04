@@ -40,11 +40,17 @@ describe('calcularCostoReceta en COP (debe dar exactamente igual que siempre)', 
 })
 
 describe('redondearPrecioVenta', () => {
-  it('redondea hacia arriba al múltiplo de 50 más cercano', () => {
+  it('en COP (por defecto) redondea hacia arriba al múltiplo de 50 más cercano', () => {
     expect(redondearPrecioVenta(31013)).toBe(31050)
     expect(redondearPrecioVenta(44093)).toBe(44100)
   })
   it('un múltiplo exacto de 50 se queda igual', () => {
     expect(redondearPrecioVenta(31000)).toBe(31000)
+  })
+  it('en USD/MXN/PEN redondea solo al centavo más cercano, nunca al múltiplo de 50', () => {
+    expect(redondearPrecioVenta(1.203, 'USD')).toBeCloseTo(1.21, 5)
+    expect(redondearPrecioVenta(0.6, 'USD')).toBeCloseTo(0.6, 5)
+    expect(redondearPrecioVenta(25.5, 'MXN')).toBeCloseTo(25.5, 5)
+    expect(redondearPrecioVenta(3.001, 'PEN')).toBeCloseTo(3.01, 5)
   })
 })

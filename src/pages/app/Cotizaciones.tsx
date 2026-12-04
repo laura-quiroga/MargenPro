@@ -86,7 +86,7 @@ interface FilaCotizacion {
 }
 
 export default function Cotizaciones() {
-  const { recetas: todasLasRecetas, cotizaciones, cargandoCotizaciones, crearCotizacion, cambiarEstadoCotizacion, eliminarCotizacion, money, costearReal, costearSimple, ajustarInventarioPorVenta, logoNegocio, nombreNegocio, lineaAtencion, plan } = useAppStore()
+  const { recetas: todasLasRecetas, cotizaciones, cargandoCotizaciones, crearCotizacion, cambiarEstadoCotizacion, eliminarCotizacion, money, costearReal, costearSimple, ajustarInventarioPorVenta, logoNegocio, nombreNegocio, lineaAtencion, plan, moneda } = useAppStore()
   // Una subreceta/adicional nunca se vende sola — solo las recetas completas se cotizan.
   const recetas = todasLasRecetas.filter((r) => !r.esSubreceta)
   const { toast, mostrarToast } = useToast()
@@ -149,7 +149,8 @@ export default function Cotizaciones() {
   // el tamaño de tanda PROPIO de cada receta (así los insumos usados son correctos) y luego se
   // escala el precio por unidad a la cantidad real que pidió el cliente — puede ser distinta al
   // tamaño de tanda (ej. la receta rinde 5 pero el cliente quiere 12). El monto de cada producto
-  // se redondea hacia arriba al múltiplo de $50 más cercano, para un precio más fácil de cobrar.
+  // se redondea hacia arriba — en COP al múltiplo de $50 más cercano; en monedas con centavos
+  // (USD/MXN/PEN), al centavo más cercano (ver redondearPrecioVenta en costeo.ts).
   function calcularItems(): ItemPreview[] | null {
     const costearElegido = incluirGastosReales ? costearReal : costearSimple
     const items: ItemPreview[] = []
@@ -159,7 +160,7 @@ export default function Cotizaciones() {
       const receta = recetas.find((r) => r.nombre === f.producto)
       const calc = receta ? costearElegido(receta.insumosUsados, receta.margen, receta.horas, receta.unidades, receta.incluirManoDeObraEnSencillo, receta.subrecetasUsadas) : null
       const precioPorUnidad = calc ? calc.precioPorUnidad : 20000
-      items.push({ recetaId: receta?.id, producto: f.producto, cantidad: cantidadNum, monto: redondearPrecioVenta(Math.round(precioPorUnidad * cantidadNum)) })
+      items.push({ recetaId: receta?.id, producto: f.producto, cantidad: cantidadNum, monto: redondearPrecioVenta(precioPorUnidad * cantidadNum, moneda) })
     }
     return items
   }
@@ -368,7 +369,7 @@ export default function Cotizaciones() {
       const receta = recetas.find((r) => r.nombre === f.producto)
       const calc = receta ? (incluirGastosReales ? costearReal : costearSimple)(receta.insumosUsados, receta.margen, receta.horas, receta.unidades, receta.incluirManoDeObraEnSencillo, receta.subrecetasUsadas) : null
       const precioPorUnidad = calc ? calc.precioPorUnidad : 20000
-      return redondearPrecioVenta(Math.round(precioPorUnidad * cantidadNum))
+      return redondearPrecioVenta(precioPorUnidad * cantidadNum, moneda)
     }
     const montosVivos = filas.map(montoVivoFila)
     const totalVivo = montosVivos.some((m) => m === null) ? null : montosVivos.reduce<number>((acc, m) => acc + (m ?? 0), 0)

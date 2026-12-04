@@ -40,11 +40,18 @@ uno por uno, en el orden que la usuaria va aprobando. Hecho hasta ahora:
   del auditor en el navegador: insumo a US$1.20/kg se ve "US$1.20" (no "US$1"), 500g con 40% de
   margen da costo US$0.60 y precio US$1.00, ya no dice "33% de ganancia" con $1.50, una cantidad
   negativa se rechaza con aviso, y en COP el resultado sigue exactamente igual ($4.000/$8.000).
-  **Problema conocido sin tocar (no lo pidió el auditor, queda anotado para después)**: en
-  `Cotizaciones.tsx`, el monto final de una cotización se redondea al múltiplo de $50 más
-  cercano (`redondearPrecioVenta`) sin importar la moneda — en USD/MXN/PEN eso también estaría
-  mal (ej. US$1.20 subiría a US$50). Falta decidir si ese redondeo aplica solo en COP o se hace
-  proporcional a la moneda.
+  **Seguimiento (2026-12-03, misma tarde) — ya corregido**: el redondeo de las cotizaciones
+  (`Cotizaciones.tsx` → `redondearPrecioVenta` en `costeo.ts`) tenía el mismo problema: subía
+  CUALQUIER monto al múltiplo de $50 más cercano sin importar la moneda (ej. una cotización de
+  US$1.20 se iba a US$50). Ahora `redondearPrecioVenta` recibe la moneda: en COP sigue redondeando
+  al múltiplo de $50 de siempre (sin cambios, mismas pruebas pasan), en USD/MXN/PEN redondea solo
+  al centavo más cercano hacia arriba. De paso se encontró y corrigió el mismo defecto en el
+  resumen de "Recetas que cambiaron de costo" de Escanear Factura (`EscanearFactura.tsx`), que
+  también redondeaba a entero sin ver la moneda — ahora usa `money()` como el resto de la app.
+  Verificado con 2 cuentas de prueba desechables en el navegador: en USD una cotización de
+  US$1.00/US$5.00 se ve correcta (antes se habría ido a US$50); en COP una cotización de $8.050
+  sigue exactamente igual que siempre. Se agregaron pruebas automáticas nuevas para USD/MXN/PEN en
+  `costeo.test.ts` — las 24 pruebas del proyecto pasan, `tsc` y `build` limpios.
 - Pendientes del reporte: hallazgos #3, #4, #6, #7, #8, #10, #11 y #12 — se siguen trabajando uno
   a uno. El #11 (rotar una clave de Hotmart que quedó expuesta) y el #7 (Meta Pixel) necesitan un
   dato que solo la usuaria tiene.
