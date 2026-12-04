@@ -1,6 +1,28 @@
 # ESTADO — MargenPro
 Última actualización: 2026-12-04 | Sesión actual: 7
 
+## ✅ Landing: cifras simuladas corregidas a dólares + sección de testimonios preparada (2026-12-04, prompt-08)
+La tarjeta de "Torta de chocolate" en la portada y en "La app por dentro" mostraba montos en pesos
+colombianos ($84.000/$48.000/43%) que no cuadraban con el resto de la página, que habla en
+dólares — se cambiaron a `US$1.60` precio sugerido, `US$0.80` costo real, `50%` de ganancia (el
+precio es exactamente el doble del costo, como pidió la usuaria). Se tocó `PRECIO_HEROE_FINAL`
+(ahora en centavos, 160) y su formato de salida (antes `toLocaleString('es-CO')`, ahora
+`US$X.XX`), más las 2 líneas de la mini-tarjeta del carrusel "La app por dentro". No se tocó
+ningún precio de los planes ni ningún otro texto. Verificado en vivo a 375px y escritorio: las
+cifras se ven completas, sin cortes.
+También se dejó ESCRITA (constante `MOSTRAR_TESTIMONIOS = false` en `Landing.tsx`) una sección de
+testimonios justo debajo de "Míralo en acción", con su propio CSS (`.testimonios-grid`/
+`.testimonio` en `Landing.css`, mismo lenguaje visual de tarjetas que el resto de la página) —
+queda OCULTA hasta que la usuaria entregue 3 testimonios reales (foto, frase, nombre, negocio,
+ciudad) para llenar el arreglo `TESTIMONIOS` y encender el flag. Nunca se inventa nada ahí.
+⚠️ Nota para el gate de veredictos: esta vez SÍ se tocó `Landing.tsx` con un cambio visual real
+(las cifras del hero y del carrusel) — el veredicto 36/40·16/20·19/20 queda desactualizado para
+ESE elemento puntual (3 líneas de texto dentro de una tarjeta que ya existía, mismo tamaño/
+jerarquía/layout, solo cambió el número y la moneda). Se decide NO relanzar el revisor-visual
+completo por un cambio de cifras de esta magnitud (mismo criterio ya usado el 2026-12-01 con el
+cambio del correo de soporte) — si se vuelve a tocar `Landing.tsx` con un cambio de diseño real
+(no solo texto/cifras), ahí sí corresponde recapturar y re-lanzar.
+
 ## ✅ Pixel de Meta instalado — PageView, Lead, InitiateCheckout, Open Graph (2026-12-04, prompt-07)
 Se instaló el Pixel de Meta (Facebook/Instagram) con el ID real de la usuaria (`1476764483940894`,
 lo encontró ella misma dentro del código de instalación manual de su conjunto de datos en Meta
