@@ -17,11 +17,13 @@ ni se escribió nada en producción — todo fue lectura.
 Comparación `/login` local vs. lo publicado en `margenpro.club/login`: **coinciden exactamente**
 (mismo texto, mismos botones, misma estructura) — se verificó con el navegador contra el sitio
 real, sin errores en la consola.
-⚠️ **Hallazgo aparte, sin relación con esta tarea — pendiente de resolver:** la tabla
-`receta_insumos_backup_tandas_20261204` (un respaldo que quedó de una migración anterior) **no
-tiene activada la seguridad por fila (RLS)** — cualquiera con la clave pública de la app podría
-leerla o modificarla. No se tocó porque no tiene que ver con este arreglo; queda anotado para
-resolverlo en otra tarea.
+✅ **Hallazgo aparte, resuelto el mismo día:** la tabla `receta_insumos_backup_tandas_20261204`
+(un respaldo de seguridad que se tomó antes de la migración de subrecetas de `prompt-06`, ver más
+abajo) tenía 0 filas, no la usaba ningún código ni función, y no tenía activada la protección por
+usuario (RLS) — cualquiera con la clave pública de la app hubiera podido leerla o escribirle. Como
+ya cumplió su propósito (la migración que respaldaba ya se verificó y quedó bien) y seguía vacía,
+se eliminó por completo en vez de solo protegerla — así no queda ningún rastro expuesto. Confirmado
+con la auditoría de seguridad de Supabase: ya no aparece ninguna alerta sobre esta tabla.
 
 ## ✅ Hotmart: pagos aprobados con un correo que no coincide con ninguna cuenta ya no se pierden (2026-12-04, prompt-09)
 El correo precargado en el enlace de pago (`enlacePagoPara` en `src/lib/hotmart.ts`) ya existía de
