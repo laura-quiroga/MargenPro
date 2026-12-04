@@ -87,18 +87,26 @@ export default function AppLayout() {
     const borrador = leerBorradorOnboarding()
     if (!borrador) return
     yaIntentoAdopcion.current = true
-    borrarBorradorOnboarding()
     async function adoptar(borrador: NonNullable<ReturnType<typeof leerBorradorOnboarding>>) {
-      const insumosCreados: { id: string }[] = []
-      for (const ins of borrador.insumos) {
-        const nuevo = await agregarInsumo({ nombre: ins.nombre, unidad: ins.unidad, unidadesQueTrae: ins.unidadesQueTrae, precio: ins.precio, categoria: 'ingrediente' })
-        if (nuevo) insumosCreados.push(nuevo)
+      // El borrador NO se borra hasta confirmar que el insumo y la receta quedaron creados de
+      // verdad — si se corta la red a mitad de camino, la carga de esta persona se queda guardada
+      // en el navegador para la próxima vez, en vez de perderse en silencio.
+      try {
+        const insumosCreados: { id: string }[] = []
+        for (const ins of borrador.insumos) {
+          const nuevo = await agregarInsumo({ nombre: ins.nombre, unidad: ins.unidad, unidadesQueTrae: ins.unidadesQueTrae, precio: ins.precio, categoria: 'ingrediente' })
+          if (nuevo) insumosCreados.push(nuevo)
+        }
+        if (!insumosCreados.length) return
+        const insumosUsados = insumosCreados.map((ins, idx) => ({ insumoId: ins.id, cantidadGramosOPiezas: borrador.receta.usos[idx] || 0 }))
+        const recetaCreada = await guardarRecetaNueva({ nombre: borrador.receta.nombre, margen: borrador.receta.margen, horas: 0, unidades: 1, esSubreceta: false, incluirManoDeObraEnSencillo: false, insumosUsados, subrecetasUsadas: [] })
+        if (!recetaCreada) return
+        await guardarConfigNegocio({ cfg, modoCalculo, moneda: borrador.moneda, nombreNegocio, lineaAtencion, logoNegocio })
+        borrarBorradorOnboarding()
+        navigate('/app/recetas')
+      } catch {
+        // Sin conexión u otro fallo inesperado — se deja el borrador intacto, no se pierde nada.
       }
-      if (!insumosCreados.length) return
-      const insumosUsados = insumosCreados.map((ins, idx) => ({ insumoId: ins.id, cantidadGramosOPiezas: borrador.receta.usos[idx] || 0 }))
-      await guardarRecetaNueva({ nombre: borrador.receta.nombre, margen: borrador.receta.margen, horas: 0, unidades: 1, esSubreceta: false, incluirManoDeObraEnSencillo: false, insumosUsados, subrecetasUsadas: [] })
-      await guardarConfigNegocio({ cfg, modoCalculo, moneda: borrador.moneda, nombreNegocio, lineaAtencion, logoNegocio })
-      navigate('/app/recetas')
     }
     adoptar(borrador)
     // eslint-disable-next-line react-hooks/exhaustive-deps

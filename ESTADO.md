@@ -70,6 +70,21 @@ uno por uno, en el orden que la usuaria va aprobando. Hecho hasta ahora:
   insumos" mostró "Harina de trigo" a US$1.20/kg (el precio exacto cargado); Ajustes mostró "Dólar
   (USD)"; se cerró sesión y se volvió a entrar con la misma cuenta — ni la receta ni el insumo se
   duplicaron. `tsc`, `build` y las 24 pruebas automáticas quedaron limpios.
+  **Seguimiento (2026-12-03, misma noche) — revisión de regresión de punta a punta**: a pedido
+  explícito de la usuaria ("revisión profunda, nada se haya roto"), un subagente hizo un barrido
+  completo del código tocado y encontró un riesgo real (no un bug activo, pero sí un hueco):
+  el borrador del onboarding se borraba del navegador ANTES de confirmar que el insumo y la receta
+  quedaran creados de verdad — si se cortaba la conexión a mitad de camino (señal mala, recarga de
+  página), esa persona perdía su carga en silencio, sin ningún aviso ni forma de recuperarla.
+  Corregido en `AppLayout.tsx`: ahora el borrador solo se borra DESPUÉS de confirmar que la receta
+  quedó guardada; si algo falla a mitad de camino, el borrador se queda intacto en el navegador en
+  vez de perderse. Nada más cambió de la lógica ya verificada. Además se probó en vivo en
+  producción (no solo en desarrollo): se creó una cuenta de prueba desechable con una receta ya
+  cargada en pesos colombianos y se confirmó que un borrador de onboarding "fantasma" puesto a mano
+  en el navegador de esa cuenta NO crea nada (el candado de "ya tiene datos, no tocar" funciona
+  también en producción) y que la cotización en pesos colombianos sigue redondeando exactamente
+  igual que siempre ($8.050). `tsc`, `build` y las 24 pruebas siguen limpios. Cuenta de prueba
+  borrada al terminar.
 - Pendientes del reporte: hallazgos #3, #6, #7, #8, #10, #11 y #12 — se siguen trabajando uno
   a uno. El #11 (rotar una clave de Hotmart que quedó expuesta) y el #7 (Meta Pixel) necesitan un
   dato que solo la usuaria tiene.
