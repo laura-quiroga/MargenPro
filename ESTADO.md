@@ -1,6 +1,28 @@
 # ESTADO — MargenPro
 Última actualización: 2026-12-04 | Sesión actual: 7
 
+## ✅ La base de datos real de producción quedó guardada en el proyecto (2026-12-04, prompt-10)
+Con el tiempo se hicieron cambios directo en Supabase que nunca quedaron en `schema*.sql` — esos
+archivos ya no describían la base real. Se leyó la base de datos completa en modo solo-lectura
+(no hay CLI de Supabase instalada en esta máquina, así que se reconstruyó consultando los
+catálogos de Postgres directamente — mismo resultado que `supabase db dump`) y se guardó en
+`supabase/migrations/20261204000000_linea_base_produccion.sql`: todas las tablas, columnas,
+reglas de seguridad (RLS), funciones (incluye `hotmart_actualizar_plan`,
+`bloquea_autoescalada_de_perfil`, `blindaje_tope_recetas_gratis` y las del panel admin), triggers,
+las 2 tareas programadas (borrar facturas abandonadas cada hora, quitar el acceso temporal
+vencido cada día a las 9am) y los 2 buckets de almacenamiento. Revisado a mano: no tiene ningún
+correo, contraseña ni clave. Los 3 archivos `schema*.sql` viejos se dejaron intactos, solo con una
+nota arriba diciendo que están desactualizados y cuál es el archivo correcto ahora. No se publicó
+ni se escribió nada en producción — todo fue lectura.
+Comparación `/login` local vs. lo publicado en `margenpro.club/login`: **coinciden exactamente**
+(mismo texto, mismos botones, misma estructura) — se verificó con el navegador contra el sitio
+real, sin errores en la consola.
+⚠️ **Hallazgo aparte, sin relación con esta tarea — pendiente de resolver:** la tabla
+`receta_insumos_backup_tandas_20261204` (un respaldo que quedó de una migración anterior) **no
+tiene activada la seguridad por fila (RLS)** — cualquiera con la clave pública de la app podría
+leerla o modificarla. No se tocó porque no tiene que ver con este arreglo; queda anotado para
+resolverlo en otra tarea.
+
 ## ✅ Hotmart: pagos aprobados con un correo que no coincide con ninguna cuenta ya no se pierden (2026-12-04, prompt-09)
 El correo precargado en el enlace de pago (`enlacePagoPara` en `src/lib/hotmart.ts`) ya existía de
 antes — se confirmó en vivo que sigue funcionando (el enlace trae `&email=...` con el correo real

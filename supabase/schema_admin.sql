@@ -1,3 +1,8 @@
+-- ⚠️ DESACTUALIZADO: con el tiempo se hicieron cambios directo en producción que ya no están
+-- reflejados aquí. La referencia real y vigente de hoy es
+-- supabase/migrations/20261204000000_linea_base_produccion.sql — este archivo se conserva solo
+-- como historia de cómo arrancó el proyecto.
+--
 -- Panel de administración (backoffice) — tablas nuevas + acceso admin (plan aprobado).
 -- Mismo patrón de RLS que supabase/schema.sql: (select auth.uid()) = user_id.
 -- private.is_admin() evita la recursión de RLS al chequear el rol admin dentro de su propia tabla,

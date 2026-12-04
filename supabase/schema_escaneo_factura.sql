@@ -1,3 +1,8 @@
+-- ⚠️ DESACTUALIZADO: con el tiempo se hicieron cambios directo en producción que ya no están
+-- reflejados aquí. La referencia real y vigente de hoy es
+-- supabase/migrations/20261204000000_linea_base_produccion.sql — este archivo se conserva solo
+-- como historia de cómo arrancó el proyecto.
+--
 -- Escaneo de factura por foto: tablas nuevas (Fase 1 del plan aprobado).
 -- Mismo patrón de RLS que supabase/schema.sql: (select auth.uid()) = user_id.
 

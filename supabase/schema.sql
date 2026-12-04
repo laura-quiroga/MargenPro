@@ -1,3 +1,8 @@
+-- ⚠️ DESACTUALIZADO: con el tiempo se hicieron cambios directo en producción que ya no están
+-- reflejados aquí. La referencia real y vigente de hoy es
+-- supabase/migrations/20261204000000_linea_base_produccion.sql — este archivo se conserva solo
+-- como historia de cómo arrancó el proyecto.
+--
 -- MargenPro — esquema inicial (Sesión 6, fase de servicios externos).
 -- Pégalo completo en Supabase: tu proyecto -> SQL Editor -> New query -> Run.
 -- App B2C simple: cada fila pertenece a un solo usuario (user_id), sin organizaciones.
