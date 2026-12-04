@@ -2100,6 +2100,25 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
 - Decisión tomada tras 3-4 rondas completas en cada pantalla (landing y paywall), con mejoras reales y verificadas en cada una (no solo reintentos ciegos): dejar de insistir con más pasadas del revisor por ahora. La landing ya cerró (LISTA, con el detalle de identidad resuelto al estándar aceptado). Lo que falta en el paywall ya no es un bug de ejecución sino (a) un dato real de prueba social que solo existe después de vender, y (b) si se quiere el 4/4 de identidad absoluto, una iteración de diseño más grande (no un ajuste rápido). Retomar cuando haya el primer cliente real para citar como prueba social, y/o cuando el usuario quiera invertir en esa iteración mayor de diseño del paywall.
 - [veredicto:onboarding] Nunca se le ha pasado el revisor-visual a la pantalla de Onboarding en código React (`src/pages/Onboarding.tsx`) — la línea del checkpoint de la Sesión 6 que la menciona como "construida/verificada" se refiere solo a que el flujo funciona de punta a punta (probado en navegador por el usuario), no a una puntuación formal de diseño. Queda en la misma bolsa que landing y paywall: se retoma junto con esas dos cuando el usuario quiera invertir en la pieza de diseño propia.
 - [pendiente-viejo-obsoleto] Las menciones a `dev/*.html` (landing/onboarding-paywall-login/app-interna) y al "scaffold en curso" en notas más arriba de este archivo son de sesiones anteriores al port completo a React — ya NO aplican, todo vive en `src/` como código real desde hace varias sesiones. Se dejan sin borrar por ahora para no perder el historial, pero no son accionables.
+- ✅ **Revisión profunda de punta a punta pedida por la usuaria (2026-12-03, tras cerrar "gastos
+  reales confuso")**: se probó en vivo el flujo completo onboarding→borrador→paywall→registro con
+  una cuenta USD nueva (el redondeo a centavos salió correcto, el borrador se adoptó bien), se
+  confirmó que el acceso se revoca de verdad cuando el usuario ya no existe (`AppLayout.tsx`), y se
+  verificó el caso borde de `configGuardada` en Ajustes.tsx (una cuenta que guarda 0%/0% a propósito
+  NO se trata como "nunca configurada" — `configGuardada` ya queda en `true` desde que existe la fila
+  en `config_negocio`, así que el toggle respeta ese cero real). **Hallazgo real encontrado y
+  corregido**: `Recetas.tsx` mostraba el precio sugerido SIN redondear (ej. "$1.492,xx") mientras
+  `Cotizaciones.tsx` ya mostraba ese mismo precio redondeado (el que de verdad se le cobra al
+  cliente) — para la misma receta, las dos pantallas podían mostrar números distintos. Se agregó
+  `redondearPrecioVenta(..., moneda)` en los 4 lugares de Recetas.tsx donde se muestra el precio
+  (precio principal, precio por unidad, la ganancia de las 3 líneas, y la tarjeta de cada receta en
+  la lista) — mismo patrón que ya usaba Cotizaciones.tsx, nada nuevo que inventar. Cambio solo
+  numérico (no toca JSX/layout/craft), así que no aplica revisor-visual. Verificado en vivo con una
+  cuenta de prueba (recarga completa del navegador, sin caché de HMR viejo) y con `npx tsc --noEmit`
+  + `npm run build` + `npm run test -- --run` (24/24) limpios. Un subagente en segundo plano corrió
+  en paralelo una auditoría de regresión de solo lectura sobre los 17 archivos tocados en toda la
+  sesión (desde el webhook de Hotmart hasta el redondeo de moneda) — sus hallazgos, si hay más, se
+  agregan aquí cuando termine. Cuentas de prueba usadas en esta ronda ya borradas de la base de datos.
 
 ## Pendientes del usuario (acciones que el usuario debe hacer)
 - ✅ **Página "Cómo instalar MargenPro en tu celular" creada (2026-12-01)**: `src/pages/ComoInstalar.tsx`,

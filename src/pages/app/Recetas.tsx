@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { normalizarParaBuscar, useAppStore } from '../../lib/appStore'
-import { calcularCostoSubreceta, convertirAGramos, GRAMOS_POR_LIBRA } from '../../lib/costeo'
+import { calcularCostoSubreceta, convertirAGramos, GRAMOS_POR_LIBRA, redondearPrecioVenta } from '../../lib/costeo'
 import { logEvent } from '../../lib/eventos'
 import { seleccionarTodoAlEnfocar } from '../../lib/ui'
 import { Toast, useToast } from '../../components/Toast'
@@ -77,7 +77,7 @@ const IconoSubreceta = () => (
 )
 
 export default function Recetas() {
-  const { insumos, recetas, subrecetas, cargandoRecetas, guardarRecetaNueva, actualizarRecetaExistente, eliminarReceta, cfg, modoCalculo, money, costear, plan } = useAppStore()
+  const { insumos, recetas, subrecetas, cargandoRecetas, guardarRecetaNueva, actualizarRecetaExistente, eliminarReceta, cfg, modoCalculo, money, costear, plan, moneda } = useAppStore()
   const navigate = useNavigate()
   const recetasFinales = recetas.filter((r) => !r.esSubreceta)
   const TOPE_RECETAS_GRATIS = 3
@@ -530,19 +530,24 @@ export default function Recetas() {
 
         {resultado && (
           <div className="resultado-mini">
-            <div className="precio">{money(resultado.calc.precioSugerido)}</div>
+            {/* Redondeado igual que en Cotizaciones (redondearPrecioVenta) — es el precio que de
+                verdad se le cobraría al cliente, así nunca difiere entre las dos pantallas para
+                la misma receta (antes Recetas mostraba el precio sugerido sin redondear). */}
+            <div className="precio">{money(redondearPrecioVenta(resultado.calc.precioSugerido, moneda))}</div>
             <div className="sub">precio sugerido · costo real {money(resultado.calc.costoBase)}</div>
             {resultado.unidades > 1 && (
-              <div className="por-unidad">Por unidad: cuesta {money(resultado.calc.costoPorUnidad)} · cóbrala en <span>{money(resultado.calc.precioPorUnidad)}</span></div>
+              <div className="por-unidad">Por unidad: cuesta {money(resultado.calc.costoPorUnidad)} · cóbrala en <span>{money(redondearPrecioVenta(resultado.calc.precioPorUnidad, moneda))}</span></div>
             )}
             {(() => {
               // Mismo desglose de 3 líneas en Recetas y en Cotizaciones, para el mismo precio —
               // suma exacto porque "gastos del negocio" sale de los campos ya calculados y
               // "insumos y tu tiempo" se obtiene por diferencia contra costoBase (así respeta si
               // "incluir mi tiempo" estaba apagado en modo simple, sin tener que repetir esa lógica).
+              // La ganancia se calcula contra el precio YA REDONDEADO (no el sugerido sin redondear)
+              // para que las 3 líneas sumen exacto al número que se ve arriba.
               const gastosNegocio = resultado.calc.costoFijoAsignado + resultado.calc.costoVariableAsignado
               const insumosYTiempo = resultado.calc.costoBase - gastosNegocio
-              const ganancia = resultado.calc.precioSugerido - resultado.calc.costoBase
+              const ganancia = redondearPrecioVenta(resultado.calc.precioSugerido, moneda) - resultado.calc.costoBase
               return (
                 <div className="desglose-costo" style={{ marginTop: 10 }}>
                   <div className="fila"><span>Insumos y tu tiempo</span><span>{money(insumosYTiempo)}</span></div>
@@ -635,9 +640,9 @@ export default function Recetas() {
                 <div className="chip-icono"><IconoReceta /></div>
                 <div className="info">
                   <div className="nombre">{r.nombre}</div>
-                  <div className="meta">costo real {money(c.costoBase)}{r.unidades > 1 ? ` · ${money(c.precioPorUnidad)} c/u` : ''}</div>
+                  <div className="meta">costo real {money(c.costoBase)}{r.unidades > 1 ? ` · ${money(redondearPrecioVenta(c.precioPorUnidad, moneda))} c/u` : ''}</div>
                 </div>
-                <div className="cifra">{money(c.precioSugerido)}<span className="sub">{r.margen}% ganancia</span></div>
+                <div className="cifra">{money(redondearPrecioVenta(c.precioSugerido, moneda))}<span className="sub">{r.margen}% ganancia</span></div>
               </div>
             )
           })}
