@@ -28,6 +28,12 @@ const UNIDADES: { valor: UnidadInsumo; label: string }[] = [
   { valor: 'paquete', label: 'Paquete' },
 ]
 
+// Solo para empaques (lazos, papel, cintas...) — no tiene sentido tasar un ingrediente en cm/m.
+const UNIDADES_SOLO_EMPAQUE: { valor: UnidadInsumo; label: string }[] = [
+  { valor: 'cm', label: 'Centímetro' },
+  { valor: 'm', label: 'Metro' },
+]
+
 const IconoAviso = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 9v4M12 17h.01" /><circle cx="12" cy="12" r="9" /></svg>
 )
@@ -242,7 +248,11 @@ export default function Insumos() {
         </div>
         <div className="campo">
           <label>Tipo</label>
-          <select value={categoria} onChange={(e) => setCategoria(e.target.value as CategoriaInsumo)}>
+          <select value={categoria} onChange={(e) => {
+            const nuevaCategoria = e.target.value as CategoriaInsumo
+            setCategoria(nuevaCategoria)
+            if (nuevaCategoria !== 'empaque' && (unidad === 'cm' || unidad === 'm')) setUnidad('kg')
+          }}>
             <option value="ingrediente">Ingrediente</option>
             <option value="empaque">Empaque</option>
             <option value="adicional">Adicional (salsas, toppings, decoración)</option>
@@ -253,6 +263,7 @@ export default function Insumos() {
           <p className="ayuda-campo">No todo se compra por kilo — elige en qué medida compraste este insumo.</p>
           <select value={unidad} onChange={(e) => setUnidad(e.target.value as UnidadInsumo)}>
             {UNIDADES.map((u) => <option key={u.valor} value={u.valor}>{u.label}</option>)}
+            {categoria === 'empaque' && UNIDADES_SOLO_EMPAQUE.map((u) => <option key={u.valor} value={u.valor}>{u.label}</option>)}
           </select>
         </div>
         {esPieza && (

@@ -1,4 +1,4 @@
-export type UnidadInsumo = 'kg' | 'g' | 'L' | 'ml' | 'libra' | 'unidad' | 'docena' | 'paquete'
+export type UnidadInsumo = 'kg' | 'g' | 'L' | 'ml' | 'libra' | 'unidad' | 'docena' | 'paquete' | 'cm' | 'm'
 export type Moneda = 'COP' | 'MXN' | 'PEN' | 'USD'
 export type CategoriaInsumo = 'ingrediente' | 'empaque' | 'adicional'
 export type EstadoCotizacion = 'vendida' | 'pendiente' | 'rechazada'

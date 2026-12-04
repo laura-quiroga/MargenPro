@@ -43,7 +43,7 @@ create table public.insumos (
   id                 uuid primary key default gen_random_uuid(),
   user_id            uuid not null references auth.users(id) on delete cascade,
   nombre             text not null check (length(nombre) between 1 and 120),
-  unidad             text not null check (unidad in ('kg', 'g', 'L', 'ml', 'libra', 'unidad', 'docena', 'paquete')),
+  unidad             text not null check (unidad in ('kg', 'g', 'L', 'ml', 'libra', 'unidad', 'docena', 'paquete', 'cm', 'm')),
   precio             numeric not null check (precio >= 0),
   unidades_que_trae  numeric not null default 1 check (unidades_que_trae > 0),
   categoria          text not null check (categoria in ('ingrediente', 'empaque', 'adicional')),

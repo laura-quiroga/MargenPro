@@ -11,17 +11,17 @@ Commit `7488243`, pusheado.
 más cercana/persuasiva para contactar desconocidos) — se entrega en esta misma sesión, después de
 este checkpoint.
 
-## 🔧 En curso: agregar medidas de centímetros y metros, SOLO en Insumos → Empaques (2026-12-04)
-La usuaria pidió esto a mitad de la tarea de testimonios (algunos empaques —lazos, papel— se
-compran por cm/m, no por peso/volumen/pieza). Investigación de arquitectura ya hecha, SIN tocar
-código todavía: hace falta tocar `src/lib/types.ts` (agregar `'cm'|'m'` a `UnidadInsumo`),
-`src/lib/appStore.tsx` (nueva familia `'longitud'`, factores de conversión, etiquetas,
-`stockBaseDesdeCantidad`, `formatearStock`), `src/lib/costeo.ts` (`costoPorUnidadBase`),
-`src/pages/app/Insumos.tsx` (el selector de unidad del formulario "nuevo insumo" solo muestra
-cm/m cuando `categoria==='empaque'`) y una migración en Supabase para el CHECK constraint de
-`insumos.unidad` (hoy no permite 'cm'/'m'). Falta decidir si el selector de "registrar compra"
-(unidad en la que se compró, independiente del formulario de creación) también se restringe por
-categoría — se le presenta el plan a la usuaria antes de tocar código, por ser multi-archivo.
+## ✅ Centímetros y metros como medida, solo en Insumos → Empaques (2026-12-04)
+Pedido a mitad de la tarea de testimonios (empaques como lazos o papel se compran por cm/m, no por
+peso/volumen/pieza). Se agregó `'cm'|'m'` a `UnidadInsumo` (`types.ts`), una familia nueva
+`'longitud'` con sus factores de conversión, etiquetas y formato de stock (`appStore.tsx`), los
+casos de costeo correspondientes (`costeo.ts`) y migración en Supabase que amplía el CHECK
+constraint de `insumos.unidad` (aplicada en el proyecto real, verificada con una consulta
+directa). El selector de unidad del formulario "nuevo insumo" en `Insumos.tsx` solo muestra
+Centímetro/Metro cuando la categoría elegida es "Empaque" (si cambias a otra categoría con cm/m ya
+elegido, se resetea solo a kg). El selector de "registrar compra" de un insumo YA EXISTENTE se
+deja con TODAS las medidas disponibles (decisión explícita de la usuaria: quiere poder comprar un
+mismo empaque "de otra forma" alguna vez). `tsc` + `build` verificados limpios.
 
 ## ✅ Landing: cifras simuladas corregidas a dólares + sección de testimonios preparada (2026-12-04, prompt-08)
 La tarjeta de "Torta de chocolate" en la portada y en "La app por dentro" mostraba montos en pesos

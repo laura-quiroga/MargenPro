@@ -61,26 +61,32 @@ function filaARecetaBase(fila: Record<string, unknown>) {
 }
 
 export function etiquetaUnidad(u: UnidadInsumo): string {
-  return { kg: 'kg', g: 'g', L: 'L', ml: 'ml', libra: 'lb', unidad: 'c/u', docena: 'docena', paquete: 'paquete' }[u] || u
+  return { kg: 'kg', g: 'g', L: 'L', ml: 'ml', libra: 'lb', unidad: 'c/u', docena: 'docena', paquete: 'paquete', cm: 'cm', m: 'm' }[u] || u
 }
 
 /** "Cuánto compraste/tienes" (en la unidad que el usuario eligió) a la unidad BASE de stock
- * que ya usan las recetas: gramos para kg, mililitros para L, piezas para todo lo demás. */
+ * que ya usan las recetas: gramos para kg, mililitros para L, centímetros para m, piezas para
+ * todo lo demás. */
 export function stockBaseDesdeCantidad(unidad: UnidadInsumo, cantidad: number): number {
-  return unidad === 'kg' || unidad === 'L' ? cantidad * 1000 : cantidad
+  if (unidad === 'kg' || unidad === 'L') return cantidad * 1000
+  if (unidad === 'm') return cantidad * 100
+  return cantidad
 }
 
 /** TODAS las medidas disponibles al registrar una compra — a elección libre del usuario, como
  * ya pasa al elegir medida de insumo en una receta: no todo se compra en kg/g, puede venir en
- * litros, mililitros, por paquete, por unidad... */
+ * litros, mililitros, por paquete, por unidad, por metros o centímetros (empaques como lazos o
+ * papel) — se deja la lista completa aunque el insumo sea de otra familia, por si alguna vez se
+ * compra el mismo empaque de otra forma. */
 export function medidasDeCompraPara(_unidadInsumo: UnidadInsumo): UnidadInsumo[] {
-  return ['kg', 'g', 'L', 'ml', 'libra', 'unidad', 'docena', 'paquete']
+  return ['kg', 'g', 'L', 'ml', 'libra', 'unidad', 'docena', 'paquete', 'cm', 'm']
 }
 
-type FamiliaMedida = 'peso' | 'volumen' | 'pieza'
+type FamiliaMedida = 'peso' | 'volumen' | 'longitud' | 'pieza'
 function familiaDeUnidad(u: UnidadInsumo): FamiliaMedida {
   if (u === 'kg' || u === 'g' || u === 'libra') return 'peso'
   if (u === 'L' || u === 'ml') return 'volumen'
+  if (u === 'cm' || u === 'm') return 'longitud'
   return 'pieza'
 }
 
@@ -90,7 +96,7 @@ export function mismaFamiliaMedida(a: UnidadInsumo, b: UnidadInsumo): boolean {
   return familiaDeUnidad(a) === familiaDeUnidad(b)
 }
 
-const GRAMOS_POR_MEDIDA: Partial<Record<UnidadInsumo, number>> = { kg: 1000, g: 1, libra: 453.592, L: 1000, ml: 1 }
+const GRAMOS_POR_MEDIDA: Partial<Record<UnidadInsumo, number>> = { kg: 1000, g: 1, libra: 453.592, L: 1000, ml: 1, m: 100, cm: 1 }
 
 function piezasPorUnidad(u: UnidadInsumo, unidadesQueTrae: number): number {
   if (u === 'docena') return 12
@@ -158,6 +164,8 @@ export function nombreCantidadUnidad(unidad: UnidadInsumo): string {
     case 'L': return 'litros'
     case 'ml': return 'mililitros'
     case 'libra': return 'libras'
+    case 'm': return 'metros'
+    case 'cm': return 'centímetros'
     default: return 'piezas individuales'
   }
 }
@@ -176,6 +184,12 @@ export function formatearStock(ins: Insumo, moneda: Moneda = 'COP'): string | nu
   }
   if (ins.unidad === 'libra') {
     return stock.toLocaleString(locale, { maximumFractionDigits: 2 }) + ' lb'
+  }
+  if (ins.unidad === 'm') {
+    return (stock / 100).toLocaleString(locale, { maximumFractionDigits: 2 }) + ' ' + etiquetaUnidad(ins.unidad)
+  }
+  if (ins.unidad === 'cm') {
+    return Math.round(stock) + ' ' + etiquetaUnidad(ins.unidad)
   }
   return Math.round(stock) + ' piezas'
 }

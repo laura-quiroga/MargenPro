@@ -22,6 +22,8 @@ export function costoPorUnidadBase(precioCompra: number, unidad: UnidadInsumo, u
     case 'unidad': return precioCompra / (unidadesQueTrae || 1)
     case 'docena': return precioCompra / (unidadesQueTrae || 12)
     case 'paquete': return precioCompra / (unidadesQueTrae || 1)
+    case 'm': return precioCompra / 100
+    case 'cm': return precioCompra
     default: return precioCompra / 1000
   }
 }
