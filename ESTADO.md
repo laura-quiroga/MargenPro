@@ -1,16 +1,24 @@
 # ESTADO — MargenPro
 Última actualización: 2026-12-04 | Sesión actual: 7
 
-## ⏳ En curso: prompt-11, rotar la clave secreta de Hotmart (HOTTOK_SECRETO) (2026-12-04)
+## ⏸️ BLOQUEADO (lado de Hotmart): prompt-11, rotar la clave secreta de Hotmart (HOTTOK_SECRETO) (2026-12-04)
 La clave que valida que un aviso de pago sí viene de Hotmart quedó expuesta en conversaciones y
 registros de trabajo — hay que reemplazarla por una nueva y asegurarse de que la nueva nunca quede
-a la vista. Antes de tocar nada se verificó: la función `hotmart-webhook` **no** registra en sus
-logs las cabeceras ni el cuerpo completo del aviso (solo mensajes de error descriptivos) — ese
-punto ya está resuelto, sin necesidad de tocar código. `.claude/settings.local.json` no estaba
-agregado a `.gitignore` y tampoco está en el historial de git (no hace falta limpiarlo, solo
-ignorarlo de ahora en adelante). No hay CLI de Supabase instalada globalmente, pero `npx supabase`
-sí funciona (v3.5.0) — se decidirá con la usuaria si se usa así o desde el panel de Supabase
-directamente. Plan presentado, pendiente de su confirmación.
+a la vista. Ya resuelto de nuestro lado, sin necesidad de esperar la clave nueva:
+- La función `hotmart-webhook` **no** registra en sus logs las cabeceras ni el cuerpo completo del
+  aviso (solo mensajes de error descriptivos) — verificado, no hacía falta tocar código.
+- `supabase/.hottok` (donde se va a pegar la clave nueva) y `.claude/settings.local.json` ya están
+  en `.gitignore` — ninguno de los dos llegó a subirse al repositorio.
+**Bloqueado del lado de Hotmart**: el panel de Hotmart (Herramientas → Webhook → Autentificación)
+solo deja VER/copiar el hottok actual, sin botón para regenerarlo. Se probó también el flujo de
+"Nueva Integración" (Webhook) pero ese es para Hotmart Send/marketing (captura de lead, etiquetas),
+no para el webhook de compras — se descartó sin guardar nada ahí. Soporte de Hotmart confirmó por
+escrito que no tienen información certera de cómo rotar este hottok específico (el de "compras"),
+y aclararon que la rotación automática solo aplica al otro módulo (Hotmart Send). Se le pidió a la
+usuaria escalar el caso como incidente de seguridad. Queda en pausa hasta que Hotmart responda con
+una clave nueva o un método para generarla — no hay nada más que el agente pueda hacer del lado del
+código mientras tanto. No hay CLI de Supabase instalada globalmente, pero `npx supabase` sí
+funciona (v3.5.0) para cuando llegue el momento de cargar la clave nueva.
 
 ## ✅ La base de datos real de producción quedó guardada en el proyecto (2026-12-04, prompt-10)
 Con el tiempo se hicieron cambios directo en Supabase que nunca quedaron en `schema*.sql` — esos
