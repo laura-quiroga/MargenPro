@@ -29,3 +29,9 @@ dist-ssr
 
 # Supabase CLI cache
 supabase/.temp
+
+# Clave temporal de Hotmart (prompt-11) — nunca debe subirse al repositorio
+supabase/.hottok
+
+# Configuración local de Claude Code (puede contener rutas/datos propios de esta máquina)
+.claude/settings.local.json
