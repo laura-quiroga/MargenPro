@@ -1,24 +1,36 @@
 # ESTADO — MargenPro
 Última actualización: 2026-12-04 | Sesión actual: 7
 
-## ⏸️ BLOQUEADO (lado de Hotmart): prompt-11, rotar la clave secreta de Hotmart (HOTTOK_SECRETO) (2026-12-04)
-La clave que valida que un aviso de pago sí viene de Hotmart quedó expuesta en conversaciones y
-registros de trabajo — hay que reemplazarla por una nueva y asegurarse de que la nueva nunca quede
-a la vista. Ya resuelto de nuestro lado, sin necesidad de esperar la clave nueva:
+## ✅ RESUELTO: prompt-11, rotación de la clave secreta de Hotmart (HOTTOK_SECRETO) (2026-12-09)
+La clave que valida que un aviso de pago sí viene de Hotmart había quedado expuesta en
+conversaciones y registros de trabajo. Hotmart no ofrece botón de "regenerar" en el panel de
+Autentificación — soporte confirmó que la única forma es eliminar la configuración de webhook y
+crear una nueva (Hotmart genera un hottok nuevo automáticamente). Se hizo así:
+- Se recreó el webhook en Hotmart con la misma URL (`.../functions/v1/hotmart-webhook`), misma
+  versión (2.0.0) y los mismos 7 eventos que tenía antes (Compra aprobada, Compra completa, Compra
+  cancelada, Compra reembolsada, Chargeback, Compra con plazo vencido, Cancelación de Suscripción).
+- La clave nueva se cargó en Supabase (`HOTTOK_SECRETO`) usando el CLI de Supabase (`npx supabase
+  secrets set --env-file ... --remote=<ref>`), autenticado con un token de acceso temporal de
+  alcance mínimo (solo "Edge function secrets: Read and write", solo para este proyecto) que la
+  usuaria generó y borró después de usarlo. La clave nunca pasó por este chat.
+- El archivo local `supabase/.hottok` (donde se pegó la clave) se borró apenas quedó cargada.
 - La función `hotmart-webhook` **no** registra en sus logs las cabeceras ni el cuerpo completo del
-  aviso (solo mensajes de error descriptivos) — verificado, no hacía falta tocar código.
-- `supabase/.hottok` (donde se va a pegar la clave nueva) y `.claude/settings.local.json` ya están
-  en `.gitignore` — ninguno de los dos llegó a subirse al repositorio.
-**Bloqueado del lado de Hotmart**: el panel de Hotmart (Herramientas → Webhook → Autentificación)
-solo deja VER/copiar el hottok actual, sin botón para regenerarlo. Se probó también el flujo de
-"Nueva Integración" (Webhook) pero ese es para Hotmart Send/marketing (captura de lead, etiquetas),
-no para el webhook de compras — se descartó sin guardar nada ahí. Soporte de Hotmart confirmó por
-escrito que no tienen información certera de cómo rotar este hottok específico (el de "compras"),
-y aclararon que la rotación automática solo aplica al otro módulo (Hotmart Send). Se le pidió a la
-usuaria escalar el caso como incidente de seguridad. Queda en pausa hasta que Hotmart responda con
-una clave nueva o un método para generarla — no hay nada más que el agente pueda hacer del lado del
-código mientras tanto. No hay CLI de Supabase instalada globalmente, pero `npx supabase` sí
-funciona (v3.5.0) para cuando llegue el momento de cargar la clave nueva.
+  aviso (solo mensajes de error descriptivos) — verificado, no hizo falta tocar código.
+- `supabase/.hottok` y `.claude/settings.local.json` quedaron en `.gitignore` — ninguno de los dos
+  llegó a subirse al repositorio.
+
+**Verificación de los 5 criterios, uno por uno:**
+1. Aviso de prueba real enviado desde Hotmart (Herramientas → Webhook) → confirmado en los
+   registros de Supabase: llegó y fue aceptado (los 6 eventos de la transacción de prueba se
+   procesaron; como el correo de prueba no corresponde a ninguna cuenta real, quedaron anotados en
+   `hotmart_pagos_sin_cuenta`, el comportamiento esperado).
+2. Un aviso con una clave distinta a la actual → probado directamente contra la función: responde
+   401 con `{"ok":false,"error":"hottok inválido"}`.
+3. `supabase/.hottok` ya no existe en la carpeta del proyecto → confirmado.
+4. La clave nueva nunca apareció en este chat → confirmado (todo el manejo de la clave pasó por el
+   archivo local de la usuaria o por el panel/CLI de Supabase, nunca escrita en un mensaje).
+5. `.gitignore` tiene ambas líneas (`supabase/.hottok` y `.claude/settings.local.json`) →
+   confirmado.
 
 ## ✅ La base de datos real de producción quedó guardada en el proyecto (2026-12-04, prompt-10)
 Con el tiempo se hicieron cambios directo en Supabase que nunca quedaron en `schema*.sql` — esos
