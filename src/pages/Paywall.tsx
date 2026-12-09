@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import PhoneFrame from '../components/PhoneFrame'
+import { Toast, useToast } from '../components/Toast'
 import { guardarIntentoDeCompra } from '../lib/hotmart'
 import './Paywall.css'
 
@@ -39,6 +40,23 @@ function RadarFirmaMini() {
   )
 }
 
+function IconoAvisoPago() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <path d="M12 9v4M12 17h.01" /><circle cx="12" cy="12" r="9" />
+    </svg>
+  )
+}
+
+function IconoChevron({ abierto }: { abierto: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"
+      style={{ flexShrink: 0, transform: abierto ? 'rotate(180deg)' : 'none', transition: 'transform .2s ease' }}>
+      <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 /** Misma marca del radar, en tamaño de ícono en línea — segunda nota de identidad (la primera
  * es la del plan recomendado), esta vez junto a la garantía, para que la promesa de "15 días"
  * se vea firmada por el mismo mecanismo y no por un ícono genérico de candado/escudo. */
@@ -56,67 +74,104 @@ function RadarFirmaIcono() {
 export default function Paywall() {
   const navigate = useNavigate()
   const [planElegido, setPlanElegido] = useState<'anual' | 'mensual'>('anual')
+  const [verPro, setVerPro] = useState(false)
+  const { toast, mostrarToast } = useToast()
+
+  function elegirPro() {
+    try {
+      guardarIntentoDeCompra(planElegido)
+    } catch {
+      mostrarToast(<IconoAvisoPago />, 'No pudimos guardar tu plan elegido — igual puedes elegirlo de nuevo después de crear tu cuenta.')
+    }
+    navigate('/login')
+  }
 
   return (
     <PhoneFrame onBack={() => navigate('/onboarding')}>
       <div className="paywall">
         <div className="pantalla-contenido">
-          <div className="paso-indicador entrada" style={{ textAlign: 'center' }}>Tu primer costeo está listo</div>
-          <p className="sub entrada" style={{ textAlign: 'center', fontSize: 12.5, marginBottom: 2, fontStyle: 'italic' }}>Son las 10pm, estás agotado(a), sacas tu libreta para hacer cuentas pero al final no sabes si realmente ganaste o perdiste dinero en tus ventas. Tu familia te pregunta "¿cómo va el negocio?" y no sabes qué responder.</p>
-          <h2 className="entrada" style={{ fontSize: 21, textAlign: 'center', marginBottom: 4 }}>El <span className="acento">Radar de Ganancia</span> te dice si ganaste o perdiste, antes de que termine el mes</h2>
-          <p className="sub entrada" style={{ textAlign: 'center', fontSize: '13.5px', marginBottom: 4 }}>Sin recetas limitadas, y tus precios se recalculan solos en cuanto anotas que subió un insumo.</p>
-
-          <div className="stack-valor entrada">
-            <div className="linea"><span><span className="check-custom">✓</span> Recetas y cotizaciones ilimitadas</span><span>$96</span></div>
-            <div className="linea"><span><span className="check-custom">✓</span> Escanea una factura y tus precios se actualizan solos</span><span>$30</span></div>
-            <div className="linea"><span><span className="check-custom">✓</span> Manda cotizaciones con tu logo en 30 segundos</span><span>$20</span></div>
-            <div className="total"><span>Valor total al año</span><span><span className="tachado">$146</span> hoy $83.88/año</span></div>
+          <div className="hero-hundido">
+            <div className="paso-indicador entrada" style={{ textAlign: 'center' }}>Tu primer costeo está listo</div>
+            <p className="sub entrada" style={{ textAlign: 'center', fontSize: 14.5, marginBottom: 2 }}>Son las 10pm y sacas la libreta para hacer cuentas. No sabes si ganaste o perdiste, y tu familia pregunta "¿cómo va el negocio?"</p>
+            <h2 className="entrada" style={{ fontSize: 21, textAlign: 'center', marginBottom: 4 }}>El <span className="acento">Radar de Ganancia</span> te dice si ganaste o perdiste</h2>
           </div>
-          <p className="nota-moneda entrada">Este precio de MargenPro siempre es en USD, sin importar la moneda en la que anotes tus insumos.</p>
 
-          <p className="sub entrada" style={{ textAlign: 'center', fontSize: 12.5, marginBottom: 2 }}>Los dos planes empiezan con 7 días de prueba gratis — elige el que prefieras.</p>
-          <div
-            className={`plan recomendado entrada${planElegido === 'anual' ? ' seleccionado' : ''}`}
-            role="button" tabIndex={0} aria-pressed={planElegido === 'anual'}
-            onClick={() => setPlanElegido('anual')}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setPlanElegido('anual') }}
-          ><div className="inner">
-            <RadarFirmaMini />
-            <span className="badge">MÁS POPULAR</span>
-            <div className="nombre-plan">Anual</div>
-            <div className="precio-plan"><PrecioAnualAnimado /> <span>/mes</span></div>
-            <div className="nota-plan">Se cobra $83.88/año</div>
-            <div className="ahorro">3 meses gratis</div>
-          </div></div>
-          <div
-            className={`plan entrada${planElegido === 'mensual' ? ' seleccionado' : ''}`}
-            role="button" tabIndex={0} aria-pressed={planElegido === 'mensual'}
-            onClick={() => setPlanElegido('mensual')}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setPlanElegido('mensual') }}
+          <div className="plan recomendado informativa entrada">
+            <div className="inner">
+              <RadarFirmaMini />
+              <span className="badge badge-neutro">EMPIEZA AQUÍ</span>
+              <div className="nombre-plan">Gratis</div>
+              <div className="precio-plan">$0</div>
+              <div className="nota-plan">3 recetas y cotizaciones con tu costo real, sin tarjeta</div>
+              <div className="ahorro ahorro-neutro">El resumen mensual completo es de Pro</div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="btn-texto toggle-pro entrada"
+            aria-expanded={verPro}
+            onClick={() => setVerPro((v) => !v)}
           >
-            <div className="nombre-plan">Mensual</div>
-            <div className="precio-plan">$9.99 <span>/mes</span></div>
-            <div className="nota-plan">Se cobra mes a mes</div>
-            <div className="ahorro ahorro-neutro">Cancelas cuando quieras</div>
-          </div>
+            {verPro ? 'Ocultar planes Pro' : 'Ver planes Pro (desde $6.99/mes)'}
+            <IconoChevron abierto={verPro} />
+          </button>
 
-          <div className="timeline-trial entrada">
-            <div className="punto-timeline"><div className="circulo activo">1</div><div className="texto"><strong>Hoy</strong><span>Pagas $0</span></div></div>
-            <div className="linea-timeline" />
-            <div className="punto-timeline"><div className="circulo">2</div><div className="texto"><strong>Antes del día 7</strong><span>Cancela si no quieres seguir</span></div></div>
-            <div className="linea-timeline" />
-            <div className="punto-timeline"><div className="circulo">3</div><div className="texto"><strong>Día 7</strong><span>Si no cancelaste, empieza tu plan</span></div></div>
+          {!verPro && (
+            <ul className="valor-pro-resumen entrada">
+              <li><span className="check-custom">✓</span> Recetas y cotizaciones ilimitadas</li>
+              <li><span className="check-custom">✓</span> Resumen mensual: ganaste o perdiste</li>
+              <li><span className="check-custom">✓</span> Escanea tus facturas con la cámara</li>
+            </ul>
+          )}
+
+          <div className={`pro-colapsable${verPro ? ' abierto' : ''}`} aria-hidden={!verPro}>
+           <div className="inner-colapsable">
+            <p className="nota-moneda entrada">A diferencia del plan gratis, Pro pide una tarjeta — el cobro lo procesa Hotmart, una pasarela de pago segura (precio en USD).</p>
+            <div
+              className={`plan entrada${planElegido === 'anual' ? ' seleccionado' : ''}`}
+              role="button" tabIndex={verPro ? 0 : -1} aria-pressed={planElegido === 'anual'}
+              onClick={() => setPlanElegido('anual')}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setPlanElegido('anual') }}
+            >
+              <span className="badge">MÁS POPULAR</span>
+              <div className="nombre-plan">Anual</div>
+              <div className="precio-plan"><PrecioAnualAnimado /> <span>/mes</span></div>
+              <div className="nota-plan">Se cobra $83.88/año</div>
+              <div className="ahorro">3 meses gratis</div>
+            </div>
+            <div
+              className={`plan entrada${planElegido === 'mensual' ? ' seleccionado' : ''}`}
+              role="button" tabIndex={verPro ? 0 : -1} aria-pressed={planElegido === 'mensual'}
+              onClick={() => setPlanElegido('mensual')}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setPlanElegido('mensual') }}
+            >
+              <div className="nombre-plan">Mensual</div>
+              <div className="precio-plan">$9.99 <span>/mes</span></div>
+              <div className="nota-plan">Se cobra mes a mes</div>
+              <div className="ahorro ahorro-neutro">Cancelas cuando quieras</div>
+            </div>
+
+            <div className="timeline-trial entrada">
+              <div className="punto-timeline"><div className="circulo activo">1</div><div className="texto"><strong>Hoy</strong><span>Pagas $0</span></div></div>
+              <div className="linea-timeline" />
+              <div className="punto-timeline"><div className="circulo">2</div><div className="texto"><strong>Antes del día 7</strong><span>Cancela si no quieres seguir</span></div></div>
+              <div className="linea-timeline" />
+              <div className="punto-timeline"><div className="circulo">3</div><div className="texto"><strong>Día 7</strong><span>Si no cancelaste, empieza tu plan</span></div></div>
+            </div>
+            <p className="sub entrada" style={{ textAlign: 'center', fontSize: '12.5px', marginTop: 10 }}>Cancelas cuando quieras desde Hotmart — <Link to="/como-cancelar" tabIndex={verPro ? 0 : -1}>te mostramos cómo</Link>, en 2 clics, sin llamadas ni trámites.</p>
+            <button className="btn-pro-primario" tabIndex={verPro ? 0 : -1} onClick={elegirPro}>Quiero probar Pro 7 días gratis (plan {planElegido === 'anual' ? 'Anual' : 'Mensual'}) →</button>
+            <p className="nota-paso-pago"><IconoAvisoPago /> En la página de pago de Hotmart, activa "Quiero un periodo gratis" para que los 7 días de Pro empiecen sin costo.</p>
+            <p className="nota-garantia"><RadarFirmaIcono /> Pago seguro procesado por Hotmart · si pagas y no te convence, garantía propia de MargenPro · 15 días</p>
+           </div>
           </div>
-          <p className="sub entrada" style={{ textAlign: 'center', fontSize: '12.5px', marginTop: 10 }}>No te cobramos nada hoy. Cancelas cuando quieras desde Hotmart — <Link to="/como-cancelar">te mostramos cómo</Link>.</p>
-          <p className="sub entrada" style={{ textAlign: 'center', fontSize: '11.5px', marginTop: 4 }}>En la página de pago, activa "Quiero un periodo gratis" para empezar con los 7 días sin costo.</p>
         </div>
-        <div className="pantalla-footer">
-          <p className="nota-plan-elegido">Vas a empezar con el plan {planElegido === 'anual' ? 'Anual ($6.99/mes)' : 'Mensual ($9.99/mes)'}</p>
-          <button className="btn-cta" onClick={() => { guardarIntentoDeCompra(planElegido); navigate('/login') }}>Probar 7 días gratis →</button>
-          <p className="nota-garantia"><RadarFirmaIcono /> Garantía propia de MargenPro · 15 días</p>
-          <button className="btn-texto" onClick={() => navigate('/login')}>Seguir con el plan gratis (3 recetas, sin IA)</button>
+        <div className={`pantalla-footer${verPro ? ' atenuado' : ''}`}>
+          <button className="btn-cta" tabIndex={verPro ? -1 : 0} onClick={() => navigate('/login')}>Quiero mi primer costeo gratis →</button>
+          <p className="nota-plan-elegido" style={{ fontSize: 11.5 }}>Sin tarjeta, sin compromiso — pasas a Pro cuando quieras</p>
         </div>
       </div>
+      <Toast toast={toast} />
     </PhoneFrame>
   )
 }

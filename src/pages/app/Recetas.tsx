@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { normalizarParaBuscar, useAppStore } from '../../lib/appStore'
 import { calcularCostoSubreceta, convertirAGramos, GRAMOS_POR_LIBRA, redondearPrecioVenta } from '../../lib/costeo'
 import { logEvent } from '../../lib/eventos'
+import { guardarIntentoDeCompra } from '../../lib/hotmart'
 import { seleccionarTodoAlEnfocar } from '../../lib/ui'
 import { Toast, useToast } from '../../components/Toast'
 import InfoTooltip from '../../components/InfoTooltip'
@@ -625,7 +626,7 @@ export default function Recetas() {
           <IconoAviso />
           <div>
             <p><strong>Llegaste a tus {TOPE_RECETAS_GRATIS} recetas gratis.</strong> Pásate a Pro para costear recetas ilimitadas.</p>
-            <button className="btn-texto" style={{ marginTop: 4, padding: 0 }} onClick={() => navigate('/paywall')}>Ver planes</button>
+            <button className="btn-texto" style={{ marginTop: 4, padding: 0 }} onClick={() => { guardarIntentoDeCompra('anual'); navigate('/login') }}>Probar Pro 7 días gratis →</button>
           </div>
         </div>
       )}

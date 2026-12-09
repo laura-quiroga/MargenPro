@@ -17,7 +17,7 @@
 .paywall .plan.recomendado { padding:1.5px; background:linear-gradient(135deg, rgb(var(--accent-tint)/.6), transparent 70%); box-shadow:var(--shadow-2); }
 .paywall .plan.recomendado.seleccionado { border-color:transparent; box-shadow:0 0 0 2px var(--accent), var(--shadow-2); }
 .paywall .plan.recomendado > .inner { background:var(--surface); border-radius:calc(var(--radius-card) - 1.5px); padding:18px; position:relative; overflow:hidden; }
-.paywall .radar-firma-mini { position:absolute; top:-14px; right:-14px; width:84px; height:84px; opacity:.16; pointer-events:none; }
+.paywall .radar-firma-mini { position:absolute; top:-10px; right:-28px; width:140px; height:140px; opacity:.3; pointer-events:none; }
 .paywall .badge { display:inline-block; background:var(--accent); color:var(--on-accent); font-size:10px; font-weight:800; letter-spacing:.04em; padding:4px 10px; border-radius:999px; margin-bottom:10px; }
 .paywall .nombre-plan { font-size:12px; font-weight:800; color:var(--text-2); text-transform:uppercase; letter-spacing:.05em; }
 .paywall .precio-plan { font-family:var(--font-display); font-size:28px; font-weight:700; margin:6px 0 2px; }
@@ -39,16 +39,44 @@
 .paywall .radar-firma-icono { flex-shrink:0; }
 .paywall .nota-plan-elegido { text-align:center; font-size:13.5px; font-weight:600; color:var(--text-1); margin-bottom:8px; }
 
+.paywall .nota-paso-pago { display:flex; align-items:center; justify-content:center; gap:6px; text-align:center; font-size:12.5px; font-weight:700; color:rgb(var(--aviso-tint)); margin:10px 0 2px; }
+.paywall .btn-pro-primario { font-weight:700; font-size:13.5px; color:var(--on-accent); background:var(--accent); border:none; border-radius:var(--radius-card); padding:13px; display:block; width:100%; text-align:center; cursor:pointer; }
+.paywall .btn-pro-primario:active { transform:scale(.98); }
+
+.paywall .plan.informativa { cursor:default; text-align:center; }
+.paywall .plan.informativa:active { transform:none; }
+.paywall .plan.informativa .inner { display:flex; flex-direction:column; align-items:center; }
+.paywall .badge-neutro { background:var(--sunken); color:var(--text-1); }
+.paywall .toggle-pro { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; margin-top:16px; font-size:13px; }
+.paywall .nota-alcance-gratis { font-size:11.5px; color:var(--text-2); margin-top:2px; line-height:1.35; }
+
+.paywall { position:relative; display:flex; flex-direction:column; flex:1; min-height:0; }
+.paywall .pantalla-contenido { position:relative; z-index:1; flex:0 1 auto; }
+.paywall .pantalla-footer { position:relative; z-index:1; background:var(--sunken); border-top:1px solid rgb(var(--accent-tint)/.15); padding-top:16px; margin-top:auto; max-height:120px; opacity:1; overflow:hidden; transition:max-height .2s ease, opacity .15s ease, padding-top .2s ease, border-color .2s ease; }
+.paywall .pantalla-footer.atenuado { max-height:0; opacity:0; padding-top:0; padding-bottom:0; border-top-color:transparent; pointer-events:none; }
+@media (prefers-reduced-motion: reduce) { .paywall .pantalla-footer { transition:none; } }
+
+.paywall .hero-hundido { background:var(--sunken); margin:-20px -20px 18px; padding:22px 20px 24px; border-radius:0 0 var(--radius-card) var(--radius-card); }
+
+.paywall .pro-colapsable { display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .35s ease, opacity .25s ease; }
+.paywall .pro-colapsable.abierto { grid-template-rows:1fr; opacity:1; }
+.paywall .pro-colapsable > .inner-colapsable { min-height:0; overflow:hidden; }
+@media (prefers-reduced-motion: reduce) { .paywall .pro-colapsable { transition:none; } }
+
 .paywall .precio-plan { transition:opacity .2s ease-out; }
 .paywall .plan.seleccionado .precio-plan { animation:precioElegido .25s ease-out; }
 @keyframes precioElegido { from { opacity:.4; transform:scale(.94); } to { opacity:1; transform:scale(1); } }
 @media (prefers-reduced-motion: reduce) { .paywall .plan.seleccionado .precio-plan { animation:none; } }
 
 /* Entrada con stagger propio de esta pantalla (no toca el .entrada global compartido) */
-.paywall .pantalla-contenido > .entrada:nth-child(1) { animation-delay:0ms; }
-.paywall .pantalla-contenido > .entrada:nth-child(2) { animation-delay:60ms; }
-.paywall .pantalla-contenido > .entrada:nth-child(3) { animation-delay:120ms; }
-.paywall .pantalla-contenido > .entrada:nth-child(4) { animation-delay:180ms; }
-.paywall .pantalla-contenido > .entrada:nth-child(5),
-.paywall .pantalla-contenido > .entrada:nth-child(6) { animation-delay:240ms; }
-.paywall .pantalla-contenido > .entrada:nth-child(n+7) { animation-delay:300ms; }
+.paywall .hero-hundido > .entrada:nth-child(1) { animation-delay:0ms; }
+.paywall .hero-hundido > .entrada:nth-child(2) { animation-delay:60ms; }
+.paywall .hero-hundido > .entrada:nth-child(3) { animation-delay:120ms; }
+.paywall .pantalla-contenido > .entrada:nth-child(2) { animation-delay:180ms; }
+.paywall .pantalla-contenido > .entrada:nth-child(3) { animation-delay:240ms; }
+.paywall .pantalla-contenido > .entrada:nth-child(4) { animation-delay:300ms; }
+.paywall .pro-colapsable .entrada { animation-delay:300ms; }
+
+.paywall .valor-pro-resumen { margin-top:14px; display:flex; flex-direction:column; gap:9px; }
+.paywall .valor-pro-resumen li { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--text-1); }
+.paywall .valor-pro-resumen .check-custom { color:var(--accent); background:rgb(var(--accent-tint)/.18); }

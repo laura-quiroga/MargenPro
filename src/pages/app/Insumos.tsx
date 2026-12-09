@@ -7,6 +7,7 @@ import { seleccionarTodoAlEnfocar } from '../../lib/ui'
 import type { CategoriaInsumo, UnidadInsumo } from '../../lib/types'
 import { LOCALE_MONEDA } from '../../lib/types'
 import { logEvent } from '../../lib/eventos'
+import { guardarIntentoDeCompra } from '../../lib/hotmart'
 import EscanearFactura from './EscanearFactura'
 import './Insumos.css'
 
@@ -441,7 +442,7 @@ export default function Insumos() {
       }}><IconoCamara />Escanear factura{plan === 'gratis' && <IconoCandado />}</button>
       {plan === 'gratis' && (
         <p style={{ fontSize: 11.5, color: 'var(--text-2)', marginTop: -6, marginBottom: 10 }}>
-          Escanear facturas con IA es de los planes pagos — <button className="btn-texto" style={{ padding: 0, fontSize: 11.5, verticalAlign: 'baseline' }} onClick={() => navigate('/paywall')}>ver planes</button>.
+          Escanear facturas con IA es de los planes pagos — <button className="btn-texto" style={{ padding: 0, fontSize: 11.5, verticalAlign: 'baseline' }} onClick={() => { guardarIntentoDeCompra('anual'); navigate('/login') }}>probar Pro 7 días gratis</button>.
         </p>
       )}
       <div className="fila-filtros" style={{ marginTop: 16 }}>
