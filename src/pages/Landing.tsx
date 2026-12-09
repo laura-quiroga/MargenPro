@@ -3,19 +3,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import './Landing.css'
 
-// En centavos de dólar (160 = US$1.60) para que la animación de conteo siga sumando en enteros.
 const PRECIO_HEROE_FINAL = 160
 
-/** Dispositivo visual de firma propio, ligado al mecanismo bautizado "Radar de Ganancia"
- * (pedido por el revisor-visual en vez de los blobs de gradiente genéricos — ver
- * docs/revisiones/landing-veredicto.md). Mismo acento de marca, nada de color nuevo. */
 function RadarFirma() {
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" style={{ width: '100%', height: '100%' }}>
-      <circle cx="100" cy="100" r="88" fill="none" stroke="var(--accent)" strokeOpacity=".16" strokeWidth="1.5" strokeDasharray="3 7" />
-      <circle cx="100" cy="100" r="60" fill="none" stroke="var(--accent)" strokeOpacity=".22" strokeWidth="1.5" strokeDasharray="3 7" />
-      <circle cx="100" cy="100" r="32" fill="none" stroke="var(--accent)" strokeOpacity=".28" strokeWidth="1.5" strokeDasharray="3 7" />
-      <line x1="100" y1="100" x2="166" y2="46" stroke="var(--accent)" strokeOpacity=".55" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="100" cy="100" r="88" fill="none" stroke="var(--accent)" strokeOpacity=".2" strokeWidth="1.5" strokeDasharray="3 7" />
+      <circle cx="100" cy="100" r="60" fill="none" stroke="var(--accent)" strokeOpacity=".26" strokeWidth="1.5" strokeDasharray="3 7" />
+      <circle cx="100" cy="100" r="32" fill="none" stroke="var(--accent)" strokeOpacity=".32" strokeWidth="1.5" strokeDasharray="3 7" />
+      <line x1="100" y1="100" x2="166" y2="46" stroke="var(--accent)" strokeOpacity=".6" strokeWidth="2" strokeLinecap="round" />
       <circle cx="100" cy="100" r="4.5" fill="var(--accent)" fillOpacity=".65" />
       <circle cx="166" cy="46" r="4.5" fill="var(--accent)" fillOpacity=".75" />
     </svg>
@@ -24,7 +20,6 @@ function RadarFirma() {
 
 function PrecioHeroeAnimado() {
   const [valor, setValor] = useState(0)
-
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setValor(PRECIO_HEROE_FINAL)
@@ -45,20 +40,27 @@ function PrecioHeroeAnimado() {
     }, 250)
     return () => { clearTimeout(timeout); cancelAnimationFrame(raf) }
   }, [])
-
   return <span>US${(valor / 100).toFixed(2)}</span>
 }
 
-const PREGUNTAS_PROBLEMA = [
-  { icono: <path d="M12 6v6l4 2M12 3a9 9 0 100 18 9 9 0 000-18z" />, texto: '¿Llegas a fin de mes y no sabes si tu negocio (tortas, comida rápida, catering) ganó o perdió?' },
-  { icono: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />, texto: '¿Te da pánico subirle el precio a un producto por miedo a perder al cliente?' },
-  { icono: <><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></>, texto: '¿Un pedido grande o un catering te paraliza porque no sabes cuánto cobrarle?' },
+// "¿Te suena?" — las 3 preguntas, junto a las imágenes antes/después.
+const DOLORES = [
+  { icono: <path d="M12 6v6l4 2M12 3a9 9 0 100 18 9 9 0 000-18z" />, texto: '¿Llegas a fin de mes y no sabes si tu negocio ganó o perdió?' },
+  { icono: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />, texto: '¿Te da pánico subirle el precio a tu producto por miedo a perder al cliente?' },
+  { icono: <><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></>, texto: '¿Un pedido grande te paraliza porque no sabes cuánto cobrar?' },
+]
+
+// "La cuenta real" — bloque aparte, lista liviana (no tarjetas con ícono grande).
+const CUENTA_REAL = [
+  'Cada vez que vendes sin calcular bien tus costos, puedes estar ganando menos de lo que crees.',
+  'Ingredientes, empaques, tiempo y otros gastos: si no los tienes en cuenta, una parte de tu trabajo puede quedarse sin cobrar.',
+  'Y al final del día, quizás no sabes cuánto dinero te quedó realmente después de cubrir tus gastos.',
 ]
 
 const PASOS_SOLUCION = [
   { icono: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /></>, titulo: 'Registra o fotografía tus insumos', texto: 'Anota el precio de lo que compras, o solo toma una foto del recibo.' },
-  { icono: <path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" />, titulo: 'El Radar calcula tu costo real', texto: 'Arma tu receta y mira el costo exacto de producirla, al instante.' },
-  { icono: <path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />, titulo: 'Te dice cuánto cobrar', texto: 'Elige tu margen de ganancia y recibe el precio justo, sea un postre, un combo o un pedido de catering.' },
+  { icono: <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="var(--accent)" stroke="none" />, titulo: 'El Radar calcula tu costo real', texto: 'Arma tu receta y mira el costo exacto de producirla, al instante.' },
+  { icono: <path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />, titulo: 'Te dice cuánto cobrar', texto: 'Elige tu margen de ganancia y recibe el precio justo para lo que vendas.' },
 ]
 
 const TABS_MINI = [
@@ -69,110 +71,12 @@ const TABS_MINI = [
   { label: 'Ajustes', activo: false, icono: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 008.6 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H2a2 2 0 010-4h.09A1.65 1.65 0 003.6 8.6a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H8a1.65 1.65 0 001-1.51V2a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V8a1.65 1.65 0 001.51 1H22a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" /></> },
 ]
 
-const ICONO_RECETA = <path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
-const ICONO_CAMARA = <><path d="M4 7h3l2-3h6l2 3h3a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1z" /><circle cx="12" cy="13" r="3.5" /></>
-const ICONO_COTIZA = <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-
-/** Cada tarjeta del carrusel es una vista en miniatura de la pantalla REAL de la app — mismo
- * vocabulario visual que usa toda la app (chip con ícono + nombre/meta + cifra + estado), no un
- * ícono abstracto con un dato suelto — para que se lea como producto real, no como marcador de
- * posición (pedido del revisor-visual: "no se parecen a una pantalla real"). */
-const CARRUSEL_APP = [
-  {
-    nombre: 'Costeo', label: 'Tu primer precio calculado',
-    mock: (
-      <div className="mini-pantalla">
-        <div className="mini-fila">
-          <div className="mini-chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{ICONO_RECETA}</svg></div>
-          <div className="mini-texto"><div className="mini-nombre">Torta de chocolate</div><div className="mini-meta">costo real US$0.80</div></div>
-        </div>
-        <div className="mini-precio-grande">US$1.60</div>
-        <div className="mini-sub">precio sugerido · 50% ganancia</div>
-      </div>
-    ),
-  },
-  {
-    nombre: 'Escaneo', label: 'Ingredientes y precios siempre al día',
-    mock: (
-      <div className="mini-pantalla">
-        <div className="mini-fila">
-          <div className="mini-chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{ICONO_CAMARA}</svg></div>
-          <div className="mini-texto"><div className="mini-nombre">Harina de trigo</div><div className="mini-meta">detectada en tu factura</div></div>
-          <span className="mini-check">✓</span>
-        </div>
-        <div className="mini-fila">
-          <div className="mini-chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{ICONO_CAMARA}</svg></div>
-          <div className="mini-texto"><div className="mini-nombre">Azúcar</div><div className="mini-meta">detectada en tu factura</div></div>
-          <span className="mini-check">✓</span>
-        </div>
-        <div className="mini-sub">6 insumos reconocidos en 8 segundos</div>
-      </div>
-    ),
-  },
-  {
-    nombre: 'Cotización', label: 'Tu cotización lista para enviar',
-    mock: (
-      <div className="mini-pantalla">
-        <div className="mini-fila">
-          <div className="mini-chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{ICONO_COTIZA}</svg></div>
-          <div className="mini-texto"><div className="mini-nombre">Combo hamburguesa x10</div><div className="mini-meta">Catering Luna</div></div>
-        </div>
-        <div className="mini-precio-grande">$54.500</div>
-        <span className="mini-badge pendiente">Pendiente</span>
-      </div>
-    ),
-  },
-  {
-    nombre: 'Resumen', label: 'Tu mes, en números claros',
-    mock: (
-      <div className="mini-pantalla">
-        <div className="mini-sub" style={{ marginBottom: 4 }}>Ganancia real este mes</div>
-        <div className="mini-precio-grande acento">+$680.000</div>
-        <div className="mini-fila" style={{ marginTop: 12, justifyContent: 'space-between' }}>
-          <div className="mini-texto"><div className="mini-meta">Ingresos</div><div className="mini-nombre">$1.240.000</div></div>
-          <div className="mini-texto" style={{ textAlign: 'right' }}><div className="mini-meta">Gastos</div><div className="mini-nombre">$560.000</div></div>
-        </div>
-      </div>
-    ),
-  },
-]
-
 const FAQ = [
-  { q: '¿Necesito saber de tecnología o matemáticas para usar esto?', a: 'No. Escribes el nombre y precio de lo que compras, o le tomas una foto al recibo y la app hace el resto.' },
-  { q: '¿Y si pago y no me sirve?', a: 'Tienes 7 días de prueba antes de que te cobremos algo. Y si ya pagaste y aun así no te sirve, tienes 15 días más con la Garantía del Primer Precio Real — te devolvemos todo.' },
-  { q: 'Mis ingredientes cambian de precio cada semana en mi país, ¿se adapta?', a: 'Sí: registras TUS precios reales. Cuando uno sube, actualizas ese insumo y todas tus recetas se recalculan solas.' },
-  { q: 'Vender comida desde casa o un local pequeño no es un negocio serio, es solo algo informal', a: 'Organizas tus números como cualquier negocio real — y hasta mandas cotizaciones profesionales con tu logo, vendas tortas, hamburguesas o catering.' },
+  { q: '¿Necesito saber de tecnología o matemáticas para usar esto?', a: 'No. Escribes el nombre y precio de lo que compras, o le tomas una foto al recibo y la app hace el resto.', critica: true },
+  { q: '¿Y si pago y no me sirve?', a: 'Tienes 7 días de prueba antes de que te cobremos algo (en USD). Y si ya pagaste y aun así no te sirve, tienes 15 días más con la Garantía del Primer Precio Real — te devolvemos todo.', critica: true },
+  { q: 'Mis ingredientes cambian de precio cada semana en mi país, ¿se adapta?', a: 'Sí: registras TUS precios reales. Cuando uno sube, actualizas ese insumo y todas tus recetas se recalculan solas.', critica: false },
+  { q: 'Vender comida desde casa o un local pequeño no es un negocio serio, es solo algo informal', a: 'Organizas tus números como cualquier negocio real — y hasta mandas cotizaciones profesionales con tu logo, sea cual sea lo que vendas.', critica: false },
 ]
-
-function Carrusel() {
-  const [activo, setActivo] = useState(0)
-  const item = CARRUSEL_APP[activo]
-
-  function irA(i: number) {
-    setActivo(Math.max(0, Math.min(CARRUSEL_APP.length - 1, i)))
-  }
-
-  return (
-    <div className="carrusel-wrap">
-      <button type="button" className="carrusel-flecha izq" aria-label="Ver anterior" disabled={activo === 0} onClick={() => irA(activo - 1)}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg>
-      </button>
-      <div className="carrusel-tarjeta" key={item.nombre}>
-        <span className="nombre">{item.nombre}</span>
-        {item.mock}
-        <p className="label">{item.label}</p>
-      </div>
-      <button type="button" className="carrusel-flecha der" aria-label="Ver siguiente" disabled={activo === CARRUSEL_APP.length - 1} onClick={() => irA(activo + 1)}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 18l6-6-6-6" /></svg>
-      </button>
-      <div className="dots">
-        {CARRUSEL_APP.map((_, i) => (
-          <button type="button" key={i} aria-label={`Ver ${CARRUSEL_APP[i].nombre}`} className={i === activo ? 'activo' : ''} onClick={() => irA(i)} />
-        ))}
-      </div>
-    </div>
-  )
-}
 
 /** Agrega la clase "visto" a un elemento la PRIMERA vez que entra en pantalla al hacer scroll
  * — dispara la animación de entrada con stagger definida en Landing.css (.aparece.visto).
@@ -218,26 +122,6 @@ function useAparecerAlScroll<T extends HTMLElement>() {
   return { ref, visto }
 }
 
-/** Testimonios reales de clientes — NUNCA inventar nombres, fotos ni frases acá (prompt-08).
- * MOSTRAR_TESTIMONIOS se enciende recién cuando las 3 filas de abajo estén llenas con datos
- * reales que la usuaria entregó (foto, frase, nombre, negocio, ciudad). Hasta entonces la
- * sección queda escrita pero oculta, lista para activarse sin tener que recordar su estructura.
- * `foto` es opcional: si la persona no quiere dar una foto, se deja vacío/undefined y se muestra
- * un círculo con sus iniciales en vez de una imagen (nunca una foto genérica haciéndola pasar por
- * ella — eso sí sería engañoso). */
-const MOSTRAR_TESTIMONIOS = false
-interface Testimonio { foto?: string; frase: string; nombre: string; negocio: string; ciudad: string }
-const TESTIMONIOS: Testimonio[] = [
-  // { foto: '/testimonios/1.jpg', frase: '...', nombre: '...', negocio: '...', ciudad: '...' },
-  // { frase: '...', nombre: '...', negocio: '...', ciudad: '...' }, // sin foto → iniciales
-  // { foto: '/testimonios/3.jpg', frase: '...', nombre: '...', negocio: '...', ciudad: '...' },
-]
-
-function inicialesDe(nombre: string) {
-  const partes = nombre.trim().split(/\s+/)
-  return ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? '')).toUpperCase()
-}
-
 function FaqItem({ q, a, abiertoInicial }: { q: string; a: string; abiertoInicial: boolean }) {
   const [abierto, setAbierto] = useState(abiertoInicial)
   return (
@@ -272,11 +156,10 @@ export default function Landing() {
   const ctaFinalRef = useRef<HTMLDivElement>(null)
 
   const problemaScroll = useAparecerAlScroll<HTMLDivElement>()
-  const agitacionScroll = useAparecerAlScroll<HTMLDivElement>()
   const solucionScroll = useAparecerAlScroll<HTMLDivElement>()
+  const accionScroll = useAparecerAlScroll<HTMLDivElement>()
   const ofertaScroll = useAparecerAlScroll<HTMLDivElement>()
   const garantiaScroll = useAparecerAlScroll<HTMLDivElement>()
-  const testimoniosScroll = useAparecerAlScroll<HTMLDivElement>()
   const faqScroll = useAparecerAlScroll<HTMLDivElement>()
 
   useEffect(() => {
@@ -323,11 +206,10 @@ export default function Landing() {
 
       {/* 1. HERO */}
       <section className="hero" id="hero" ref={heroRef}>
-        <div className="radar-firma" aria-hidden="true"><img src="/ilustraciones/medidor-ganancia.webp" alt="" /></div>
         <div className="wrap hero-grid">
           <div>
             <h1 className="entrada">El precio justo para tu negocio, con <span className="acento">ganancia real</span></h1>
-            <p className="sub entrada">Tortas, hamburguesas o catering: el <strong>Radar de Ganancia</strong> calcula tu costo real y te dice cuánto cobrar — sin Excel, sin miedo.</p>
+            <p className="sub entrada">Comida rápida, postres, platos por encargo o bebidas: el <strong>Radar de Ganancia</strong> calcula cuánto te cuesta cada producto y cuánto cobrar para ganar de verdad — sin Excel, sin libretas, sin miedo.</p>
             <Link className="btn-cta entrada" to="/onboarding">Calcular mi primer precio gratis →</Link>
             <div className="social-proof entrada">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round"><path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="10" /></svg>
@@ -376,7 +258,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 2. PROBLEMA */}
+      {/* 2. PROBLEMA — "¿Te suena?" (preguntas) + "La cuenta real" (lista), una sola sección. */}
       <section className="elevado" id="problema">
         <div className={`wrap aparece${problemaScroll.visto ? ' visto' : ''}`} ref={problemaScroll.ref}>
           <div className="kicker">¿Te suena?</div>
@@ -392,55 +274,30 @@ export default function Landing() {
             </div>
           </div>
           <div className="preguntas">
-            {PREGUNTAS_PROBLEMA.map((p, i) => (
+            {DOLORES.map((p, i) => (
               <div className="pregunta-card" key={i}>
                 <div className="chip-icono"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round">{p.icono}</svg></div>
                 <p>{p.texto}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* 3. AGITACION */}
-      <section className="hundido" id="agitacion">
-        <div className={`wrap aparece${agitacionScroll.visto ? ' visto' : ''}`} ref={agitacionScroll.ref}>
-          <div className="kicker">La cuenta real</div>
-          <h2>Lo que te está costando <span className="acento">no saberlo</span></h2>
-          <ul className="agitacion-lista">
-            <li>
-              <div className="chip-icono">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" /></svg>
-              </div>
-              <span>Cada semana que cobras <strong>a ojo</strong> puede estar regalando parte de tu ganancia sin darte cuenta.</span>
-            </li>
-            <li>
-              <div className="chip-icono">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round"><path d="M12 6v6l4 2" /><circle cx="12" cy="12" r="9" /></svg>
-              </div>
-              <span>En un año, eso puede ser <span className="acento" style={{ fontWeight: 800 }}>meses enteros de trabajo</span> que ya hiciste — y que nadie te pagó.</span>
-            </li>
-            <li>
-              <div className="chip-icono">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round"><path d="M12 2a7 7 0 00-7 7c0 3 2 4 2 7h10c0-3 2-4 2-7a7 7 0 00-7-7z" /><path d="M9 21h6" /></svg>
-              </div>
-              <span>Mientras tanto, sigues cargando la ansiedad de acostarte sin saber si hoy trabajaste gratis.</span>
-            </li>
-          </ul>
-          <div className="contraste">
-            <div className="caja">
-              <div className="label">Hoy</div>
-              <p>Horas trabajando en tu cocina o tu local, sin saber si te quedó algo al final del mes.</p>
-            </div>
-            <div className="caja futuro">
-              <div className="label">En 6 meses, si nada cambia</div>
-              <p>El mismo cansancio — con 6 meses menos y las mismas dudas.</p>
-            </div>
+          <div className="cuenta-real-bloque">
+            <div className="kicker">La cuenta real</div>
+            <h3>Lo que te está costando <span className="acento">no saberlo</span></h3>
+            <ul className="agitacion-lista">
+              {CUENTA_REAL.map((texto, i) => (
+                <li key={i}>
+                  <span className="punto-cuenta-real" aria-hidden="true" />
+                  <span>{texto}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* 4. SOLUCION */}
+      {/* 3. SOLUCION */}
       <section id="solucion">
         <div className="blob" aria-hidden="true" />
         <div className={`wrap aparece${solucionScroll.visto ? ' visto' : ''}`} ref={solucionScroll.ref}>
@@ -462,83 +319,54 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 5. LA APP POR DENTRO */}
-      <section className="elevado" id="app-por-dentro">
+      {/* 4. LA APP EN ACCIÓN — el GIF real de la app como única prueba visual. */}
+      <section className="elevado" id="app-en-accion">
         <div className="blob" aria-hidden="true" />
-        <div className="wrap">
-          <div className="kicker">La app por dentro</div>
+        <div className={`wrap aparece${accionScroll.visto ? ' visto' : ''}`} ref={accionScroll.ref} style={{ textAlign: 'center' }}>
           <h2>Esto es lo que vas a <span className="acento">ver y usar</span></h2>
-          <Carrusel />
-          <p style={{ fontSize: 12, color: 'var(--text-2)', marginTop: 14 }}>Vistas ilustrativas de la app.</p>
-          <div style={{ textAlign: 'center', marginTop: 30 }}><Link className="btn-cta" to="/onboarding">Calcular mi primer precio gratis →</Link></div>
-        </div>
-      </section>
-
-      {/* 5b. MÍRALO EN ACCIÓN */}
-      <section id="miralo-en-accion">
-        <div className="wrap">
-          <div className="kicker">De verdad, no un dibujo</div>
-          <h2>Míralo <span className="acento">en acción</span></h2>
-          <p className="sub">Esta es la app real, grabada tal cual la vas a usar tú.</p>
+          <p className="sub" style={{ margin: '0 auto' }}>Esta es la app real, grabada tal cual la vas a usar tú: agregas un insumo, ves el precio calculado y marcas una cotización como vendida.</p>
           <div className="gif-app-real">
             <div className="status"><span>9:41</span><span>●●●●</span></div>
             <div className="gif-crop">
               <img src="/ilustraciones/app-en-accion.gif" alt="Grabación real de MargenPro: agregar un insumo, ver el precio calculado de una receta y marcar una cotización como vendida" />
             </div>
           </div>
+          <div className="beneficios-visuales">
+            <div><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Tu costo real, siempre a la vista</div>
+            <div><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> El precio sugerido, calculado solo</div>
+            <div><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Tu ganancia, confirmada al vender</div>
+          </div>
+          <div style={{ textAlign: 'center', marginTop: 28 }}><Link className="btn-cta" to="/onboarding">Calcular mi primer precio gratis →</Link></div>
         </div>
       </section>
 
-      {/* 5c. TESTIMONIOS — solo se ve cuando MOSTRAR_TESTIMONIOS está en true y hay 3 reales. */}
-      {MOSTRAR_TESTIMONIOS && TESTIMONIOS.length > 0 && (
-        <section className="elevado" id="testimonios">
-          <div className={`wrap aparece${testimoniosScroll.visto ? ' visto' : ''}`} ref={testimoniosScroll.ref}>
-            <div className="kicker">Lo que dicen quienes ya la usan</div>
-            <h2>Gente real, <span className="acento">resultados reales</span></h2>
-            <div className="testimonios-grid">
-              {TESTIMONIOS.map((t) => (
-                <div className="testimonio" key={t.nombre}>
-                  <p className="frase">"{t.frase}"</p>
-                  <div className="autor">
-                    {t.foto ? <img className="foto" src={t.foto} alt={t.nombre} /> : <div className="foto foto-iniciales" aria-hidden="true">{inicialesDe(t.nombre)}</div>}
-                    <div>
-                      <div className="nombre">{t.nombre}</div>
-                      <div className="meta">{t.negocio} · {t.ciudad}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 6. OFERTA */}
+      {/* 5. OFERTA */}
       <section id="oferta" ref={ofertaRef}>
         <div className="radar-firma" aria-hidden="true"><RadarFirma /></div>
         <div className={`wrap aparece${ofertaScroll.visto ? ' visto' : ''}`} ref={ofertaScroll.ref}>
           <div className="kicker">Precio</div>
           <h2>Empieza gratis. Sigue por <span className="acento">menos de $0.25 al día</span></h2>
+          <p className="sub" style={{ marginBottom: 0 }}>Todos los precios de esta página están en dólares (USD).</p>
           <div className="stack-valor">
             <div className="linea"><span>MargenPro completo con el Radar de Ganancia (12 meses)</span><span>$96</span></div>
             <div className="linea"><span>Escaneo de facturas con IA (30 al mes)</span><span>$30</span></div>
             <div className="linea"><span>Cotizaciones profesionales con tu logo por WhatsApp</span><span>$20</span></div>
             <div className="total"><span>Valor total al año</span><span><span className="tachado">$146</span> hoy $83.88/año</span></div>
           </div>
-          <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-2)', marginBottom: 14 }}>Los dos planes empiezan con 7 días de prueba gratis — no pagas nada hoy, elijas el que elijas.</p>
+          <p className="nota-confianza">Los dos planes empiezan con 7 días de prueba gratis — te pedimos tu tarjeta para activarla, pero no te cobramos nada hasta el día 7, y puedes cancelar antes sin pagar un centavo.</p>
           <h3 className="separador-planes">Elige tu plan</h3>
           <div className="planes">
-            <div className="plan recomendado"><div className="inner">
+            <div className="plan recomendado recomendado-animado"><div className="inner">
               <span className="badge">MÁS POPULAR</span>
               <div className="nombre-plan">Anual</div>
               <div className="precio-plan">$6.99 <span>/mes</span></div>
               <div className="nota-plan">Se cobra $83.88/año</div>
               <div className="ahorro">3 meses gratis</div>
               <ul className="features-plan">
-                <li><span className="check-custom">✓</span> Recetas e insumos ilimitados</li>
-                <li><span className="check-custom">✓</span> Escaneo de facturas con IA (30/mes)</li>
-                <li><span className="check-custom">✓</span> Cotizaciones por WhatsApp con tu logo</li>
-                <li><span className="check-custom">✓</span> Resumen mensual de ganancia real</li>
+                <li><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Recetas e insumos ilimitados</li>
+                <li><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Escaneo de facturas con IA (30/mes)</li>
+                <li><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Cotizaciones por WhatsApp con tu logo</li>
+                <li><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Resumen mensual de ganancia real</li>
               </ul>
               <Link className="btn-cta" to="/onboarding">Empezar mis 7 días gratis</Link>
             </div></div>
@@ -548,18 +376,19 @@ export default function Landing() {
               <div className="nota-plan">Se cobra mes a mes</div>
               <div className="ahorro" style={{ opacity: 0 }}>—</div>
               <ul className="features-plan">
-                <li><span className="check-custom">✓</span> Recetas e insumos ilimitados</li>
-                <li><span className="check-custom">✓</span> Escaneo de facturas con IA (30/mes)</li>
-                <li><span className="check-custom">✓</span> Cotizaciones por WhatsApp con tu logo</li>
-                <li><span className="check-custom">✓</span> Cancelas cuando quieras</li>
+                <li><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Recetas e insumos ilimitados</li>
+                <li><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Escaneo de facturas con IA (30/mes)</li>
+                <li><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Cotizaciones por WhatsApp con tu logo</li>
+                <li><span className="check-custom"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg></span> Cancelas cuando quieras</li>
               </ul>
               <Link className="elegir-mensual" to="/onboarding">Elegir mensual →</Link>
             </div>
           </div>
+          <div className="enlace-cancelar"><Link to="/como-cancelar">¿Cómo cancelo si ya no quiero seguir?</Link></div>
         </div>
       </section>
 
-      {/* 7. GARANTIA */}
+      {/* 6. GARANTIA */}
       <section className="elevado" id="garantia">
         <div className={`wrap aparece${garantiaScroll.visto ? ' visto' : ''}`} ref={garantiaScroll.ref}>
           <div className="garantia-box">
@@ -575,29 +404,34 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* 8. FAQ */}
+      {/* 7. FAQ — las 2 preguntas críticas (pago/garantía) destacadas; el resto, un poco más
+          compacto pero igual de legible. */}
       <section id="faq">
         <div className={`wrap aparece${faqScroll.visto ? ' visto' : ''}`} style={{ maxWidth: 760 }} ref={faqScroll.ref}>
           <div className="kicker">Preguntas frecuentes</div>
           <h2>Antes de que lo decidas</h2>
           <div>
-            {FAQ.map((f, i) => <FaqItem key={i} q={f.q} a={f.a} abiertoInicial={i === 0} />)}
+            {FAQ.map((f, i) => (
+              <div className={f.critica ? '' : 'faq-secundaria'} key={i}>
+                <FaqItem q={f.q} a={f.a} abiertoInicial={i === 0} />
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 9. CTA FINAL */}
+      {/* 8. CTA FINAL */}
       <section id="cta-final" ref={ctaFinalRef}>
         <div className="cta-final">
           <h2>Imagina cerrar el mes <span className="acento">sabiendo cuánto ganaste</span></h2>
           <p className="pacing">Terminas de preparar tu producto, lo armas en la app, y en segundos ya sabes cuánto cobrar — sin dudas, sin culpa, sin regalar tu trabajo.</p>
           <Link className="btn-cta" to="/onboarding">Calcular mi primer precio gratis →</Link>
           <div className="recap">7 días de prueba antes de pagar · Garantía del Primer Precio Real de 15 días después</div>
-          <p className="ps">PS: MargenPro convierte tus recetas en precios con ganancia real gracias al Radar de Ganancia. Hoy entras con 7 días de prueba — no te cobramos nada hasta el día 7, y cancelas cuando quieras desde Hotmart si no quieres seguir. Y si ya pagaste, tienes 15 días más con la Garantía del Primer Precio Real: si no tienes clara tu primera receta costeada, te devolvemos todo.</p>
+          <p className="ps">PS: y si ya pagaste, tienes 15 días más con la Garantía del Primer Precio Real — si no tienes clara tu primera receta costeada, te devolvemos todo.</p>
         </div>
       </section>
 
-      {/* 10. FOOTER */}
+      {/* 9. FOOTER */}
       <footer>
         <div className="wrap">
           <div className="footer-links">

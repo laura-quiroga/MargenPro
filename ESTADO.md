@@ -1,5 +1,60 @@
 # ESTADO — MargenPro
-Última actualización: 2026-12-04 | Sesión actual: 7
+Última actualización: 2026-12-09 | Sesión actual: 7
+
+## ✅ LANDING LISTA tras el rediseño aprobado — 36/40 · 16/20 · 16/20 copy (2026-12-09)
+Tras un diagnóstico pedido por la usuaria (carrusel poco profesional, texto repetido, carrusel de
+capturas de la app, moneda poco clara) se armó una vista previa en `/preview-ventas`
+(`LandingPreview.tsx`/`.css`, nunca tocó los archivos reales) para iterar con su aprobación antes de
+publicar nada. Cambios aprobados y ya aplicados a `Landing.tsx`/`Landing.css` (la vista previa y su
+ruta ya se borraron):
+- Copy generalizado para cualquier vendedor de comida (no solo tortas/hamburguesas) en hero y FAQ.
+- La sección "Problema" separa "¿Te suena?" (3 preguntas en tarjetas) de un bloque propio "La cuenta
+  real" (3 frases de agitación en lista liviana) — antes estaban mezcladas en un solo grid.
+- Se evaluaron Opción A (GIF + bullets) vs Opción B (3 capturas estáticas reales extraídas del GIF
+  con Python/Pillow) para "mostrar la app por dentro"; la usuaria eligió B, pero luego rechazó las
+  capturas por verse de baja calidad — se volvió a la Opción A (solo el GIF real `app-en-accion.gif`,
+  con marco de teléfono más grande y sombra más presente). Los 3 PNG de capturas se borraron.
+- Se quitó la imagen decorativa "medidor de ganancia" del hero (la usuaria la vio como un parche sin
+  sentido).
+**Pendiente antes de cerrar**: por ser una de las 4 pantallas del dinero, pasó por el subagente
+`revisor-visual` — 1ª ronda: NO LISTA (32/40 · 14/20 · 13/20 copy), con 4 defectos corregidos
+(checkmarks ✓ de sistema → SVG reales en los 7 usos de `.check-custom`; contradicción entre "sin
+tarjeta" del hero y el trial pagado → se aclaró explícitamente que el trial de los planes Pro sí
+pide tarjeta; kicker "Precio (en USD)" y "USD" repetido en cada plan → simplificado a una sola
+aclaración de moneda; párrafo "PS" del CTA final acortado). 2ª ronda: NO LISTA pero subiendo (34/40
+· 15/20 · 16/20 copy — copy ya cruza el umbral), con 5 defectos menores corregidos (nota de confianza
+sobre la tarjeta pasó de gris chico a texto principal; blobs y dispositivo "Radar de Ganancia" con
+más presencia, con cuidado de no tapar el titular en mobile; tamaños de texto de la sección Precio
+comprimidos de ~7 valores a los 4 niveles canónicos; la tarjeta "MÁS POPULAR" tiene su propio matiz
+de entrada; se agregó el enlace "¿Cómo cancelo?" junto al selector de plan, no solo en el footer).
+Pendiente intencional, no corregible hoy: no hay testimonios reales — se mantiene la jerarquía día-1
+(GIF real + garantía) en vez de inventar prueba social falsa, como exige el sistema (el revisor ya no
+lo penaliza por esto). 3ª ronda: **LISTA** — 36/40 usabilidad · 16/20 craft · 16/20 copy, cruza el
+gate doble justo en el límite. Veredicto completo en `docs/revisiones/landing-veredicto.md`,
+screenshots en `docs/revisiones/landing-375-*.jpg`.
+⚠️ Pendientes menores anotados por el revisor (no bloquean el LISTA, quedan para un pulido futuro):
+(a) el enlace "¿Cómo cancelo?" se pierde visualmente entre los planes y la garantía — subir contraste;
+(b) la mini-pantalla del teléfono en "App en acción" muestra un dashboard en "$0"/estado vacío, lo que
+contradice un poco el mensaje de "mira la app en acción" — cambiar por datos semilla con actividad;
+(c) en el FAQ, las 2 preguntas secundarias se ven casi del mismo tamaño que las 2 críticas — bajarlas
+un poco más para que la jerarquía se note de un vistazo.
+**Falta aprobación final del usuario y decidir si se sube a git** (nada de esto se ha commiteado).
+
+## 🔧 EN PROGRESO: prompt-12, los dos "gratis" ya no compiten en el paywall (2026-12-09)
+En `/paywall` el plan gratis sin tarjeta (3 recetas) pasó a ser la oferta principal y protagonista
+visualmente; la prueba Pro de 7 días con tarjeta quedó detrás de un desplegable "Ver planes Pro"
+(con el precio ancla visible sin necesidad de abrirlo) y se ofrece también al tocar "Escanear
+factura" (Insumos) y al llegar al límite de 3 recetas (Recetas). Se quitó el "$146" de referencia
+sin respaldo. Los 5 criterios de verificación del encargo ya pasan (botón principal lleva a crear
+cuenta sin pasar por Hotmart, sin "$146" en pantalla, el aviso de límite y el de "Escanear factura"
+ofrecen el trial Pro, precios sin cambios: $9.99/mes y $83.88/año).
+**Pendiente antes de cerrar**: por ser una de las 4 pantallas del dinero (Regla 7), está pasando
+por rondas sucesivas del subagente `revisor-visual` (contexto limpio, rúbricas /40 y /20) — van 6
+rondas, subiendo de 26/40·15/20 a 30/40·14/20·16/20 de usabilidad/craft/copy, corrigiendo cada vez
+los defectos que señala (jerarquía gratis-vs-Pro, tamaño de texto, profundidad de fondo, animación
+del desplegable, manejo de error no bloqueante al elegir Pro). Aún no llega al umbral de "LISTA"
+(≥36/40 y ≥16/20) — sexta ronda en curso. Veredicto vigente: `docs/revisiones/paywall-veredicto.md`
+· screenshot: `docs/revisiones/paywall-375.png`. Nada de esto se ha subido a git todavía.
 
 ## ✅ RESUELTO: prompt-11, rotación de la clave secreta de Hotmart (HOTTOK_SECRETO) (2026-12-09)
 La clave que valida que un aviso de pago sí viene de Hotmart había quedado expuesta en
@@ -2247,6 +2302,18 @@ usuarios a mano. Plan aprobado en modo plan y ejecutado completo:
   tocó ningún `.tsx` en absoluto (solo se leyó la base de datos y se escribieron archivos de
   `supabase/`). Ninguno de los dos toca `Landing.tsx`/`Landing.css`. Mismo falso positivo, el
   veredicto 36/40·16/20·19/20 sigue vigente.
+  ⚠️ Nota (2026-12-09, propuesta de mejora de la landing — EN CURSO, pendiente de aprobación de la
+  usuaria): se tocó `App.tsx` solo para agregar la ruta nueva `/preview-ventas` (sin enlazar desde
+  ningún botón) apuntando a `src/pages/LandingPreview.tsx` + `LandingPreview.css` (archivos NUEVOS,
+  copia de `Landing.tsx`/`Landing.css` con los cambios propuestos: problema/agitación/antes-después
+  fusionados en 1 sola sección, carrusel-mockup dibujado eliminado en favor del GIF real como única
+  prueba de "la app por dentro", ícono roto del paso 2 corregido, moneda USD aclarada, hero más
+  compacto, FAQ con las 2 preguntas críticas más destacadas). `Landing.tsx`/`Landing.css` reales NO
+  se tocaron — el veredicto 36/40·16/20·19/20 sigue vigente para la página en línea. Si la usuaria
+  aprueba la propuesta, el siguiente paso es reemplazar `Landing.tsx`/`Landing.css` con el contenido
+  de `LandingPreview.*`, borrar la ruta de vista previa, y SÍ re-renderizar + re-lanzar el
+  revisor-visual (cambio real de layout). Si no aprueba o pide ajustes, se itera sobre
+  `LandingPreview.*` sin tocar la página real.
 - [veredicto:onboarding] (2026-12-03, mismo hallazgo #4): se tocó `Onboarding.tsx` esta vuelta,
   pero el único cambio fue que el botón del paso 7 ("Quiero usar todo esto →") ahora guarda un
   borrador en el navegador antes de navegar a `/paywall` — cero cambios de JSX, texto, layout o
